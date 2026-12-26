@@ -40,3 +40,25 @@ state <- .Random.seed
 s <- dsma_misspecification(reps=20)
 stopifnot(identical(state,.Random.seed),s$difference[2]>0,all(s$mcse>=0))
 stopifnot(inherits(try(dsma_auto(d,"y",list("x")),silent=TRUE),"try-error"))
+
+set.seed(211)
+grid <- expand.grid(person=1:12,item=1:10,trial=1:6)
+grid$x <- rnorm(nrow(grid))
+u <- scale(1:12)[grid$person]
+v <- scale(1:10)[grid$item]
+grid$amp <- rbinom(nrow(grid),1,plogis(.4+.3*grid$x+u+v))*
+  rgamma(nrow(grid),shape=5,scale=exp(.2*grid$x+.4*u-.3*v)/5)
+for(person in list(NULL,"person")) {
+  result <- dsma_auto(grid,"amp",spec[1],"nonnegative",person,"item",folds=2,B=9,seed=211)
+  mode <- if(is.null(person)) "item" else "crossed"
+  blocks <- dsma_design(grid$person,grid$item,mode,2,211)$splits
+  stopifnot(result$tables$qualification$holdout==mode,
+            nrow(result$tables$predictions)==nrow(grid))
+  for(j in seq_along(blocks)) {
+    block <- blocks[[j]]
+    rows <- which(result$tables$predictions$fold==j)
+    stopifnot(identical(rows,block$test))
+    for(key in c(person,"item"))
+      stopifnot(!any(grid[[key]][rows]%in%grid[[key]][block$train]))
+  }
+}
