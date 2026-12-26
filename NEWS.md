@@ -1,5 +1,7 @@
 # DSMA 1.3.0
 
+[Zenodo archive for v1.3.0](https://doi.org/10.5281/zenodo.25655280)
+
 * Estimate multi-membership covariance components and examine global shocks.
 * Compare prior assumptions, choose minimax policies, audit sequentially and certify predictions with incomplete labels.
 * Refit learners inside grouped validation. Add an empirical gaze application and interactive uncertainty calculator.
