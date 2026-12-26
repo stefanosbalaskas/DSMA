@@ -1,13 +1,13 @@
 Package: DSMA
 Title: Distributional Diagnostics and Shared Membership Audits
-Version: 0.8.0
+Version: 0.9.0
 Authors@R: person("Stefanos", "Balaskas", email="s.balaskas@ac.upatras.gr", role=c("aut","cre"))
 Description: Describes empirical shape and compares paired scores with
     participant and shared item memberships under explicit weighting targets.
 License: GPL-3
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: robustbase, pscl, survival, jsonlite
-Suggests: MASS, mitools
+Imports: robustbase, pscl, survival, jsonlite, lme4, MASS
+Suggests: mitools, nlme
 URL: https://github.com/stefanosbalaskas/DSMA
 BugReports: https://github.com/stefanosbalaskas/DSMA/issues

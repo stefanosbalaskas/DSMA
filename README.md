@@ -103,3 +103,7 @@ dsma_report(a, tempfile())
 ```
 
 Review all tables before sharing. Replay bundles include the original data. Word export requires Pandoc.
+
+## Model qualification in v0.9.0
+
+[Work through measurement, mixed models and validation](https://stefanosbalaskas.github.io/DSMA/articles/qualification-models.html). Run `dsma_qualify(mtcars, "mpg", "wt", type="continuous")` and inspect `$table` before comparing predictions.

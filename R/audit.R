@@ -1,6 +1,6 @@
 audit_table <- function(x) {
   if(is.data.frame(x)) return(x)
-  if(inherits(x,"dsma_fit")) return(x$table)
+  if(inherits(x,c("dsma_fit","dsma_qualification"))) return(x$table)
   if(inherits(x,"dsma_robustness")) return(x$evidence)
   if(inherits(x,"dsma_screen")) return(x$candidates)
   if(inherits(x,"dsma_missing")) return(x$sensitivity)
@@ -75,6 +75,8 @@ dsma_audit <- function(data,outcome=NULL,steps=list(),assumptions=character(),
     results[[n]] <- z
     if(!is.null(ans$values)) tables[[paste(n,"summary")]] <- ans$values
     if(!is.null(ans$table)) tables[[paste(n,"evidence")]] <- ans$table
+    if(inherits(z,"dsma_qualification") && any(z$table$status!="ok"))
+      warn <- c(warn,"Inspect qualification table for warnings or failures.")
     if(inherits(z,"dsma_fit")) {
       warn <- c(warn,"Row-wise validation assumes independent observations.")
       if(any(z$table$status!="ok")) warn <- c(warn,"Incomplete or excluded candidates.")
@@ -102,6 +104,7 @@ plot.dsma_audit <- function(x,...) {
     z <- x$results[[n]]
     if(inherits(z,c("dsma_shape","dsma_screen","dsma_missing","dsma_robustness")))
       graphics::plot(z,...)
+    if(inherits(z,"dsma_qualification") && length(z$residuals)) graphics::plot(z)
     if(inherits(z,"dsma_fit")&&length(z$details)) {
       d <- z$table
       if(any(is.finite(d$cv_logloss))) graphics::barplot(d$cv_logloss,

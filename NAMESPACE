@@ -31,3 +31,8 @@ S3method(plot,dsma_robustness)
 export(dsma_audit)
 export(dsma_report)
 S3method(plot,dsma_audit)
+
+export(dsma_measure)
+export(dsma_compatible)
+export(dsma_qualify)
+S3method(plot,dsma_qualification)

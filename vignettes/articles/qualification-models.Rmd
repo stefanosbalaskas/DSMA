@@ -1,0 +1,56 @@
+---
+title: "Which model can predict a new participant?"
+output: rmarkdown::html_document
+---
+
+## Repeated reaction times
+
+In the sleep deprivation study, a random row split can put the same subject on both sides. Hold out subjects to estimate prediction error for a new subject. A Gaussian random intercept model is a baseline. Its common day slope may miss differences between subjects.
+
+```{r}
+library(DSMA)
+d <- lme4::sleepstudy
+m <- dsma_qualify(d, "Reaction", "Days", person = "Subject",
+                  type = "continuous", B = 199, seed = 82)
+m$table
+plot(m)
+stopifnot(is.finite(m$table$rmse))
+```
+
+The rank plot compares conditional simulations with observed responses. Curvature can reflect distributional or structural misspecification. The held-out RMSE is in milliseconds. Review the split warnings and the original models before interpreting it.
+
+## Eye tracking and skin conductance
+
+The following data are simulated to show a fully crossed experiment. Participants see each image once. The image condition is fixed across viewers. Treat milliseconds as positive even when rounded. For conductance separate occurrence from magnitude, preserving zero responses in the first stage.
+
+```{r}
+set.seed(48)
+g <- expand.grid(viewer = 1:18, image = 1:12)
+g$condition <- g$image %% 2
+eta <- .15*g$condition + rnorm(18,0,.2)[g$viewer] + rnorm(12,0,.2)[g$image]
+g$ms <- round(exp(5.4 + eta + rnorm(nrow(g),0,.3)))
+g$respond <- rbinom(nrow(g),1,plogis(eta))
+g$scr <- g$respond * exp(eta + rnorm(nrow(g),0,.4))
+dsma_measure(g$ms, "positive")
+g$log_ms <- log(g$ms)
+g$log_scr <- log(ifelse(g$respond==1,g$scr,NA_real_))
+audit <- dsma_audit(g, steps=list(
+  Fixation=function(d,r) dsma_qualify(d,"log_ms","condition","viewer","image",
+    type="continuous",B=49),
+  Response=function(d,r) dsma_qualify(d,"respond","condition","viewer","image",B=49),
+  Magnitude=function(d,r) dsma_qualify(subset(d,respond==1),"log_scr","condition",
+    "viewer","image",type="continuous",B=49)))
+audit$register
+lapply(audit$results,function(z) z$table)
+stopifnot(length(audit$results)==3,all(vapply(audit$results,
+  function(z) is.finite(z$table$rmse),logical(1))))
+```
+
+These three RMSEs answer different questions. Do not rank them together. A log-scale mean is not an arithmetic mean in milliseconds. Nonresponses and censoring need distinct coding. This illustration assumes complete measurement and independent residuals conditional on the intercepts.
+
+```{r}
+dsma_compatible(c("occurrence","conditional magnitude"), c("probability","log amplitude"),
+  c("all trials","responders"), rep("new viewer and image",2))
+```
+
+Use the same labels only after verifying the scientific definitions. A review flag calls for inspection of the full fit or specific training splits. An ok status cannot certify adequacy.

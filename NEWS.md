@@ -1,3 +1,7 @@
+# DSMA 0.9.0
+
+* Add measurement screening, model qualification, crossed random intercepts, split diagnostics, simulation ranks and comparison target checks.
+
 # DSMA 0.8.0
 
 * Compose seeded analyses, inspect step failures and warnings, and export HTML, PDF, Word, JSON and optional replay bundles. Explore specification curves interactively in HTML.
