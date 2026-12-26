@@ -24,7 +24,8 @@ jobs:
           tar -xOf DSMA_1.0.0.tar.gz DSMA/DESCRIPTION | grep '^Version: 1.0.0$'
           gh run download 51934035531 -n validation
           test "$(gh run view 51934035541 --json headSha,conclusion --jq '.headSha + ":" + .conclusion')" = "$REV:success"
-          sha256sum DSMA_1.0.0.tar.gz calibration.csv coverage.txt study.txt > SHA256SUMS
+          test -s study.txt && test -s coverage.csv || exit 1
+          sha256sum DSMA_1.0.0.tar.gz calibration.csv coverage.csv study.txt > SHA256SUMS
           cat > notes.md <<'END'
           ## DSMA 1.0.0
 
@@ -38,8 +39,12 @@ jobs:
 
           [Native checks on Linux, Windows and macOS](https://github.com/stefanosbalaskas/DSMA/actions/runs/51934035531) include independent numerical comparisons. Attached results include 10,000 replicates per error law, software versions and coverage.
           END
-          if ! gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release create v1.0.0 DSMA_1.0.0.tar.gz calibration.csv coverage.txt study.txt SHA256SUMS --target "$REV" --title "DSMA v1.0.0" --notes-file notes.md
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            test "$(gh release view v1.0.0 --json targetCommitish --jq .targetCommitish)" = "$REV"
+            gh release upload v1.0.0 DSMA_1.0.0.tar.gz calibration.csv coverage.csv study.txt SHA256SUMS --clobber
+            gh release edit v1.0.0 --draft=false
+          else
+            gh release create v1.0.0 DSMA_1.0.0.tar.gz calibration.csv coverage.csv study.txt SHA256SUMS --target "$REV" --title "DSMA v1.0.0" --notes-file notes.md
           fi
           test "$(gh api repos/$GH_REPO/git/ref/tags/v1.0.0 --jq .object.sha)" = "$REV"
           gh release view v1.0.0 --json url,isDraft,assets
