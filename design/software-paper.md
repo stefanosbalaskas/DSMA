@@ -67,6 +67,20 @@ The [incomplete crossing example](https://stefanosbalaskas.github.io/DSMA/articl
 
 The calibration experiment fixes the item and residual variances at one and varies person variance across zero, 0.05 and one. For each condition the script records joint coverage, Monte Carlo standard error and the proportion of person intervals excluding zero. All replicates contribute to the denominator. The design isolates boundary behaviour under correct specification. It leaves distributional robustness and more severe sparsity for further investigation.
 
+### Results for incomplete designs
+
+Across 24 paired fits, maximum absolute discrepancies from lme4 were 1.39 × 10⁻⁷ or less for the three variance estimates, 1.04 × 10⁻⁹ for the intercept and 1.39 × 10⁻⁸ for its standard error. All selected optimizations converged. These comparisons concern the fixed set of test problems generated with seed 150.
+
+As a check on measured responses, we used the Penicillin data distributed with lme4. Removing every thirteenth record from the first left 132 of 144 measurements. We recalculated the interval endpoints in a nonorthogonal dummy-contrast basis by solving the corresponding covariance systems directly. The largest absolute discrepancy from singular-value inversion was 1.08 × 10⁻¹¹. The mask was imposed for verification. It supplies no evidence about the mechanism of missing data in other studies.
+
+| Person variance | Joint coverage | Monte Carlo SE | Person interval excludes zero |
+|---:|---:|---:|---:|
+| 0 | 97.45% | 0.35 pp | 0.15% |
+| 0.05 | 96.75% | 0.40 pp | 0.10% |
+| 1 | 96.55% | 0.41 pp | 39.70% |
+
+The three intervals jointly contained the generating variances more often than the nominal 95% target in these simulations. At person variance one, 60.3% of the person intervals still included zero. The design therefore has limited ability to distinguish person heterogeneity from noise. Zero inclusion alone provides little justification for dropping that effect. At the two smallest variances, counts excluding zero were three and two out of 2,000. The difference of one event is too small to interpret as a change in power.
+
 ## Numerical verification
 
 The reproducible script design/parity.R compares standardized response means with emmeans and their difference with marginaleffects in an additive fuel-economy regression. Maximum absolute differences were 3.36 × 10⁻⁷ and 4.72 × 10⁻⁷ respectively. For continuous simulations without ties, empirical ranks matched DHARMa at all 32 observations. The package's default randomized rank includes the observation and is a distinct convention. Small finite-population confidence sequences were checked by enumerating the binary paths for all possible success counts at N = 8. This enumeration is a regression test for a specific design.

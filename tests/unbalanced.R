@@ -34,3 +34,6 @@ bad(1:4,1:4,c(1,1,2,2))
 bad(1:4,c(1,1,2,2),c(1,1,2,2))
 bad(rep(1,4),c(1,1,2,2),c(1,2,1,2))
 bad(1:4,c(1,1,2,2),c(1,2,1,2))
+
+extreme <- with(d,dsma_boundary(y,p,i,level=1-.Machine$double.eps))
+stopifnot(extreme$rows$low[3]>0,all(is.finite(extreme$rows$high)))

@@ -62,3 +62,15 @@ with(lab,dsma_boundary(diameter,plate,sample))$rows
 ```
 
 The example treats both groups as random for method comparison. The six samples need a defensible sampling interpretation before extrapolating beyond them. The benchmark independently recalculates all six limits using dummy contrasts and dense linear solves.
+
+## What does a zero lower limit mean?
+
+The benchmark used 2,000 simulated experiments per row, eight people, six items and the same ten missing assignments. Item and residual variances were both one. Monte Carlo standard errors are in percentage points.
+
+| Person variance | Joint coverage | Monte Carlo SE | Person interval excludes zero |
+|---:|---:|---:|---:|
+| 0 | 97.45% | 0.35 pp | 0.15% |
+| 0.05 | 96.75% | 0.40 pp | 0.10% |
+| 1 | 96.55% | 0.41 pp | 39.70% |
+
+The three intervals jointly contained the generating variances more often than the nominal 95% target in these simulations. At person variance one, 60.3% of the person intervals still included zero. The design therefore has limited ability to distinguish person heterogeneity from noise. Zero inclusion alone provides little justification for dropping that effect. At the two smallest variances, counts excluding zero were three and two out of 2,000. The difference of one event is too small to interpret as a change in power.

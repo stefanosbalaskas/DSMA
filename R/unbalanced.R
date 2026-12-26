@@ -67,7 +67,7 @@ dsma_boundary <- function(y,person,item,level=.95) {
   risk_alpha(level)
   d <- cross_design(y,person,item)
   tail <- (1-level)/6
-  limits <- function(df) stats::qchisq(c(1-tail,tail),df)
+  limits <- function(df) c(stats::qchisq(tail,df,lower.tail=FALSE),stats::qchisq(tail,df))
   residual <- d$rss/limits(d$df)
   bounds <- function(A,B) {
     # Remove the nuisance factor, then diagonalize the remaining kernel.
