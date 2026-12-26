@@ -1,5 +1,9 @@
 name: R checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['.github/workflows/release-*.yml']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

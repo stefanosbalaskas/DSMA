@@ -25,7 +25,13 @@ dsma_regret <- function(payoff,cost=NULL,budget=NULL) {
     rhs <- c(rhs,budget)
   }
   z <- lpSolve::lp("min",c(rep(0,m),1),A,dir,rhs)
-  if(z$status!=0) stop("Regret optimization failed")
+  regret_solution(z,payoff,regret,cost,budget)
+}
+
+regret_solution <- function(z,payoff,regret,cost,budget) {
+  m <- ncol(payoff)
+  if(!isTRUE(z$status==0)||length(z$solution)!=m+1||any(!is.finite(z$solution))||
+     length(z$objval)!=1||!is.finite(z$objval)) stop("Regret optimization failed")
   prob <- z$solution[seq_len(m)]
   risk <- as.vector(regret%*%prob)
   if(abs(sum(prob)-1)>1e-6||any(prob< -1e-7)||max(risk)>z$objval+1e-6||

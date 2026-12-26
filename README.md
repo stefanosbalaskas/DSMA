@@ -4,21 +4,21 @@
 
 How much precision comes from sampling more people, and how much from adding more items? Compare [crossed variance intervals](https://stefanosbalaskas.github.io/DSMA/articles/precision.html), study [competing events](https://stefanosbalaskas.github.io/DSMA/articles/events.html) or vary the decision threshold in the [gallery](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html).
 
+Install the tagged source after publication.
+
+```r
+remotes::install_github("stefanosbalaskas/DSMA@v1.4.0")
+```
+
 ### Previous archive (1.3.0)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25655280.svg)](https://doi.org/10.5281/zenodo.25655280)
-
-### Release 1.3.0
 
 [Official release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.3.0) · [Archived source](https://zenodo.org/records/25655280) · [Reference manual](https://github.com/stefanosbalaskas/DSMA/releases/download/v1.3.0/DSMA-manual.pdf)
 
 [Shared-item inference](https://stefanosbalaskas.github.io/DSMA/articles/membership.html) · [Decision analysis](https://stefanosbalaskas.github.io/DSMA/articles/policies.html) · [Nested gaze validation](https://stefanosbalaskas.github.io/DSMA/articles/gaze.html)
 
 Compare random effects shared by both items, evaluate uncertainty about missing outcomes and measure performance after model selection.
-
-```r
-remotes::install_github("stefanosbalaskas/DSMA@v1.3.0")
-```
 
 ## Cite version 1.3.0
 

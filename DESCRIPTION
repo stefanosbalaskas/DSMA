@@ -12,5 +12,6 @@ Depends: R (>= 4.1.0)
 Imports: robustbase, pscl, survival, jsonlite, lme4, MASS, glmmTMB, nnls, lpSolve,
     posterior
 Suggests: mitools, nlme, sandwich
-URL: https://github.com/stefanosbalaskas/DSMA
+URL: https://stefanosbalaskas.github.io/DSMA/,
+    https://github.com/stefanosbalaskas/DSMA
 BugReports: https://github.com/stefanosbalaskas/DSMA/issues

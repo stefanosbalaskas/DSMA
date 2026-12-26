@@ -45,3 +45,9 @@ reject(dsma_standardize(fit,"x",1,1e6))
 
 invisible(try(dsma_hierarchical(transform(mtcars,duplicate=wt),"mpg",
   c("wt","duplicate"),family="gaussian"),silent=TRUE))
+
+# Solver status, malformed returns and infeasible weights must fail closed.
+verify <- getFromNamespace("regret_solution","DSMA")
+reject(verify(list(status=2),diag(2),1-diag(2),NULL,NULL))
+reject(verify(list(status=0,solution=c(.5,.4,1),objval=1),diag(2),1-diag(2),NULL,NULL))
+reject(verify(list(status=0,solution=c(.5,.5,.5),objval=.5),diag(2),1-diag(2),c(1,2),1))

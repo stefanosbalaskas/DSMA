@@ -58,3 +58,47 @@ delta <- crossprod(w,scale(rowsum(x,g)))/sqrt(19)
 crit <- quantile(apply(abs(delta),1,max),.95,type=1)
 cat("INFER max statistic difference",abs(crit-sim$critical),"\n")
 stopifnot(abs(crit-sim$critical)<1e-12)
+
+# Independently profile a dense covariance on an orthonormal contrast basis.
+yy <- y[1:6,1:5]
+P <- kronecker(matrix(1,5,5),diag(6))
+I <- kronecker(diag(5),matrix(1,6,6))
+Q <- qr.Q(qr(matrix(1,30,1)),complete=TRUE)[,-1]
+w <- crossprod(Q,c(yy))
+objective <- function(b) {
+  V <- crossprod(Q,(b[1]*P+b[2]*I+b[3]*diag(30))%*%Q)
+  as.numeric(determinant(V,logarithm=TRUE)$modulus)+sum(w*solve(V,w))
+}
+vv <- dsma_vc(yy,B=49)$rows
+b <- vv$estimate
+err <- numeric()
+for(j in 1:3) for(end in c(vv$profile_low[j],vv$profile_high[j])) {
+  if(end==0) next
+  b0 <- b
+  b0[j] <- end
+  loss <- function(u) {
+    b0[-j] <- u
+    objective(b0)
+  }
+  sol <- optim(b[-j],loss,method="L-BFGS-B",lower=c(0,0,1e-8)[-j],
+    control=list(ndeps=c(1e-6,1e-6)))
+  err <- c(err,sol$value-objective(b)-qchisq(.95,1))
+}
+cat("INFER profile deviance difference",max(abs(err)),"\n")
+stopifnot(length(err)>=3,max(abs(err))<1e-5)
+
+review <- dsma_audit(data.frame(x=1:4),steps=list(
+  weak=function(d,r) dsma_identify(list(gram=matrix(1,2,2))),
+  chains=function(d,r) diag1,small=function(d,r) dsma_small(z)))
+stopifnot(all(review$register$status=="review"))
+
+dashboard <- dsma_audit(data.frame(x=1:60),steps=list(means=function(d,r) sim))
+folder <- tempfile()
+dsma_report(dashboard,folder,"html")
+stopifnot(any(grepl("Simultaneous decisions",readLines(file.path(folder,"audit.html")))))
+unlink(folder,recursive=TRUE)
+
+G <- diag(2)
+dimnames(G) <- list(c("a","b"),c("a","b"))
+stopifnot(dsma_identify(list(gram=G))$rows$component[2]=="b",
+  dsma_small(matrix(c(1,2,2,5),2))$status=="review")

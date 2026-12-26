@@ -40,12 +40,18 @@ basename(dsma_report(a,tempfile(),"json"))
 
 Report the difference in grams as a model-based estimate. Include group counts, missing measurements, fitting warnings and the uncertainty method. The standardization function supplies point estimates. For uncertainty, resample independent chicks with fresh cluster labels and refit the complete analysis, or derive an interval for the linear contrast under the fitted model.
 
+## Inference in version 1.4.0
+
+For a complete person-by-item matrix, use dsma_small for the grand mean and dsma_vc for variance components. Look at boundary rates before reporting either interval method. For paired-item covariance models, pass the fitted dsma_components object to dsma_identify.
+
+Use dsma_simultaneous for several means from independent clusters. Apply dsma_tipping to each lower bound along a prespecified sensitivity grid. The [precision article](precision.html) includes a department survey and a posterior diagnostic example using dsma_chains. For mutually exclusive first events, see the [clinical cohort](events.html) and dsma_history.
+
 ## Follow the evidence
 
 Read [design](design.html), [missingness](missing.html), [prediction](predict.html), [robustness](robustness.html) and [reporting](audit.html). Compare the [gallery](gallery.html) with the [calibration study](calibration-study.html).
 
 
-## Cite this release
+## Cite version 1.3.0
 
 Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 1.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25655280](https://doi.org/10.5281/zenodo.25655280)
 

@@ -19,6 +19,16 @@ audit_html <- function(x,tables,meta,images) {
   }
   for(f in images) out <- c(out,paste0('<img alt="Audit diagnostics" src="data:image/png;base64,',
     jsonlite::base64_enc(readBin(f,"raw",n=file.size(f))),'">'))
+  for(z in x$results) if(is.list(z)&&is.data.frame(z$rows)&&
+     all(c("outcome","low","high","adjusted_p") %in% names(z$rows))) {
+    d <- z$rows
+    out <- c(out,'<div class="margin"><h2>Simultaneous decisions</h2>',
+      '<label>Minimum difference <input type="number" step="any" value="0"></label>',
+      '<p>Outcomes clearing this margin</p><output aria-live="polite"></output>',
+      '<ul>',vapply(seq_len(nrow(d)),function(j) paste0('<li data-low="',
+        as.numeric(d$low[j]),'">',audit_escape(d$outcome[j]),'</li>'),character(1)),
+      '</ul></div>')
+  }
   for(z in x$results) if(inherits(z,"dsma_robustness")) {
     d <- z$evidence
     out <- c(out,'<div class="curve"><h2>Explore specifications</h2><label>Decision <select><option>all</option>',
@@ -27,6 +37,17 @@ audit_html <- function(x,tables,meta,images) {
         row=seq_len(nrow(d)),d[,c("estimate","low","high","decision")]),digits=12)),'</script></div>')
   }
   c(out,'<script>
+document.querySelectorAll(".margin").forEach(box=>{
+const input=box.querySelector("input"),rows=box.querySelectorAll("li");
+function update(){
+let count=0;
+rows.forEach(row=>{row.hidden=!(Number(row.dataset.low)>input.valueAsNumber);
+if(!row.hidden)count++});
+box.querySelector("output").textContent=Number.isFinite(input.valueAsNumber)?
+count+" of "+rows.length:"Enter a finite margin";
+}
+input.oninput=update;update();
+});
 document.querySelectorAll(".curve").forEach(box=>{
 const rows=JSON.parse(box.querySelector("script").textContent),svg=box.querySelector("svg"),sel=box.querySelector("select"),info=box.querySelector("output");
 const lo=Math.min(0,...rows.map(r=>r.low)),hi=Math.max(0,...rows.map(r=>r.high)),Y=v=>260-230*(v-lo)/(hi-lo||1);
