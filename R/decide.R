@@ -61,6 +61,10 @@ dsma_stop <- function(observed,N,threshold,alpha=.05,targets=1L) {
     }
     z <- do.call(rbind,history)
   } else z <- dsma_sequence(observed,N,alpha,targets)
+  z$lower <- as.numeric(z$lower)
+  z$upper <- as.numeric(z$upper)
+  z$successes <- as.numeric(z$successes)
+  rownames(z) <- NULL
   z$decision <- ifelse(is.na(z$lower),"empty",ifelse(z$lower/N>threshold,
     "above",ifelse(z$upper/N<threshold,"below","continue")))
   j <- which(z$decision!="continue")

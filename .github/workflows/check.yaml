@@ -52,6 +52,9 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::covr, any::emmeans, any::marginaleffects, any::DHARMa
+      - name: Check release metadata against DESCRIPTION
+        run: |
+          Rscript -e 'v <- read.dcf("DESCRIPTION")[1,"Version"]; x <- readLines("CITATION.cff"); stopifnot("cff-version: 1.2.0" %in% x,paste("version:",v) %in% x,jsonlite::read_json(".zenodo.json")$version==v)'
       - name: Measure coverage and record calibration
         run: |
           R CMD INSTALL .

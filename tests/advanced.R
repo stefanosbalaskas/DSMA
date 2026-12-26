@@ -57,6 +57,11 @@ stopifnot(calls==h$audited,calls<100,h$decision=="above",
  dsma_stop(c(0,1),2,.5)$decision=="equal",
  dsma_stop(0,20,.5)$decision=="continue",
  dsma_stop(function(t) 0,10,.8)$decision=="below")
+for(j in 1:15) {
+  draws <- sample(0:1,40,replace=TRUE)
+  stopifnot(identical(dsma_stop(function(t) draws[t],40,.45),
+                      dsma_stop(draws,40,.45)))
+}
 reject(dsma_stop(1,1,2))
 reject(dsma_stop(function(t) 0,0,.4))
 reject(dsma_stop(function(t) 0,3,.4,targets=0))
