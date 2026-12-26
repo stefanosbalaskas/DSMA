@@ -43,3 +43,26 @@ stopifnot(identical(dsma_tables(m),dsma_tables(do.call(m$constructor,
   readRDS(file.path(tmp,"inputs.rds"))))))
 unlink(tmp,recursive=TRUE)
 stopifnot(inherits(try(dsma_regression(d,"y",c("x","x")),silent=TRUE),"try-error"))
+
+factor_fit <- dsma_regression(transform(mtcars,cyl=factor(cyl)),"mpg",c("wt","cyl"))
+stopifnot(factor_fit$tables$gvif$df[2]==2,
+  max(abs(a$tables$gvif$gvif-a$tables$collinearity$vif))<1e-8)
+
+mi <- dsma_missingness(d,c("y","x"),predictors=c("x","z"),imputations=10,seed=42)
+stopifnot(nrow(mi$tables$draws)==10,
+  identical(mi$tables,do.call(mi$constructor,mi$inputs)$tables))
+grDevices::pdf(tempfile())
+plot(mi,type="imputations")
+grDevices::dev.off()
+
+broken <- completed
+broken[[1]][1] <- 99
+stopifnot(inherits(try(dsma_missingness(d,"y",completed=broken),silent=TRUE),"try-error"))
+single <- dsma_outliers(d,"x",method="univariate")
+stopifnot(nrow(single$tables$univariate)==120)
+
+air <- dsma_missingness(airquality,c("Ozone","Solar.R","Temp"))
+grDevices::pdf(tempfile())
+plot(air,type="missing_correlation")
+grDevices::dev.off()
+stopifnot(nrow(air$tables$association)==2)

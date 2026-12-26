@@ -15,7 +15,7 @@ diagnostic_plot <- function(x,type,col) {
     cook=index(d$cook,"Cook distance"),
     dfbetas=index(d$max_dfbeta,"Largest absolute DFBETAS"),
     studentized=index(d$studentized,"Studentized residual"),
-    partial=index(t$partial[[1]],paste("Partial residual",names(t$partial)[1])),
+    partial=scatter(t$design[[1]],t$partial[[1]],names(t$partial)[1],"Partial residual"),
     correlations=graphics::barplot(t$associations$estimate,col=col,ylim=c(-1,1),
       names.arg=paste(t$associations$first,t$associations$second,sep="/")),
     pairs=graphics::pairs(x$inputs$data[x$inputs$variables],col=col,pch=16),
@@ -30,6 +30,11 @@ diagnostic_plot <- function(x,type,col) {
       col=c("#eeeeee",col),axes=FALSE,xlab="Variable",ylab="Row",zlim=c(0,1)),
     groups=graphics::barplot(t$by_group[[4]],names.arg=paste(t$by_group$axis,t$by_group$level),
       col=col,ylim=c(0,1),ylab="Response missing fraction"),
+    imputations=index(t$draws$mean,"Completed mean"),
+    missing_correlation=graphics::image(as.matrix(t$association[,-ncol(t$association),drop=FALSE]),
+      col=grDevices::hcl.colors(51,"Blue-Red 3"),zlim=c(-1,1),xlab="Variable",ylab="Variable"),
+    overlap=graphics::boxplot(probability~observed,data=t$overlap,col=col,
+      xlab="Response observed",ylab="Fitted observation probability"),
     weights=index(t$weights$weight,"Inverse response probability"),
     shift=graphics::plot(t$shift,type="b",col=col))
   if(type!="pairs") graphics::title(main=gsub("_"," ",type))

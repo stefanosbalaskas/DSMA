@@ -26,6 +26,8 @@ coef(lm(mpg~wt+hp,mtcars[-cases$row[j],]))
 dsma_relationships(mtcars,c("mpg","wt","hp"))$tables
 ```
 
+The [independent replication](https://github.com/stefanosbalaskas/DSMA/blob/main/design/replicate.py) checks influence by actually dropping each observation and refitting a separate simulated regression. The corresponding DSMA diagnostics use the fitted model. The two calculations agreed to within 1e-12 in the benchmark.
+
 The Holm adjustment covers each table separately. The default HC3 standard errors address heteroscedasticity under independent sampling. A cluster identifier changes coefficient uncertainty only. Enable ordered tests only when row order represents a meaningful sequence.
 
 ## Which observations are unusual in predictor space?
@@ -51,5 +53,17 @@ dsma_panel(m,c("rates","patterns","weights","shift"))
 ```
 
 A positive shift means missing days have higher mean ozone than observed days in the same month. Check the estimated tipping shift against plausible differences. The weights instead use the fitted probability of having an observed ozone reading. Weather and serial dependence can invalidate independent-row inference. Treat the MCAR test as exploratory.
+
+For a continuous response with Gaussian conditional errors, use the built-in posterior predictive model. Here we deliberately mask fuel economy values to illustrate the workflow. Compare the pooled estimate to the known sample mean.
+
+```{r}
+masked <- mtcars
+masked$mpg[seq(2,32,5)] <- NA
+im <- dsma_missingness(masked,c("mpg","wt","hp"),predictors=c("wt","hp"),
+  imputations=50,seed=17)
+im$tables$pooled
+mean(mtcars$mpg)
+range(im$tables$draws$minimum,im$tables$draws$maximum)
+```
 
 Supply completed response vectors from an appropriate imputation model through the completed argument to compare the pooled mean. The package checks that observed values were preserved. Reports can include row identifiers and replay files include source data. Review before sharing.

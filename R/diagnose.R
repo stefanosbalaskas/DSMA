@@ -77,6 +77,16 @@ dsma_assumptions <- function(model,ordered=FALSE,cluster=NULL) {
     z <- scale(X[,-1,drop=FALSE])
     R <- crossprod(z)/(n-1)
     tab$collinearity <- data.frame(term=colnames(z),vif=diag(solve(R)))
+    assignment <- attr(X,"assign")[-1]
+    groups <- unique(assignment)
+    logdet <- function(x) if(nrow(x)) as.numeric(determinant(x,logarithm=TRUE)$modulus) else 0
+    tab$gvif <- do.call(rbind,lapply(groups,function(j) {
+      selected <- assignment==j
+      gv <- exp(logdet(R[selected,selected,drop=FALSE])+
+        logdet(R[!selected,!selected,drop=FALSE])-logdet(R))
+      data.frame(term=attr(stats::terms(model),"term.labels")[j],df=sum(selected),
+        gvif=gv,adjusted=gv^(1/(2*sum(selected))))
+    }))
     ev <- eigen(R,symmetric=TRUE,only.values=TRUE)$values
     tab$condition <- data.frame(index=sqrt(max(ev)/ev))
     robust <- if(is.null(cluster)) sandwich::vcovHC(model,type="HC3") else {
@@ -101,6 +111,7 @@ dsma_assumptions <- function(model,ordered=FALSE,cluster=NULL) {
       if(qr(W)$rank<n) test <- rbind(test,White=aux(W))
       tab$tests <- data.frame(test=rownames(test),statistic=test[,1],p=test[,2],
         holm=stats::p.adjust(test[,2],"holm"))
+      tab$design <- data.frame(X[,-1,drop=FALSE])
       tab$partial <- data.frame(sweep(X[,-1,drop=FALSE],2,stats::coef(model)[-1],"*")+r)
       plots <- c(plots,"partial")
     } else {
