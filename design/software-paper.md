@@ -2,7 +2,7 @@
 
 Stefanos Balaskas
 
-Software paper draft accompanying DSMA 1.1.0. This manuscript has not undergone peer review.
+Software paper draft accompanying DSMA 1.5.0. This manuscript has not undergone peer review.
 
 ## Summary
 
@@ -43,6 +43,30 @@ Compare this specification with a varying slope and examine whether subject-spec
 
 Four extensions implement selected methods from the DSMA methodology reports. The first separates unrestricted empirical event-risk bounds from posterior sensitivity to allocations of unknown causes and lost outcomes. The second intersects sequential hypergeometric acceptance sets for a finite population revealed in concealed random order. The third calibrates a threshold for either average within-person loss or complete-record error under exchangeable records. The fourth colors a graph of shared identities and uses bounded-loss concentration within independent color classes. The latter requires joint independence within each class. A common unmeasured shock can defeat that assumption. These procedures address different uncertainties and their outputs should not be pooled as interchangeable confidence limits.
 
+## Incomplete crossing and variance boundaries
+
+A complete crossing is uncommon when participants see subsets of the available stimuli. Consider an observation vector with expectation µ1 and covariance V = aAA′ + bBB′ + cI. The incidence matrices A and B assign observations to people and items. Here a and b are nonnegative and c is positive. We condition on the assignment pattern and assume mutually independent Gaussian intercepts and errors. The model describes a common population mean. Outcome-dependent dropout changes the interpretation and requires a separate observation model.
+
+### Restricted estimation
+
+Write H = V/c and let r be the residual from fitting the intercept by generalized least squares with H. Profiling out c gives the restricted objective, up to constants,
+
+    log |H| + log (1′ H⁻¹ 1) + (n − 1) log {r′ H⁻¹ r / (n − 1)}.
+
+DSMA evaluates this expression by Cholesky solves and minimizes it from two starts in log(1 + variance ratio) coordinates. The plug-in standard error is the square root of c divided by the square root of the intercept information under H. Numerical convergence cannot guarantee a global optimum. The implementation flags boundary solutions and requires a connected incidence graph with residual degrees of freedom. Dense factorization limits practical sample size. Sparse estimation in lme4 remains preferable for large studies.
+
+### Simultaneous confidence limits
+
+Let M project orthogonally away from B. Use the nonzero singular directions of MA, with squared singular values λⱼ and projected outcomes zⱼ. Gaussianity implies independent coordinates of variance c + aλⱼ. Consequently the sum of zⱼ²/(c + aλⱼ) has a chi-square distribution with rank(MA) degrees of freedom, even when a = 0. Exchanging A and B yields a second pivot. Projecting away both factors gives a residual sum of squares divided by c with n − rank([A B]) degrees of freedom.
+
+Allocate α/3 to each two-sided pivot. The probability that all three pivot inequalities hold is at least 1 − α by the union bound. The first pivot decreases in both a and c. Its lower endpoint therefore uses the upper residual limit and upper chi-square quantile. Its upper endpoint uses the opposite pair. Truncating negative solutions to zero preserves coverage on the joint event. The same argument applies to b. This conservative projection can yield wide limits. The guarantee concerns variances under the Gaussian model and does not transfer to the fitted mean, an adaptively selected model or informative assignment.
+
+### Reproducible evaluation
+
+The [incomplete crossing example](https://stefanosbalaskas.github.io/DSMA/articles/incomplete.html) retains 38 of 48 assignments across eight people and six items. The benchmark fixes this pattern and compares 24 data sets with an independently implemented sparse REML fit using lme4 and BOBYQA. Eight draws use zero person variance. The test suite also checks the balanced reduction against independently calculated mean-square limits and exchanges factor identities after rescaling the response.
+
+The calibration experiment fixes the item and residual variances at one and varies person variance across zero, 0.05 and one. For each condition the script records joint coverage, Monte Carlo standard error and the proportion of person intervals excluding zero. All replicates contribute to the denominator. The design isolates boundary behaviour under correct specification. It leaves distributional robustness and more severe sparsity for further investigation.
+
 ## Numerical verification
 
 The reproducible script design/parity.R compares standardized response means with emmeans and their difference with marginaleffects in an additive fuel-economy regression. Maximum absolute differences were 3.36 × 10⁻⁷ and 4.72 × 10⁻⁷ respectively. For continuous simulations without ties, empirical ranks matched DHARMa at all 32 observations. The package's default randomized rank includes the observation and is a distinct convention. Small finite-population confidence sequences were checked by enumerating the binary paths for all possible success counts at N = 8. This enumeration is a regression test for a specific design.
@@ -61,7 +85,7 @@ No variance estimate was nonpositive. The Monte Carlo standard error of crossed 
 
 ## Reproducibility and availability
 
-The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.1.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
+The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.5.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
 
 ## Selected methods and software references
 

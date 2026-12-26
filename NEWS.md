@@ -1,3 +1,10 @@
+# DSMA 1.5.0
+
+* Fit intercept-only Gaussian crossed models to incomplete designs with dsma_unbalanced().
+* Calculate simultaneous variance intervals that accommodate zero components using dsma_boundary().
+* Inspect missing cells in the gallery and reproduce external comparisons and boundary simulations with design/unbalanced.R.
+* Test backend failure handling for nonfinite outputs, convergence warnings, invalid optima and failed document conversion.
+
 # DSMA 1.4.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25655815)

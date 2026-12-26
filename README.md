@@ -1,16 +1,18 @@
 # DSMA
 
-## DSMA 1.4.0
+## DSMA 1.5.0
+
+Estimate crossed effects when observations are missing and examine variance intervals that allow zero. Read the [incomplete design guide](https://stefanosbalaskas.github.io/DSMA/articles/incomplete.html) or the [software manuscript](https://github.com/stefanosbalaskas/DSMA/blob/main/design/software-paper.md).
 
 How much precision comes from sampling more people, and how much from adding more items? Compare [crossed variance intervals](https://stefanosbalaskas.github.io/DSMA/articles/precision.html), study [competing events](https://stefanosbalaskas.github.io/DSMA/articles/events.html) or vary the decision threshold in the [gallery](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html).
 
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v1.4.0")
+remotes::install_github("stefanosbalaskas/DSMA@v1.5.0")
 ```
 
-### Release and archive
+### Previous release and archive (1.4.0)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25655815.svg)](https://doi.org/10.5281/zenodo.25655815)
 

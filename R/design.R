@@ -106,6 +106,10 @@ dsma_zero <- function(formula,data,model=c("hurdle","zip")) {
   fit <- if(model=="zip") pscl::zeroinfl(formula,data=data,dist="poisson",
     na.action=stats::na.fail) else pscl::hurdle(formula,data=data,
     dist="poisson",na.action=stats::na.fail)
+  checked_zero(fit)
+}
+
+checked_zero <- function(fit) {
   if(!isTRUE(fit$converged)||any(!is.finite(stats::coef(fit)))) stop("Fit failed")
   fit
 }
@@ -116,6 +120,10 @@ dsma_censored <- function(time,event,dist=c("weibull","exponential","lognormal")
      sum(event)<2) stop("Require positive times and at least two observed events")
   dist <- match.arg(dist)
   fit <- survival::survreg(survival::Surv(time,as.integer(event))~1,dist=dist)
+  checked_survival(fit)
+}
+
+checked_survival <- function(fit) {
   if(!is.null(fit$fail)||!all(is.finite(c(stats::coef(fit),fit$scale)))||
      fit$scale<=0) stop("Fit failed")
   fit

@@ -48,6 +48,7 @@ reference:
   - dsma_surface
 - title: Inference and event history
   contents:
+  - dsma_unbalanced
   - dsma_small
   - dsma_simultaneous
 navbar:
@@ -72,6 +73,7 @@ articles:
   - articles/membership
   - articles/policies
   - articles/gaze
+  - articles/incomplete
   - articles/precision
   - articles/events
   - articles/refitting

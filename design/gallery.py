@@ -28,3 +28,10 @@ with webdriver.Chrome(options=options) as browser:
     browser.find_element(By.ID,"margin").send_keys(Keys.END)
     assert "Margin 30 pp" in decision.text and "clears margin" not in decision.text
     print(decision.text)
+
+    pattern = browser.find_element(By.ID,"pattern")
+    assert "48 ratings" in pattern.text
+    browser.find_element(By.ID,"omit").send_keys(Keys.END)
+    assert "38 ratings" in pattern.text and "NaN" not in pattern.text
+    assert len(browser.find_elements(By.CSS_SELECTOR,"#cells span")) == 48
+    print(pattern.text)

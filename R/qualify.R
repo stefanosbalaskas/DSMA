@@ -149,8 +149,7 @@ dsma_qualify <- function(data,outcome,predictors=character(),person=NULL,
           stats::predict(fit,newdata=test,type="response",allow.new.levels=TRUE) else
           stats::predict(fit,newdata=test,type="response")
       }
-      if(any(!is.finite(p))) stop("Nonfinite predictions")
-      predictions[[k]] <- p
+      predictions[[k]] <- checked_predictions(p)
       row$rmse <- sqrt(mean((p-y)^2))
       row$status <- if(length(notes)) "review" else "ok"
     },warning=function(w) {
@@ -180,4 +179,9 @@ plot.dsma_qualification <- function(x,...) {
       xlab="Uniform quantiles",ylab="Simulation ranks",main=k,...)
     graphics::abline(0,1,col="#A54320",lty=2)
   }
+}
+
+checked_predictions <- function(p) {
+  if(any(!is.finite(p))) stop("Nonfinite predictions")
+  p
 }

@@ -5,6 +5,49 @@ output: rmarkdown::html_document
 
 Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
 
+## Which ratings are missing?
+
+Remove up to ten assignments from a fixed simulated experiment. Each green cell represents one rating. The fitted mean and upper person variance limit come from R for each pattern. Removing observations can change both the estimate and its uncertainty.
+
+```{r echo=FALSE}
+set.seed(150)
+plan <- expand.grid(p=1:8,i=1:6)
+plan$y <- 5+rnorm(8)[plan$p]+rnorm(6)[plan$i]+rnorm(48)
+omit <- c(1,3,7,10,13,16,19,21,30,37)
+patterns <- lapply(0:10,function(k){
+  keep <- !(1:48 %in% omit[seq_len(k)])
+  a <- plan[keep,]
+  f <- with(a,DSMA::dsma_unbalanced(y,p,i))
+  b <- with(a,DSMA::dsma_boundary(y,p,i))
+  list(keep=keep,mu=f$estimate,limit=b$rows$high[1])
+})
+```
+
+<div style="padding:1rem;border:1px solid #90b8b2;border-radius:12px">
+<label>Missing ratings <input type="range" min="0" max="10" value="0" id="omit"></label>
+<div id="cells" style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:380px;margin:1rem 0" aria-hidden="true"></div>
+<output id="pattern" aria-live="polite"></output>
+</div>
+<script>
+(function(){
+const all=`r jsonlite::toJSON(patterns,auto_unbox=TRUE,digits=9)`;
+const slider=document.getElementById("omit"),box=document.getElementById("cells");
+function show(){
+const f=all[Number(slider.value)];
+box.replaceChildren();
+f.keep.forEach(function(k){
+const cell=document.createElement("span");
+cell.style.cssText="height:24px;border-radius:4px;background:"+(k?"#00665f":"#e6e9e9");
+box.appendChild(cell);
+});
+document.getElementById("pattern").textContent=(48-slider.value)+" ratings · GLS mean "+f.mu.toFixed(2)+" · Person variance upper limit "+f.limit.toFixed(2);
+}
+slider.oninput=show;show();
+})();
+</script>
+
+Columns represent people and rows represent items. [Reproduce the analysis](incomplete.html).
+
 ## Decision dashboard
 
 How far above 50 percent must favourable responses be to matter? Move the margin to compare three department outcomes. Green indicates that the entire simultaneous 95% interval exceeds the margin. See [the data and assumptions](precision.html).

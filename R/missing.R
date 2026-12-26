@@ -88,6 +88,10 @@ dsma_interval <- function(left,right,dist=c("weibull","exponential","lognormal")
   fit <- withCallingHandlers(survival::survreg(
     survival::Surv(left,right,type="interval2")~1,dist=dist),
     warning=function(w) stop(conditionMessage(w)))
+  checked_interval(fit)
+}
+
+checked_interval <- function(fit) {
   if(!is.null(fit$fail)||!all(is.finite(c(stats::coef(fit),fit$scale,fit$var)))||
     fit$scale<=0||any(diag(fit$var)<=0)) stop("Unstable interval fit")
   fit

@@ -118,9 +118,13 @@ dsma_report <- function(x,directory,formats=c("html","pdf","json")) {
     if("docx" %in% formats) {
       pandoc <- Sys.which("pandoc")
       if(!nzchar(pandoc)) stop("Install Pandoc on PATH for Word output")
-      if(system2(pandoc,c("-f","html","-t","docx",shQuote(path),"-o",shQuote(file("audit.docx"))))!=0)
-        stop("Word conversion failed")
+      word_convert(pandoc,path,file("audit.docx"))
     }
   }
   invisible(list.files(folder,full.names=TRUE))
+}
+
+word_convert <- function(pandoc,path,output,runner=system2) {
+  if(runner(pandoc,c("-f","html","-t","docx",shQuote(path),"-o",shQuote(output)))!=0)
+    stop("Word conversion failed")
 }

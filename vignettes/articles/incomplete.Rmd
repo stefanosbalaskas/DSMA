@@ -1,0 +1,48 @@
+---
+title: "Missing cells and variance near zero"
+output: rmarkdown::html_document
+---
+
+## What if some participants never saw some items?
+
+Suppose a rating experiment assigns stimuli in advance. Missing assignments leave some participants with fewer ratings. The average observed row weights frequent contributors more heavily. Under a common population mean and independent Gaussian random intercepts, generalized least squares accounts for the covariance of those observations.
+
+```{r}
+library(DSMA)
+set.seed(150)
+d <- expand.grid(person=1:8,item=1:6)
+d <- d[-c(1,3,7,10,13,16,19,21,30,37),]
+d$y <- 5 + rnorm(8)[d$person] + rnorm(6)[d$item] + rnorm(nrow(d))
+xtabs(~person+item,d)
+m <- with(d,dsma_unbalanced(y,person,item))
+m
+c(observed=mean(d$y),GLS=m$estimate)
+```
+
+The standard error treats fitted variances as known. A convergence code of zero describes the numerical optimization. It does not establish that the sampling model is correct. If the blank cells come from participants skipping difficult stimuli, investigate informative missingness before interpreting this fit.
+
+## How large could a variance still be?
+
+```{r}
+b <- with(d,dsma_boundary(y,person,item))$rows
+b
+plot(m$rows$variance,1:3,xlim=c(0,max(b$high,m$rows$variance)),
+     yaxt="n",xlab="Variance",ylab="",pch=19,ylim=c(.5,3.5))
+axis(2,1:3,b$component,las=1)
+segments(b$low,1:3,b$high,1:3,lwd=3,col="#00665f")
+points(m$rows$variance,1:3,pch=19)
+```
+
+Each line shows the range compatible with a simultaneous 95% construction. A component estimated at zero may still have a large upper limit. Retain the upper limit when planning the next study.
+
+Project out item means to isolate person variation. In each remaining person direction the variance is the residual variance plus the person variance multiplied by a design eigenvalue. Divide squared projected responses by those variances and sum them to obtain a chi-square pivot. Reverse the factors for item variation. The residual projection supplies a third pivot. Giving each pivot one third of the error budget protects the three intervals jointly without assuming independence between pivots.
+
+## Independent comparison
+
+```{r}
+ref <- lme4::lmer(y ~ 1 + (1|person) + (1|item), data=d)
+as.data.frame(lme4::VarCorr(ref))
+lme4::fixef(ref)
+```
+
+The [benchmark script](https://github.com/stefanosbalaskas/DSMA/blob/main/design/unbalanced.R) compares 24 fits and simulates 2,000 studies at each of three person variances. See the [interactive gallery](gallery.html) to vary the observation pattern. For large samples use a sparse mixed-model implementation. This dense reference calculation targets small studies.

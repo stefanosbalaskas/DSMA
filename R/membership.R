@@ -60,9 +60,7 @@ dsma_components <- function(gain,person,left,right,target=c("row","person"),
   X <- G/scale
   gradient <- drop(crossprod(X,X%*%constrained-q/scale))
   tol <- 1e-7*max(1,abs(crossprod(X,q/scale)))
-  if(length(constrained)!=5||any(!is.finite(constrained))||any(constrained<0)||
-     any(gradient< -tol)||any(abs(gradient[constrained>0])>tol))
-    stop("Nonnegative optimum failed verification")
+  verify_nnls(constrained,gradient,tol)
   rows <- data.frame(component=nm,raw=raw,nonnegative=constrained,
     load=unname(loads),contribution=unname(loads)*constrained)
   variance <- sum(rows$contribution)
@@ -70,4 +68,10 @@ dsma_components <- function(gain,person,left,right,target=c("row","person"),
     condition=kappa(G,exact=TRUE),raw_variance=sum(loads*raw),variance=variance,
     sensitivity=data.frame(shock_sd=shock,variance=variance+shock^2,
       se=sqrt(variance+shock^2)),boundary=any(constrained==0))
+}
+
+verify_nnls <- function(constrained,gradient,tol) {
+  if(length(constrained)!=5||any(!is.finite(constrained))||any(constrained<0)||
+     any(!is.finite(gradient))||any(gradient< -tol)||any(abs(gradient[constrained>0])>tol))
+    stop("Nonnegative optimum failed verification")
 }

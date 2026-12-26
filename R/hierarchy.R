@@ -42,12 +42,9 @@ dsma_hierarchical <- function(data,outcome,predictors=character(),person=NULL,
   rhs <- paste(c("1",predictors,random),collapse=" + ")
   form <- stats::as.formula(paste(outcome,"~",rhs))
   zi <- if(zero) stats::as.formula(paste("~",rhs)) else ~0
-  notes <- character()
-  fit <- withCallingHandlers(glmmTMB::glmmTMB(form,data=data,family=fam,ziformula=zi),
-    warning=function(w) {
-      notes <<- c(notes,conditionMessage(w))
-      invokeRestart("muffleWarning")
-    })
+  result <- capture_fit(glmmTMB::glmmTMB(form,data=data,family=fam,ziformula=zi))
+  fit <- result$fit
+  notes <- result$notes
   vc <- lme4::VarCorr(fit)
   V <- list(cond=vc$cond,zi=vc$zi)
   boundary <- any(vapply(c(V$cond,V$zi),function(M)
@@ -118,4 +115,13 @@ dsma_standardize <- function(x,variable,from,to,weights=NULL,integrate=TRUE) {
   data.frame(variable=variable,from=as.character(from),to=as.character(to),
     baseline=a,alternative=b,difference=b-a,ratio=if(a>0&&b>=0) b/a else NA_real_,
     integrated=integrate,status=x$table$status)
+}
+
+capture_fit <- function(expr) {
+  notes <- character()
+  fit <- withCallingHandlers(expr,warning=function(w) {
+    notes <<- c(notes,conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  list(fit=fit,notes=notes)
 }

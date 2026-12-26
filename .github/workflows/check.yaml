@@ -31,6 +31,7 @@ jobs:
           R CMD build .
           R CMD check --no-manual DSMA_*.tar.gz
           grep -A2 'print(err)' DSMA.Rcheck/tests/audit.Rout
+          grep '^BENCH' DSMA.Rcheck/tests/unbalanced.Rout
           grep '^INFER' DSMA.Rcheck/tests/inference.Rout
           grep '^ADVANCED' DSMA.Rcheck/tests/advanced.Rout
           grep '^DSMA9' DSMA.Rcheck/tests/qualify.Rout
@@ -63,14 +64,18 @@ jobs:
       - name: Measure coverage and record calibration
         run: |
           R CMD INSTALL .
+          Rscript design/unbalanced.R | tee unbalanced.txt
           Rscript design/parity.R | tee parity.txt
           Rscript -e 'library(DSMA); x <- dsma_calibrate(B=10000, seed=706); print(x); write.csv(x,"calibration.csv",row.names=FALSE); print(sessionInfo())' | tee study.txt
-          Rscript -e 'x <- covr::package_coverage(); print(x); d <- as.data.frame(x); for (f in unique(d$filename)) cat("UNCOVERED",f,unique(d$first_line[d$filename==f & d$value==0]),"\n"); write.csv(as.data.frame(x),"coverage.csv",row.names=FALSE); stopifnot(covr::percent_coverage(x)>99)' | tee coverage.txt
+          Rscript -e 'x <- covr::package_coverage(); print(x); d <- as.data.frame(x); for (f in unique(d$filename)) cat("UNCOVERED",f,unique(d$first_line[d$filename==f & d$value==0]),"\n"); write.csv(as.data.frame(x),"coverage.csv",row.names=FALSE); stopifnot(covr::percent_coverage(x)==100)' | tee coverage.txt
         shell: bash
       - uses: actions/upload-artifact@v4
         with:
           name: validation
           path: |
+            unbalanced.csv
+            boundary.csv
+            unbalanced.txt
             inference.csv
             membership.csv
             parity.csv

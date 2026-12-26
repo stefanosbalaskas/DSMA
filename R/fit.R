@@ -52,8 +52,7 @@ fit_one <- function(x,f) {
       if(mean((x-m)^2)<=m) stop("No interior negative-binomial dispersion estimate")
       z <- stats::optimize(function(u) -sum(stats::dnbinom(x,size=exp(u),mu=m,log=TRUE)),
         c(-16,18),tol=1e-9)
-      if(z$minimum < -15.99 || z$minimum>17.99) stop("Dispersion boundary")
-      list(size=exp(z$minimum),mu=m)
+      dispersion_fit(z$minimum,m)
     })
   if(any(!is.finite(unlist(pars)))) stop("Nonfinite parameters")
   call_dist <- function(prefix,...) do.call(getExportedValue("stats",paste0(prefix,f)),
@@ -137,4 +136,9 @@ plot.dsma_fit <- function(x, family=names(x$details)[1], ...) {
   graphics::plot(q,x$observed,pch=16,cex=.75,col="#00776C99",
     xlab=paste(family,"theoretical quantiles"),ylab="Observed quantiles",...)
   graphics::abline(0,1,lty=2,col="#B74424",lwd=1.5)
+}
+
+dispersion_fit <- function(log_size,m) {
+  if(log_size < -15.99 || log_size>17.99) stop("Dispersion boundary")
+  list(size=exp(log_size),mu=m)
 }

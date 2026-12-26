@@ -66,3 +66,6 @@ export(dsma_simultaneous)
 export(dsma_tipping)
 export(dsma_history)
 export(dsma_chains)
+
+export(dsma_unbalanced)
+export(dsma_boundary)

@@ -40,7 +40,11 @@ basename(dsma_report(a,tempfile(),"json"))
 
 Report the difference in grams as a model-based estimate. Include group counts, missing measurements, fitting warnings and the uncertainty method. The standardization function supplies point estimates. For uncertainty, resample independent chicks with fresh cluster labels and refit the complete analysis, or derive an interval for the linear contrast under the fitted model.
 
-## Inference in version 1.4.0
+## Incomplete crossing
+
+Use [the incomplete design guide](incomplete.html) for dsma_unbalanced and dsma_boundary. Verify the sampling process before fitting. Missingness related to outcomes or latent effects needs separate sensitivity analysis. Use the variance intervals for component uncertainty and the fitted mean for the population contrast with zero.
+
+## Complete crossing and other diagnostics
 
 For a complete person-by-item matrix, use dsma_small for the grand mean and dsma_vc for variance components. Look at boundary rates before reporting either interval method. For paired-item covariance models, pass the fitted dsma_components object to dsma_identify.
 

@@ -36,8 +36,7 @@ dsma_screen <- function(x, cluster = NULL, B = 499, seed = 1,
         })
       mean(abs(q-pred))/s
     },numeric(1))
-    if(any(!is.finite(scores))) return(NULL)
-    c(skew=z$skew,kurtosis=z$kurtosis,bowley=z$bowley,scores)
+    screen_scores(z,scores)
   }
   point <- calc(x)
   if(is.null(point)) stop("Undefined moments or candidate scores.")
@@ -77,4 +76,9 @@ plot.dsma_screen <- function(x, ...) {
   graphics::abline(3,1.5,lty=2)
   graphics::points(0,3,pch=4)
   graphics::points(u,v,pch=19,col="#BA4011",cex=1.4)
+}
+
+screen_scores <- function(z,scores) {
+  if(any(!is.finite(scores))) return(NULL)
+  c(skew=z$skew,kurtosis=z$kurtosis,bowley=z$bowley,scores)
 }
