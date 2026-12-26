@@ -1,0 +1,67 @@
+---
+title: "How far would missing observations have to move?"
+output: html_document
+---
+
+## A bounded mean in New York air quality data
+
+The R airquality series includes days without an ozone reading. Our target is the mean over the recorded days, giving every day equal weight. For illustration assume all readings lie between 0 and 250 ppb. The upper endpoint is a scenario choice, not a physical limit.
+
+```{r}
+library(DSMA)
+d <- datasets::airquality
+a <- dsma_missing(d$Ozone, c(0,250), stratum=d$Month,
+                  delta=seq(-80,120,2), threshold=45)
+a$patterns
+unlist(a[c("observed","mar","ipw","effective_n","max_weight","bounds","tipping_delta")])
+plot(a,main="Mean ozone under alternative missing-day assumptions")
+```
+
+The observed mean is a benchmark under MCAR. Under within-month MAR, missing days receive the observed mean for that month. Weighting observed days by the inverse of monthly completeness gives the same answer algebraically. Agreement cannot validate MAR.
+
+For an MNAR pattern-mixture scenario, shift each missing-day mean by the same amount before clipping to the support. The illustrative decision cutoff of 45 ppb is reached at a shift of **`r round(a$tipping_delta,2)` ppb**. Dotted lines show the worst-case identification interval. Daily serial dependence matters for uncertainty. The curve is descriptive.
+
+## Estimate observation probabilities
+
+```{r}
+m <- glm(!is.na(Ozone) ~ Wind + Temp + factor(Month), data=d, family=binomial())
+b <- dsma_missing(d$Ozone,c(0,250),d$Month,fitted(m))
+c(ipw=b$ipw, effective_n=b$effective_n, max_share=b$max_weight)
+```
+
+Inspect large weights and check that all relevant covariate groups have observed days. This estimate uses normalized weights. The model introduces assumptions about selection and supplies no automatic variance correction.
+
+## Pool externally imputed analyses
+
+For a fitted mice object called imp, pass its completed datasets and return a coefficient and its variance from each model. This template requires the user's own proper imputations.
+
+```{r, eval=FALSE}
+dsma_pool(as.list(mice::complete(imp, "all")), function(dat) {
+  fit <- lm(Ozone ~ Temp + Wind, data=dat)
+  c(coef(fit)["Temp"], vcov(fit)["Temp","Temp"])
+})
+```
+
+Pooling combines within-imputation uncertainty and between-imputation variation. It cannot repair an inappropriate imputation model.
+
+## Incomplete times and competing events
+
+In the constructed example below, the first event preceded the first check and the last two had not occurred by follow-up. The other records include exact events and intervals.
+
+```{r}
+m <- dsma_interval(c(NA,1,2,3,4,5,6,7),c(1,1,3,4,4,6,NA,NA),"exponential")
+exp(coef(m))
+```
+
+For a separate first-fixation experiment use 1 for the target, 2 for an alternative and 0 for administrative censoring. Once the alternative wins, the target cannot be first.
+
+```{r}
+z <- dsma_cif(c(1,1,2,2,3,4,4,5), c(1,0,2,1,0,1,2,0))
+z
+matplot(c(0,z$time),rbind(c(0,0),as.matrix(z[,4:5])),type="s",
+        xlab="Time",ylab="Cumulative incidence",ylim=c(0,1),
+        col=c("#00776C","#9D4123"))
+legend("topleft",c("Target","Alternative"),lty=1:2,col=c("#00776C","#9D4123"))
+```
+
+Independent censoring is required. Informative tracking loss and uncertain event labels require additional assumptions. This estimator accepts exact cause times with right censoring only.

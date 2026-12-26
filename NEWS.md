@@ -1,3 +1,7 @@
+# DSMA 0.5.0
+
+* Add bounded missing-mean sensitivity, tipping points, IPW, Rubin pooling, interval fitting and competing-risk cumulative incidence.
+
 # DSMA 0.4.0
 
 * Add disjoint validation, crossed bootstrap, cluster calibration, count and survival adapters and response-scale contrasts.

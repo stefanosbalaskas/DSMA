@@ -19,6 +19,10 @@ reference:
 - title: Design and sensitivity
   contents:
   - dsma_design
+- title: Missing outcomes and incomplete event times
+  contents:
+  - dsma_missing
+  - dsma_interval
 articles:
 - title: Worked examples
   navbar: Worked examples
@@ -27,3 +31,4 @@ articles:
   - articles/gain
   - articles/qualification
   - articles/design
+  - articles/missing

@@ -65,3 +65,16 @@ These marginal diagnostics assume independent observations. See the [worked exam
 ## Design-aware validation in v0.4.0
 
 See the [design guide](https://stefanosbalaskas.github.io/DSMA/articles/design.html) for disjoint validation, clustered calibration, product reweighting, hurdle and zero-inflated counts, censored times and model sensitivity.
+
+## Missing observations and event times in v0.5.0
+
+[Worked guide](https://stefanosbalaskas.github.io/DSMA/articles/missing.html) covering bounded means, inverse weighting, external imputations, censoring and competing causes.
+
+```r
+a <- with(airquality, dsma_missing(Ozone, c(0,250), Month,
+                                   delta = -50:100, threshold = 45))
+plot(a)
+a$tipping_delta
+```
+
+The support and cutoff are illustrative assumptions.
