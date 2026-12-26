@@ -1,5 +1,7 @@
 # DSMA 1.9.0
 
+[Archived software and DOI](https://doi.org/10.5281/zenodo.25670067)
+
 * Prepare editable Word and Excel tables, offline dashboards, vector and raster graphics, LaTeX tables and machine-readable results.
 * Explore fixed and random effects synthesis, normal prior sensitivity, multiverse analysis and equivalence or noninferiority.
 * Estimate congeneric reliability, AVE, HTMT and latent correlations for continuous indicators.
