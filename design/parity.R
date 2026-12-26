@@ -1,0 +1,22 @@
+library(DSMA)
+d <- mtcars
+d$am <- factor(d$am)
+fit <- dsma_hierarchical(d,"mpg",c("am","wt"),family="gaussian")
+a <- dsma_standardize(fit,"am","0","1")
+m <- lm(mpg~am+wt,d)
+em <- as.data.frame(emmeans::emmeans(m,~am))
+me <- marginaleffects::avg_comparisons(m,variables="am",vcov=FALSE)
+set.seed(89)
+s <- matrix(rnorm(32*99),32)
+y <- rnorm(32)
+p <- DHARMa::getQuantile(simulations=s,observed=y,integerResponse=FALSE,method="PIT")
+err <- c(emmeans=max(abs(c(a$baseline,a$alternative)-em$emmean)),
+         marginaleffects=abs(a$difference-me$estimate),
+         DHARMa=max(abs(dsma_ranks(y,s,"empirical")-p)))
+print(err)
+stopifnot(length(err)==3,all(err<c(1e-3,1e-3,1e-10)))
+write.csv(data.frame(reference=names(err),error=unname(err)), "parity.csv",row.names=FALSE)
+x <- dsma_crosscal(B=10000,seed=706)
+print(x)
+write.csv(x,"crossed.csv",row.names=FALSE)
+print(sessionInfo())

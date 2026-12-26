@@ -1,0 +1,27 @@
+---
+title: "Uncertainty after standardization"
+output: rmarkdown::html_document
+---
+
+## What would change after five days?
+
+The sleep deprivation study records reaction times repeatedly. Fit a Gaussian random-intercept model and standardize both day settings over the same covariate rows.
+
+```{r}
+library(DSMA)
+m <- dsma_hierarchical(lme4::sleepstudy,"Reaction","Days","Subject",family="gaussian")
+dsma_standardize(m,"Days",0,5)
+u <- dsma_uncertainty(m,"Days",0,5,B=12,seed=93)
+u[c("estimate","lower","upper","valid","status")]
+table(u$rows$status)
+```
+
+Twelve draws demonstrate the workflow only. For inference increase B, examine Monte Carlo stability and inspect all refits. Flagged fits suppress the interval. Parametric draws simulate responses including new random effects. Case resampling instead changes the empirical mix of participants and gives duplicate groups fresh labels. For crossed data use the parametric option.
+
+## Calibrating inference with two crossed factors
+
+```{r}
+dsma_crosscal(B=10000,seed=706)
+```
+
+In this experiment 30 people each see 20 stimuli. Independent Gaussian person, stimulus and row innovations each have variance one. The mean variance is 1/30 + 1/20 + 1/600. Treating every row as independent misses both shared components. The crossed estimator removes one duplicated residual contribution. Its normal approximation has finite-sample error even when unbiased. Review invalid counts alongside conditional rejection rates. This experiment evaluates a mean, separate from the bootstrap contrast above.

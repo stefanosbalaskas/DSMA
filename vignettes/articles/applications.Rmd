@@ -1,0 +1,45 @@
+---
+title: "Eye tracking, physiology and behavioural responses"
+output: rmarkdown::html_document
+---
+
+## Eye tracking · Which trials lose the most signal?
+
+Use the word recognition data distributed with eyetrackingR. Calculate the loss fraction within each participant and trial before summarizing across participants. No individual identifiers are printed.
+
+```{r}
+library(DSMA)
+data("word_recognition",package="eyetrackingR")
+w <- word_recognition
+tr <- aggregate(as.numeric(w$TrackLoss),list(person=w$ParticipantName,trial=w$Trial),mean,na.rm=TRUE)
+per <- aggregate(x~person,tr,mean)
+summary(per$x)
+hist(per$x,main="Participant tracking loss",xlab="Mean trial loss",col="#258579")
+```
+
+Averaging trial fractions weights trials equally within participant. Pooling raw samples gives longer trials more influence. Loss can depend on gaze direction, so a low overall fraction cannot establish random missingness.
+
+## Physiology · How does concentration vary after dosing?
+
+```{r}
+d <- as.data.frame(Theoph)
+by_person <- aggregate(conc~Subject,d,max)
+dsma_shape(by_person$conc)
+plot(conc~Time,d,col="#246675",xlab="Hours since dose",ylab="Theophylline concentration")
+```
+
+Each observed peak depends on the sampling schedule. A pharmacokinetic peak between visits may be higher. The summary describes observed maxima only.
+
+## Behaviour · Does response frequency vary across scenarios?
+
+```{r}
+v <- lme4::VerbAgg
+tab <- prop.table(table(v$btype,v$resp),1)
+round(tab,3)
+barplot(t(tab),beside=TRUE,legend.text=colnames(tab),
+        col=c("#126862","#e4a654","#844253"),ylab="Within-type fraction")
+```
+
+The categories describe reported responses. Repeated people and items make ordinary independent-row tests inappropriate. Preserve both identifiers for crossed modelling and choose the response scale before dichotomizing.
+
+Sources are the package datasets eyetrackingR::word_recognition, datasets::Theoph and lme4::VerbAgg. See the [eye tracking data documentation](https://cran.r-project.org/package=eyetrackingR).

@@ -75,6 +75,17 @@ qual_checks <- function(m) {
     identified=m$rank==length(stats::coef(m))&&!isTRUE(m$boundary))
 }
 
+dsma_ranks <- function(observed,simulations,method=c("randomized","empirical")) {
+  method <- match.arg(method)
+  check_numeric(observed,1)
+  if(!is.matrix(simulations)||!is.numeric(simulations)||!ncol(simulations)||
+     nrow(simulations)!=length(observed)||any(!is.finite(simulations))) stop("Align simulations with observations")
+  below <- rowSums(simulations<observed)
+  ties <- rowSums(simulations==observed)
+  if(method=="empirical") return((below+ties/2)/ncol(simulations))
+  (below+stats::runif(length(observed))*(1+ties))/(ncol(simulations)+1)
+}
+
 dsma_qualify <- function(data,outcome,predictors=character(),person=NULL,
                          item=NULL,type="auto",holdout=NULL,folds=3L,B=99L,seed=1L) {
   restore <- design_seed(seed,B)
@@ -120,7 +131,7 @@ dsma_qualify <- function(data,outcome,predictors=character(),person=NULL,
         s <- qual_draw(m,k,B)
         if(!identical(dim(s),c(length(y),as.integer(B)))||any(!is.finite(s)))
           stop("Invalid simulations")
-        u <- (rowSums(s<y)+stats::runif(length(y))*(1+rowSums(s==y)))/(B+1)
+        u <- dsma_ranks(y,s)
         residuals[[k]] <- u
         row$pit_mean <- mean(u)
         row$pit_tail <- mean(u<.025|u>.975)

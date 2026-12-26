@@ -1,3 +1,9 @@
+# DSMA 1.1.0
+
+* Add parametric and case bootstrap intervals, crossed Gaussian calibration and simulation ranks.
+* Introduce Dirichlet sensitivity, sequential finite population audits, participant risk thresholds and shared-identity concentration bounds from editions 24 and 28 through 30.
+* Add independent comparisons, R-devel and CRAN checks, interactive diagnostics and application articles.
+
 # DSMA 1.0.0
 
 * Fit crossed random slopes, Gamma hurdle models and zero-inflated Poisson or negative binomial models. Standardize response contrasts over Gaussian random effects.

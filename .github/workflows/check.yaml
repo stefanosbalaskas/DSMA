@@ -8,11 +8,17 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        r: [release]
+        include:
+          - os: windows-latest
+            r: devel
+            channel: -devel
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
       - uses: r-lib/actions/setup-r@v2
         with:
+          r-version: ${{ matrix.r }}
           use-public-rspm: true
       - run: Rscript -e "install.packages(c('robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich'))"
       - uses: r-lib/actions/setup-pandoc@v2
@@ -27,7 +33,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: check-${{ runner.os }}
+          name: check-${{ runner.os }}${{ matrix.channel }}
           path: |
             DSMA.Rcheck/00check.log
             DSMA.Rcheck/tests/*.Rout*
@@ -43,18 +49,45 @@ jobs:
       - uses: r-lib/actions/setup-pandoc@v2
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::covr
+          extra-packages: any::covr, any::emmeans, any::marginaleffects, any::DHARMa
       - name: Measure coverage and record calibration
         run: |
           R CMD INSTALL .
+          Rscript design/parity.R | tee parity.txt
           Rscript -e 'library(DSMA); x <- dsma_calibrate(B=10000, seed=706); print(x); write.csv(x,"calibration.csv",row.names=FALSE); print(sessionInfo())' | tee study.txt
-          Rscript -e 'x <- covr::package_coverage(); print(x); d <- as.data.frame(x); for (f in unique(d$filename)) cat("UNCOVERED",f,unique(d$first_line[d$filename==f & d$value==0]),"\n"); write.csv(as.data.frame(x),"coverage.csv",row.names=FALSE); stopifnot(is.finite(covr::percent_coverage(x)))' | tee coverage.txt
+          Rscript -e 'x <- covr::package_coverage(); print(x); d <- as.data.frame(x); for (f in unique(d$filename)) cat("UNCOVERED",f,unique(d$first_line[d$filename==f & d$value==0]),"\n"); write.csv(as.data.frame(x),"coverage.csv",row.names=FALSE); stopifnot(covr::percent_coverage(x)>95)' | tee coverage.txt
         shell: bash
       - uses: actions/upload-artifact@v4
         with:
           name: validation
           path: |
+            parity.csv
+            parity.txt
+            crossed.csv
             coverage.csv
             coverage.txt
             calibration.csv
             study.txt
+
+  cran:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-plain-generic texlive-latex-recommended texlive-font-utils lmodern qpdf
+          R CMD build .
+          R CMD check --as-cran DSMA_*.tar.gz
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cran
+          path: |
+            DSMA.Rcheck/00check.log
+            DSMA.Rcheck/DSMA-manual.pdf
+            DSMA.Rcheck/Rdlatex.log

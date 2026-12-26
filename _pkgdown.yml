@@ -39,6 +39,8 @@ reference:
   contents:
   - dsma_hierarchical
   - dsma_calibrate
+  - dsma_uncertainty
+  - dsma_allocation
 navbar:
   structure:
     left: [reference, articles, gallery, news]
@@ -56,6 +58,9 @@ articles:
   - articles/zeros
   - articles/calibration-study
   - articles/gallery
+  - articles/records
+  - articles/refitting
+  - articles/applications
 - title: Worked examples
   navbar: Worked examples
   contents:

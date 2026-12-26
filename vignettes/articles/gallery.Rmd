@@ -5,6 +5,33 @@ output: rmarkdown::html_document
 
 Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
 
+## Interactive experiment · What should we recruit?
+
+Move either slider to change the number of people or stimuli in a balanced study. All three variance components equal one. Bars show theoretical standard errors for the grand mean.
+
+<div id="cross-lab" style="border:1px solid #90b8b2;padding:1.4rem;border-radius:12px">
+<label>People <input id="people" type="range" min="5" max="120" value="30"> <output id="np"></output></label><br>
+<label>Stimuli <input id="stimuli" type="range" min="3" max="80" value="20"> <output id="ni"></output></label>
+<p>Independent rows</p><div id="naive" style="height:18px;background:#d99240"></div>
+<p>Crossed design</p><div id="true-se" style="height:18px;background:#00665f"></div>
+<p id="se-note" aria-live="polite"></p>
+</div>
+<script>
+(function(){
+const el=id=>document.getElementById(id);
+function update(){
+const p=+el('people').value,i=+el('stimuli').value;
+el('np').textContent=p;el('ni').textContent=i;
+const a=Math.sqrt(3/(p*i)),b=Math.sqrt(1/p+1/i+1/(p*i));
+el('naive').style.width=100*a+'%';el('true-se').style.width=100*b+'%';
+el('se-note').textContent=(p*i)+' rows. Independent SE '+a.toFixed(3)+', crossed SE '+b.toFixed(3)+'. The crossed SE is '+(b/a).toFixed(2)+' times as large.';
+}
+el('cross-lab').addEventListener('input',update);update();
+})();
+</script>
+
+For fixed stimuli, increasing participants cannot eliminate stimulus uncertainty. [See the simulation](refitting.html).
+
 ## 1. Can one Gaussian describe eruption durations?
 
 ```{r}

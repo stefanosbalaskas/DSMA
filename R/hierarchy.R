@@ -57,6 +57,7 @@ dsma_hierarchical <- function(data,outcome,predictors=character(),person=NULL,
     positive_hessian=isTRUE(fit$sdr$pdHess),boundary=boundary,
     status=if(ok&&!length(notes)) "ok" else "review",notes=paste(unique(notes),collapse=" / "))
   structure(list(model=fit,table=tab,data=data[cols],predictors=predictors,
+    spec=list(outcome=outcome,person=person,item=item,slopes=slopes),
     variance=V,zero=zero,family=family),class="dsma_hierarchy")
 }
 

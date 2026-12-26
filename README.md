@@ -1,5 +1,10 @@
 # DSMA
 
+## New in 1.1.0
+
+[Refit standardized contrasts](https://stefanosbalaskas.github.io/DSMA/articles/refitting.html) or explore [risk and identification](https://stefanosbalaskas.github.io/DSMA/articles/records.html).
+[Worked applications](https://stefanosbalaskas.github.io/DSMA/articles/applications.html) use eye movements, physiological measurements and behavioural responses.
+
 [Analysis manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) · [Plot gallery](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html) · [Calibration study](https://stefanosbalaskas.github.io/DSMA/articles/calibration-study.html)
 
 ## Hierarchical contrasts in 1.0.0

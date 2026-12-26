@@ -1,0 +1,56 @@
+---
+title: "From unresolved events to dependent risk"
+output: rmarkdown::html_document
+---
+
+## Edition 24 · How much can missing causes change a risk?
+
+Suppose a cohort has 25 known target events, 15 competing events, 12 unknown causes, 30 confirmed nonevents and 18 participants lost to follow-up. Unrestricted reassignment places the observed-cohort risk between 25% and 55%. Bayesian intervals instead condition on an allocation model.
+
+```{r}
+library(DSMA)
+counts <- c(25,15,12,30,18)
+a <- dsma_allocation(counts,d=-1:1,k=-1:1,B=10000)
+a$empirical_bounds
+a$rows
+a$reference_mean
+dsma_allocation(counts,prior=c(1,8,2,2,1),B=10000)$reference_mean
+```
+
+First shift the log odds of a target cause for unclassified events relative to classified events. Next shift the log odds for losses relative to the resolved population. The zero-shift mean has a closed form. The other cells share Dirichlet draws, so their Monte Carlo errors are dependent.
+
+## Edition 28 · When can verification stop?
+
+For a uniformly concealed order, the count at look t has a hypergeometric distribution. A uniform mixture over all possible population totals gives each observed success count probability 1/(t+1). Intersect confidence sets across looks. Specify the number of simultaneous targets before inspecting outcomes.
+
+```{r}
+set.seed(8)
+path <- dsma_sequence(sample(rep(0:1,c(70,30))),100,targets=2)
+plot(path$t,path$upper,type="s",ylim=c(0,100),ylab="Population successes",xlab="Audited records")
+lines(path$t,path$lower,type="s",col="#00776C")
+abline(h=30,lty=2)
+```
+
+Preferential verification breaks the random-order assumption. A missing interval signals an empty intersection.
+
+## Edition 29 · Which prediction error matters?
+
+```{r}
+id <- rep(1:40,each=5)
+scores <- abs(rnorm(200))
+dsma_record(scores,id,target="average")
+dsma_record(scores,id,target="complete")
+```
+
+The average rule gives each participant total weight one. The complete rule uses their worst score. Both reserve one unit of loss for a new exchangeable participant. Neither guarantees conditional coverage for every subgroup.
+
+## Edition 30 · How much information does a shared item remove?
+
+```{r}
+item <- rep(1:5,40)
+loss <- as.numeric(scores>1.5)
+b <- dsma_bound(loss,id,item)
+c(b$estimate,b$lower,b$upper,length(unique(b$colors)))
+```
+
+Rows sharing a person or item receive different colors. Within each color, joint independence must follow from the design. With normalized weights, sum the squared weights per color, add the square roots and square that sum. This proxy controls a two-sided Hoeffding radius. Large intervals can be scientifically appropriate when only five stimuli support the comparison. A shared shock outside the recorded graph can invalidate the result.
