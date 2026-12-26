@@ -27,6 +27,7 @@ dsma_compatible <- function(estimand,scale,population,conditioning) {
 }
 
 qual_fit <- function(d,f,g,k) {
+  environment(f) <- list2env(list(d=d),parent=environment(f))
   if(length(g)) {
     if(k=="gaussian") return(lme4::lmer(f,data=d,REML=FALSE))
     if(k=="negative_binomial") return(lme4::glmer.nb(f,data=d))
@@ -39,6 +40,27 @@ qual_family <- function(k) switch(k,gaussian=stats::gaussian(),
   gamma=stats::Gamma(link="log"),inverse_gaussian=stats::inverse.gaussian(link="log"),
   poisson=stats::poisson(),binomial=stats::binomial(),
   fractional_logit=stats::quasibinomial())
+
+qual_draw <- function(m,k,B) {
+  mu <- as.numeric(stats::fitted(m))
+  n <- length(mu)*B
+  if(k %in% c("gaussian","gamma","inverse_gaussian"))
+    phi <- stats::sigma(m)^2
+  if(k=="negative_binomial") theta <- if(inherits(m,"merMod"))
+    lme4::getME(m,"glmer.nb.theta") else m$theta
+  v <- switch(k,
+    gaussian=stats::rnorm(n,mu,sqrt(phi)),
+    poisson=stats::rpois(n,mu),
+    binomial=stats::rbinom(n,1,mu),
+    negative_binomial=stats::rnbinom(n,size=theta,mu=mu),
+    gamma=stats::rgamma(n,shape=1/phi,scale=mu*phi),
+    inverse_gaussian={
+      a <- mu*phi*stats::rchisq(n,1)/2
+      small <- mu/(1+a+sqrt(a*(a+2)))
+      ifelse(stats::runif(n)<mu/(mu+small),small,mu^2/small)
+    })
+  matrix(v,nrow=length(mu))
+}
 
 qual_checks <- function(m) {
   if(inherits(m,"merMod")) {
@@ -95,9 +117,7 @@ dsma_qualify <- function(data,outcome,predictors=character(),person=NULL,
       if(!flags$converged || flags$singular || !flags$identified)
         notes <- c(notes,"Inspect full model diagnostics")
       if(k!="fractional_logit") {
-        sims <- if(length(g)) stats::simulate(m,nsim=B,re.form=NULL) else
-          stats::simulate(m,nsim=B)
-        s <- as.matrix(sims)
+        s <- qual_draw(m,k,B)
         if(!identical(dim(s),c(length(y),as.integer(B)))||any(!is.finite(s)))
           stop("Invalid simulations")
         u <- (rowSums(s<y)+stats::runif(length(y))*(1+rowSums(s==y)))/(B+1)
