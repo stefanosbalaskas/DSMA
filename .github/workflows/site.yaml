@@ -40,8 +40,8 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Verify published documentation
         run: |
-          VERSION=0.5.0
-          for page in index.html reference/index.html reference/dsma_shape.html reference/dsma_gain.html reference/dsma_screen.html reference/dsma_fit.html reference/dsma_robust.html articles/qualification.html articles/shape.html articles/gain.html reference/dsma_design.html articles/design.html reference/dsma_missing.html reference/dsma_interval.html articles/missing.html news/index.html; do
+          VERSION=0.6.0
+          for page in index.html reference/index.html reference/dsma_shape.html reference/dsma_gain.html reference/dsma_screen.html reference/dsma_fit.html reference/dsma_robust.html articles/qualification.html articles/shape.html articles/gain.html reference/dsma_design.html articles/design.html reference/dsma_missing.html reference/dsma_interval.html articles/missing.html reference/dsma_conformal.html articles/predict.html news/index.html; do
             for attempt in {1..12}; do
               rm -f /tmp/page
               if curl -fsSL "https://stefanosbalaskas.github.io/DSMA/$page?rev=$GITHUB_SHA" -o /tmp/page && grep -Fq "$VERSION" /tmp/page && grep -q '<title>' /tmp/page; then break; fi

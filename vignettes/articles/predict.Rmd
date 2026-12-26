@@ -1,0 +1,68 @@
+---
+title: "How often do prediction sets cover new observations?"
+output: html_document
+---
+
+## Three separate samples
+
+Fit a flower classifier once, calibrate on untouched rows, and evaluate on the remaining rows. The single random split illustrates the workflow. Do not select the split or error level using test performance.
+
+```{r}
+library(DSMA)
+set.seed(62)
+d <- datasets::iris
+i <- sample(nrow(d))
+train <- i[1:75]
+cal <- i[76:120]
+test <- i[121:150]
+model <- MASS::lda(Species ~ ., data=d[train,])
+p <- predict(model,d)$posterior
+a <- dsma_conformal(d$Species[cal], p[cal,], p[test,])
+e <- dsma_evaluate(a,d$Species[test])
+e[1:7]
+```
+
+At 90% nominal coverage the observed fraction is **`r round(e$coverage[1],3)`**, with **`r round(e$mean_size,2)`** labels per flower on average. Empty and multiple-label sets trigger abstention. The error among accepted cases has no automatic 10% guarantee.
+
+```{r}
+z <- dsma_calibration(d$Species[test],p[test,],bins=5)
+z
+plot(z$reliability[,"confidence"],z$reliability[,"accuracy"],xlim=0:1,ylim=0:1,
+     xlab="Mean confidence",ylab="Observed accuracy",pch=19,col="#00776C")
+abline(0,1,lty=2)
+dsma_shift(e,d$Species[test])
+```
+
+The table describes performance under different species compositions. It does not repair shift. Scenario weights can emphasize certain rows within groups. Small bins have noisy observed accuracy. A confident model can have high accuracy while assigning poor probabilities.
+
+## Ambiguous calibration labels
+
+Deliberately obscure the first five calibration labels. Each logical row must contain the true class. The worst compatible score yields a conservative set. The optimistic cutoff is a sensitivity endpoint only.
+
+```{r}
+possible <- outer(as.character(d$Species[cal]),colnames(p),"==")
+colnames(possible) <- colnames(p)
+possible[1:5,] <- TRUE
+b <- dsma_conformal(possible,p[cal,],p[test,])
+c(optimistic=b$lower_cutoff,conservative=b$cutoff)
+dsma_evaluate(b,d$Species[test])[1:7]
+```
+
+On ambiguous test labels, lower coverage requires every compatible class to be included. Upper coverage requires at least one.
+
+## Predict entire plant profiles
+
+The CO2 data have repeated uptake measurements. Use four plants to train, five to calibrate and three to test. Selecting alpha of 0.2 gives rank five. At 0.1 the rank would be six and the interval unbounded. Controlled treatments and the small sample make exchangeability a substantive assumption here.
+
+```{r}
+d <- datasets::CO2
+id <- match(d$Plant,sample(unique(d$Plant)))
+fit <- lm(uptake ~ log(conc),data=d[id<=4,])
+pred <- predict(fit,d)
+ca <- id>4 & id<=9
+te <- id>9
+m <- dsma_conformal(d$uptake[ca],pred[ca],pred[te],.2,id[ca])
+dsma_evaluate(m,d$uptake[te],id[te])[1:7]
+```
+
+Compare row coverage with the fraction of plants whose every measurement is covered. For ordinary split conformal reasoning see [Angelopoulos and Bates](https://arxiv.org/abs/2107.07511). Shared stimuli across participants may undermine independent cluster sampling.

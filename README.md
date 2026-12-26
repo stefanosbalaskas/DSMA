@@ -78,3 +78,14 @@ a$tipping_delta
 ```
 
 The support and cutoff are illustrative assumptions.
+
+## Predictive validation in v0.6.0
+
+[Prediction guide](https://stefanosbalaskas.github.io/DSMA/articles/predict.html) with held-out iris classification and repeated plant measurements.
+
+```r
+a <- dsma_conformal(1:20, rep(10,20), c(8,9))
+dsma_evaluate(a, c(7,15))
+```
+
+Use predictions from an independently trained model and preserve disjoint calibration and test units.

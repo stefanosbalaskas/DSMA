@@ -1,3 +1,7 @@
+# DSMA 0.6.0
+
+* Add split conformal prediction, whole-cluster calibration, partial labels, abstention, probability diagnostics and shift comparisons.
+
 # DSMA 0.5.0
 
 * Add bounded missing-mean sensitivity, tipping points, IPW, Rubin pooling, interval fitting and competing-risk cumulative incidence.
