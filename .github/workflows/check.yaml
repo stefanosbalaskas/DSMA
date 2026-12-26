@@ -1,17 +1,27 @@
 name: R checks
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   check:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: r-lib/actions/setup-r@v2
       - shell: bash
         run: |
           R CMD build .
           R CMD check --no-manual DSMA_*.tar.gz
+          grep -q '^Status: OK' DSMA.Rcheck/00check.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-${{ runner.os }}
+          path: |
+            DSMA.Rcheck/00check.log
+            DSMA.Rcheck/tests/*.Rout*
+            DSMA_*.tar.gz

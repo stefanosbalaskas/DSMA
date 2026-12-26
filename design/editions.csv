@@ -1,0 +1,31 @@
+edition,v30 PDF pages,scope,review question,source status,implementation priority
+1,pp. 136-180,Shared foundations only,First version unavailable,joint v4 in v10; legacy pilots in v5,shape
+2,pp. 136-180,Shared foundations only,Increment over v1 unresolved,joint v4 in v10; legacy pilots in v5,shape
+3,pp. 136-180,Shared foundations only,Increment over v2 unresolved,joint v4 in v10; legacy pilots in v5,shape
+4,pp. 136-180,"Cullen–Frey geometry, robust shape, candidate sets, hierarchical pilots",Descriptive evidence cannot identify the model,joint v4 in v10; legacy pilots in v5,shape
+5,pp. 181-197,Hierarchical calibration and EyeMetrics reproduction,Compare legacy benchmark with independent likelihood checks,archive indexed,shape
+6,pp. 198-211,"Gumbel fitting, local L moments, matched calibration",Separate family recovery from effect recovery,archive indexed,shape
+7,pp. 212-223,"Family regions, open-set checks and refitted hierarchical calibration",Check off-grid candidates and paired targets,report only,shape
+8,pp. 224-233,"Predictive scores, unequal repeats and sleepstudy",Specify prediction unit and weighting,report only,weighting
+9,pp. 234-243,Conditional Gaussian rotations and binary diagnostics,Check size and power separately,archive indexed,defer
+10,pp. 244-257,"Crossed residuals, right censoring and RMST",Assess missingness and common time support,archive indexed,defer
+11,pp. 258-267,Bounded gaze latency and crossed uncertainty,Compare observed and population contrasts,archive indexed,weighting
+12,pp. 268-274,Competing causes and premature loss,Estimate cumulative incidence and bounds,archive indexed,defer
+13,pp. 275-283,Interval censoring and hierarchical calibration,Stress likelihood and posterior computation,archive indexed,defer
+14,pp. 284-296,Correlated joint likelihood and missing causes,Check observational equivalence,archive indexed,defer
+15,pp. 297-306,Flexible hazards and predictive scoring,Distinguish forecast and scientific targets,archive indexed,defer
+16,pp. 307-313,"Integrated hazards, informative loss and regularization",Vary unobserved mechanism,archive indexed,defer
+17,pp. 314-322,Crossed Bayesian augmentation,Check new-group transfer,archive indexed,defer
+18,pp. 128-135,Hierarchical sampling and observed dependence,Vary priors and weighting,archive indexed,weighting
+19,pp. 123-127,Covariance sampling and contrasts,Review chain mixing,archive indexed,defer
+20,pp. 116-122,Separated priors and interweaving,Check prior predictive calibration,archive indexed,defer
+21,pp. 109-115,Independent HMC and posterior comparison,Compare engines on matched estimands,results in v25; missing main source,defer
+22,pp. 101-108,Conditional calibration and scale recovery,Separate fixed-truth and conditional ranks,results in v25; missing main source,defer
+23,pp. 95-100,Hierarchical scale prior refits,Compare direct refits and weighting,results in v25; missing main source,defer
+24,pp. 87-94,Prior and missingness sensitivity,Distinguish identification from prior precision,results in v25; missing main source,defer
+25,pp. 78-86,Partial identification and simultaneous decisions,Check worst-case decision stability,archive indexed,defer
+26,pp. 66-77,Incomplete designs and competing risk actions,Assess selection separately,archive indexed,defer
+27,pp. 55-65,"Historical parity, radial augmentation and audit bounds",Recheck chain diagnostics,archive indexed,defer
+28,pp. 41-54,Sequential audits and nested recalibration,Verify optional stopping and inner splits,archive indexed,defer
+29,pp. 23-40,"Cluster conformal sets, partial labels and selective risk",Specify exchangeability and risk unit,archive indexed,defer
+30,pp. 1-22,"Shared identities, covariance and bounded risk",Check repeated items across positions and invalid variance,archive indexed,paired gain

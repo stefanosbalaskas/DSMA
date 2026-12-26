@@ -1,0 +1,323 @@
+page,edition,section locator
+136,1–4 pooled,"Beyond Cullen–Frey Distributional specification, model adequacy and estimand robustness Cumulative research report • DSMA v10"
+137,1–4 pooled,REPORT SYNOPSIS / CUMULATIVE EVIDENCE Abstract and key conclusions Background. Cullen–Frey is a two-dimensional shape diagnos
+138,1–4 pooled,CHAPTER 01 Reading map and decision policy Chapter      Contents 01           Reading map and decision policy 02           Ma
+139,1–4 pooled,"CHAPTER 02 Mathematics and limits of Cullen–Frey For central moments μr = E[(Y − E[Y])^r], conventional coordinates are squar"
+140,1–4 pooled,CHAPTER 03 Robust representations and selection Representation              Definition / value                       Principa
+141,1–4 pooled,"CHAPTER 04 Recent distributional research, 2021–2026 Evidence                                Operational implication Sample-s"
+142,1–4 pooled,CHAPTER 05 Recent design and reporting guidance Source                                      Action Report eye-tracker apparat
+143,1–4 pooled,"CHAPTER 06 DSMA operating protocol (v4.0) Gate                           Required decision or evidence Scale, support, censor"
+144,1–4 pooled,CHAPTER 07 Eye-tracking and event-time outcomes Outcome                  Model candidates                         CF and crit
+145,1–4 pooled,"CHAPTER 08 EDA, bounded and behavioral outcomes Outcome                     Primary choices                        Checks Res"
+146,1–4 pooled,"CHAPTER 09 Psychometrics, SEM and IRT Method                     Priority checks                                             "
+147,1–4 pooled,"CHAPTER 10 Econometrics, spatial and predictive models Analysis                   Model and diagnosis                        "
+148,1–4 pooled,CHAPTER 11 Software and code resource register Module                 Packages / resources                         Qualificat
+149,1–4 pooled,CHAPTER 12 R implementation: exploratory and bootstrap Template only (not executed natively). Apply to valid uncensored scala
+150,1–4 pooled,"CHAPTER 13 R implementation: conditional model checks Template for a strictly positive, uncensored outcome on a common row se"
+151,1–4 pooled,"CHAPTER 14 R implementation: comparison and robustness # Same data, response scale, and likelihood convention: AIC(mg, ml) # "
+152,1–4 pooled,"CHAPTER 15 Executed pilot: family recovery Known-truth development experiment, run in Python 3.13.5 / SciPy 1.17.0 / NumPy 2."
+153,1–4 pooled,CHAPTER 16 Executed pilot: estimators and clustering Truth                   n         Estimator           Q95 bias          
+154,1–4 pooled,EXTENDED REPORT / A Search methods and evidence map Search date: 16 December 2026. Scope: published and online-first work in 
+155,1–4 pooled,"EXTENDED REPORT / B Moment geometry: reproducible figures Figure 3. Exact theoretical Gamma and Lognormal moment curves, fixe"
+156,1–4 pooled,EXTENDED REPORT / C Worked example: positive duration data A fully reproducible synthetic analogue of the earlier hospital wa
+157,1–4 pooled,EXTENDED REPORT / D Candidate-set benchmark: methods Aim: quantify whether two refitted composite goodness-of-fit tests can d
+158,1–4 pooled,EXTENDED REPORT / E Candidate-set benchmark: results Retained                                                  Wrong Truth   
+159,1–4 pooled,EXTENDED REPORT / F Fitted hierarchical example: model specification Known-truth synthetic experimental design: 60 independen
+160,1–4 pooled,EXTENDED REPORT / G Fitted hierarchical example: predictive shape Figure 7. Observed versus model-generated Cullen–Frey coord
+161,1–4 pooled,EXTENDED REPORT / H Graphical calibration and scale models Warton (2023) and Myllymäki & Mrkvička (2024) show how global simu
+162,1–4 pooled,"EXTENDED REPORT / I Post-selection inference and decision policy Kuchibhotla et al. (2022) review splitting, simultaneous and"
+163,1–4 pooled,EXTENDED REPORT / J Study-level integration and next validation gates Research program            Apply first                
+164,1–4 pooled,CHAPTER 17 Validation program and release gates Gate                 Action                                             Propo
+165,1–4 pooled,CHAPTER 18 Replication and external data plan Target                      Reproduction tasks https://doi.org/10.5281/zenodo.2
+166,1–4 pooled,CHAPTER 19 Source register: recent literature Verified in the present targeted search. The year denotes issue publication whe
+167,1–4 pooled,Recent literature (continued) R11 White et al. (2024). How to check a simulation study. International Journal of Epidemiology
+168,1–4 pooled,"EXTENDED REFERENCES Additional verified literature and documentation R25 Warton, D. I. (2023; online 2022). Global simulation"
+169,1–4 pooled,"EXTENDED RESOURCES Software, code and reporting links S11 GET: https://cran.r-project.org/package=GET ; ecostats: https://cra"
+170,1–4 pooled,"CHAPTER 20 Source register: foundations and carry-forward F1 Cullen, A. C., & Frey, H. C. (1999). Probabilistic Techniques in"
+171,1–4 pooled,Carry-forward verification queue The supplied discussion contains earlier literature and package leads beyond those rechecked
+172,1–4 pooled,"CHAPTER 21 Python pilot code — definitions Exact executed source, first part. Continue with Chapter 22. Output files are writ"
+173,1–4 pooled,"CHAPTER 22 Python pilot code — experiment rows=[]; sel=[] for truth,dist in [('Gamma',stats.gamma(2,scale=50)),('Lognormal',s"
+174,1–4 pooled,Appendix: additional native R qualification templates These are unexecuted native R templates. Verify signatures and run the 
+175,1–4 pooled,COMPUTATIONAL APPENDIX Candidate-set benchmark — Python (1/4) Executed source: benchmark.py. Save the successive code section
+176,1–4 pooled,"COMPUTATIONAL APPENDIX Candidate-set benchmark — Python (2/4) def ks(x,f,p): n=x.shape[1]; u=cdf_matrix(np.sort(x,axis=1),f,p"
+177,1–4 pooled,COMPUTATIONAL APPENDIX Candidate-set benchmark — Python (3/4) # Three data-generating mechanisms: two matched positive famili
+178,1–4 pooled,"COMPUTATIONAL APPENDIX Candidate-set benchmark — Python (4/4) for truth,c in [('Gamma',blue),('Lognormal',teal)]: z=np.array("
+179,1–4 pooled,COMPUTATIONAL APPENDIX Hierarchical example — Python (1/2) Executed source: hierarchical.py. Save the successive code section
+180,1–4 pooled,"COMPUTATIONAL APPENDIX Hierarchical example — Python (2/2) if f=='Gamma': sim[f]=rng.gamma(disp,mus/disp) else: sim[f]=rng.lo"
+181,5,V5.0 QUALIFICATION ADDENDUM / 16 DECEMBER 2026 Executive qualification report This addendum converts the accumulated DSMA fra
+182,5,V5.1 / RECENT EVIDENCE New literature and implications for qualification The updated search used combinations of “simulation 
+183,5,"V5.2 / REPLICATION REGISTER Direct Cullen–Frey and moment-ratio research The latest search reconfirmed Fernandes (2026), Samp"
+184,5,V5.3 / ADEMP DESIGN Calibrated hierarchical shape diagnostic: methods Aim. Evaluate a joint shape check for a balanced lognor
+185,5,V5.4 / ADEMP RESULTS Hierarchical calibration and diagnostic power N      Generating case                 Reject          MCS
+186,5,V5.5 / NUMERICAL VERIFICATION Independent likelihood checks and software parity Balanced Gaussian mixed model on the log scal
+187,5,"V5.6 / EXTERNAL DATA Reproducing published eye-tracking medians Greenlee et al. (2026), Accurate AI-Assisted Binocular Limbus"
+188,5,V5.7 / EXTERNAL DATA Empirical Cullen–Frey and bootstrap comparison The same centroid error measurements yield mean 0.427590°
+189,5,"V5.8 / REPLICATION EyeMetrics teaching example and AOI data integrity Jenke & Sullivan (2025), Attention and Political Choice"
+190,5,"V5.9 / INDEPENDENT DATA ROADMAP Public datasets, reproduction scope and validation design Dataset / source                   "
+191,5,V5.10 / NATIVE R WORKFLOW Cross-engine verification and release policy The accompanying qualification bundle supplies exact C
+192,5,V5.11 / R CODE 1 Native parity harness — setup and mixed model # DSMA v5: native R verification; run from the qualification d
+193,5,"V5.12 / R CODE 2 Native parity harness — distribution and diagnostics stopifnot(!lme4::isSingular(a),isTRUE(b$sdr$pdHess),b$f"
+194,5,"V5.13 / PYTHON CODE 1 Hierarchical simulation — generation and scoring from pathlib import Path import numpy as np,pandas as "
+195,5,"V5.14 / PYTHON CODE 2 Hierarchical simulation — evaluation and parity for n in (30,60): ref=features(draw(n,5000,'Null'));cen"
+196,5,V5.15 / EMPIRICAL CODE Reproduction algorithm and source version record # Obtain exact source repositories on a network-enabl
+197,5,V5.16 / RELEASE GATES Next scientific qualification milestones Gate                     Pass condition                       
+198,6,V6 QUALIFICATION ADDENDUM / 16 DECEMBER 2026 Executive findings and scope This addendum preserves the complete prior report a
+199,6,V6 EVIDENCE UPDATE / 2021–2026 Additional evidence and implementation resources Targeted searches on 16 December 2026 followe
+200,6,V6 REPRODUCTION 01 / FITDISTRPLUS Independent reproduction of a published example Delignette-Muller and Dutang (2015) and the
+201,6,"V6 REPRODUCTION 01 / FIT DIAGNOSTICS Distribution fitting, tails and model uncertainty Figure 12. Executed independent fits t"
+202,6,V6 REPRODUCTION 02 / LOCAL L-MOMENT REGIONS Partial reconstruction of Fernandes (2026) The official project uses 12 sample si
+203,6,"V6 REPRODUCTION 02 / HOLD-OUT CALIBRATION Gumbel region contraction and coverage For each sample size, 50,000 independent ref"
+204,6,V6 SIMULATION 03 / ADEMP DESIGN Known-truth hierarchical benchmark Aim: compare diagnostic sensitivity and the consequences o
+205,6,V6 SIMULATION 03 / DIAGNOSTIC PERFORMANCE Marginal shape versus conditional checks Figure 14. Rejection percentages at n=60 p
+206,6,V6 SIMULATION 03 / SCIENTIFIC ESTIMANDS Mean-ratio inference under misspecification The common scientific target is θ = log(E
+207,6,"V6 SIMULATION 03 / INFERENTIAL ROBUSTNESS Null effects, dependence and practical impact Scenario (true arithmetic ratio = 1) "
+208,6,"V6 SIMULATION 04 / MATCHED CALIBRATION Parameter-matched plug-in pilot To investigate the nuisance-transfer problem, a smalle"
+209,6,V6 IMPLEMENTATION / NATIVE R AND PUBLIC DATA Qualified versus blocked execution The environment was explicitly rechecked: no 
+210,6,V6 SOFTWARE AND REPRODUCIBILITY / EXECUTION Reproduce the new computational results Extract DSMA_v6_Qualification_Code_and_Re
+211,6,"V6 FINAL QUALIFICATION LEDGER / RELEASE DECISION Status, limitations and research priorities Qualification gate              "
+212,7,V7 QUALIFICATION ADDENDUM / 16 DECEMBER 2026 Executive decision and completed evidence The v7 development cycle addresses the
+213,7,"V7 EVIDENCE UPDATE / 2021–2026 Research basis for the qualification program Targeted searches rechecked publisher records, of"
+214,7,V7 METHOD 01 / FAMILY REGION RECONSTRUCTION Reconstructing the six-family screening geometry Fernandes (2026) describes a fam
+215,7,V7 RESULTS 01 / REGION GEOMETRY Family overlap persists as regions contract Figure V7.1. Independent six-label union geometry
+216,7,"V7 RESULTS 02 / OFF-GRID AND OPEN-LIBRARY Screening uncertainty outside represented nodes An additional 150,000 independent s"
+217,7,V7 METHOD 02 / REFITTED HIERARCHICAL CALIBRATION A constrained likelihood and fully refitted diagnostics For balanced positiv
+218,7,V7 RESULTS 03 / REFITTED CALIBRATION Calibrating shape checks against the fitted model Figure V7.3. Rejection percentages for
+219,7,V7 NUMERICAL CHECKS / BOUNDARIES AND PARITY Independent likelihood and cross-language verification The refitted experiment us
+220,7,"V7 EMPIRICAL REPRODUCTION / EXTERNAL PAIRED DATA A published eye-tracking example: exact data and audit Vlastos, Kyritsis, Va"
+221,7,"V7 EMPIRICAL RESULTS / ESTIMAND ROBUSTNESS Same observations, different scientific quantities Define F and N as fear and neut"
+222,7,"V7 EMPIRICAL RESULTS / SHAPE AND RESAMPLING Cullen–Frey is descriptive, not a paired-model decision rule Figure V7.5. Pooled "
+223,7,V7 IMPLEMENTATION / QUALIFICATION LEDGER Operational release criteria and remaining external dependencies Gate               
+224,8,V8 QUALIFICATION ADDENDUM / 16 DECEMBER 2026 Executive findings and scope of completion This edition retains the complete v7 
+225,8,"V8 LITERATURE UPDATE / 2021–2026 Prediction targets, diagnostic envelopes and reproducible software A targeted extension of t"
+226,8,"V8 METHOD 01 / PREDICTIVE VALIDATION Two prediction tasks, identical comparisons within each Let log Y for participant i have"
+227,8,V8 RESULTS 01 / PREDICTIVE SCORES Flexibility is useful only when it addresses the target Figure V8.1. Mean joint negative lo
+228,8,V8 RESULTS 02 / PREDICTIVE CALIBRATION Marginal calibration can conceal dependence errors Figure V8.2. Marginal PIT histogram
+229,8,V8 METHOD 02 / UNEQUAL REPEATED MEASURES Constrained profile ML for an unbalanced design Five fixed observation patterns spec
+230,8,V8 RESULTS 03 / UNBALANCED CALIBRATION Global shape and Q–Q diagnostics can miss random slopes Figure V8.3. Rejection frequen
+231,8,V8 METHOD AND RESULTS 04 / TARGETED FOLLOW-UP Dependence-specific statistics improve selected sensitivity Following the unbal
+232,8,V8 EXTERNAL REPRODUCTION / LME4 SLEEPSTUDY Independent ML and REML likelihood agreement A historical longitudinal benchmark: 
+233,8,"V8 IMPLEMENTATION / REPRODUCIBILITY Executable scripts, software gates and scope limits All completed Python runs used NumPy "
+234,9,V9 QUALIFICATION ADDENDUM / 16 DECEMBER 2026 Executive findings and scope This edition retains the complete v8 body. The new 
+235,9,V9 LITERATURE UPDATE / 2021–2026 Conditional calibration and discrete inference The additional targeted search builds on the 
+236,9,V9 METHOD 01 / CONDITIONAL GAUSSIAN ROTATION Eliminating nuisance parameters within fixed patterns Let a fixed observation-pa
+237,9,V9 DESIGN 01 / ADEMP Frozen continuous-outcome benchmark Component                   Specification Evaluate conditional calib
+238,9,V9 RESULTS 01 / NULL CALIBRATION Conditional size and Monte Carlo uncertainty Figure V9.1. Augmented-joint rejection rates an
+239,9,V9 RESULTS 02 / TARGETED POWER Shape checks and dependence checks are complementary Figure V9.2. Rejection percentages for 60
+240,9,V9 VERIFICATION / HISTORICAL EMPIRICAL EXAMPLE Independent geometric checks and sleepstudy n×m                  Within rank  
+241,9,V9 METHOD 02 / REPEATED BINARY OUTCOMES Exact conditional allocation rather than Cullen– Frey For participant i with aᵢ contr
+242,9,"V9 RESULTS 03 / BINARY QUALIFICATION Nuisance-free sampling and targeted rejection rates 24 cells: n=30 or 60, balanced or fi"
+243,9,V9 IMPLEMENTATION / GUARDED DEPLOYMENT Reproducible code and practical research gates The supplied prototype accepts an expli
+244,10,"V10 QUALIFICATION ADDENDUM / 16 DECEMBER 2026 Crossed models, censoring and missingness This edition retains the complete v9 "
+245,10,V10 EVIDENCE UPDATE / 2021–2026 Recent research and methodological implications Source (online or issue year)                
+246,10,V10 EVIDENCE UPDATE / SURVIVAL AND SOFTWARE Censoring-aware methodological resources Source                                  
+247,10,V10 METHOD 01 / CROSSED RESIDUAL ROTATION Conditional calibration in a larger design span Let Z = log(Y) be a positive-outcom
+248,10,V10 DESIGN 01 / ADEMP Crossed benchmark and independent geometry Element                           Specification Aim         
+249,10,V10 RESULTS 01 / CROSSED DESIGN Shape versus slope and serial diagnostics Figure V10.1. Rejection percentages for 48 particip
+250,10,V10 RESULTS 02 / MISSINGNESS STRESS A well-behaved residual plot does not identify missingness Figure V10.2. Distribution of 
+251,10,V10 METHOD 02 / RIGHT-CENSORED EVENTS From TTFF to a censoring-aware estimand For a valid trial with first fixation time T an
+252,10,"V10 RESULTS 03 / CENSORING-AWARE BOOTSTRAP Independent time-to-event simulations Two balanced sample sizes (80 and 200), 200 "
+253,10,V10 RESULTS 04 / RMST AND IDENTIFICATION Misspecification and differential informative censoring Mechanism                   
+254,10,V10 VERIFICATION / FRESH EVALUATIONS Independent confirmation of elevated null cells The initial crossed complete Gaussian ce
+255,10,"V10 EMPIRICAL BENCHMARK / GREAT New observed fixation-data audit He, Liu, He, Wang & Xu (2026) published GREAT, a corpus of e"
+256,10,V10 EMPIRICAL BENCHMARK / GREAT Hierarchy changes distributional summaries and precision Figure V10.6. Participant means vers
+257,10,V10 IMPLEMENTATION / REPRODUCIBILITY Executable modules and deployment gates File or resource                                
+258,11,"Distributional and statistical methodology audit EDITION 11.0 / COMPUTATIONAL QUALIFICATION SUPPLEMENT Crossed dependence, bo"
+259,11,"01 / EVIDENCE AND SCOPE Observation semantics precede modelling For a time-to-first-fixation (TTFF) target, choose a common h"
+260,11,"02 / DESIGN AND ESTIMANDS Known-truth benchmark The frozen development protocol follows the ADEMP structure (Siepe et al., on"
+261,11,03 / INFERENCE Dependence-aware interval construction Let P and I denote counts of participants and stimuli. The sample varia
+262,11,04 / RESULTS Population contrast: coverage Figure 11.2. Distribution of observed coverage across 32 scenarios per method; das
+263,11,"05 / RESULTS A change of target changes validity Figure 11.3. Both slopes SD .35, β = −.30. At 72 × 24, IID coverage is 37.7%"
+264,11,06 / RESULTS Missingness is an identification problem A separate 48 × 12 simulation with both slope SDs .35 and β = −.30 remo
+265,11,07 / EXTERNAL REPLICATION Observed data: partial author-output parity Vlastos et al. (2020) reported saccadic duration and pu
+266,11,08 / VERIFICATION Qualification ledger and executable handoff Check                                 Assertions               
+267,11,"09 / REFERENCES Research and software evidence Targeted retrieval, 16 December 2021–16 December 2026. Not a systematic review"
+268,12,"Competing risks, premature loss and crossed survival modelling DSMA edition 12.0 • Executed development benchmark • Companion"
+269,12,"2. Estimand and generating mechanism Let A be the assigned condition, Z a binary participant covariate, and U, V, B, D indepe"
+270,12,3. Competing risk reversal The conditional target hazard multiplier exp(0.35)=1.419; the competing cause multiplier exp(0.65)
+271,12,4. Premature loss and estimator bias AJ uses the event-free risk set immediately before each distinct event time. IPCW-AJ rep
+272,12,"5. Partial identification and interval pilot For each arm, the observed target-event fraction is a lower bound and adding the"
+273,12,6. Hierarchical pilot and numerical verification Separate cause-specific exponential likelihoods were optimized with Gaussian
+274,12,"7. Research sources and remaining gates Therneau, T., Crowson, C., & Atkinson, E. (2024). Competing Risks and Multistate Mode"
+275,13,"DISTRIBUTIONAL & SURVIVAL METHODOLOGY AUDIT Frailty estimation, interval censoring and Bayesian calibration Edition 13.0 | In"
+276,13,"1 | Interval-censored competing risks Scientific estimand and conditional model Let x be treatment (0/1), k the event type (1"
+277,13,"2 | Estimated heterogeneity: results Figure 1. Sampling distributions of frailty variance estimates, 80 participant clusters."
+278,13,3 | Numerical stress testing and correction Figure 2. Maximum absolute negative-log-likelihood (NLL) error by frailty varianc
+279,13,"4 | Exact posterior calibration and controls SBC draws parameters from the prior, simulates observations, fits the posterior,"
+280,13,5 | Crossed Bayesian competing-risk pilot The conditional hazard now multiplies independent participant and stimulus gamma fr
+281,13,"6 | Observed-data timestamp audit Schuetz et al. (2019), gaze-hci public MIT-licensed repository: trial metadata (2,240 rows)"
+282,13,7 | Reproducibility and software gates Run from v13/ after extracting the archive. Previous editions and their reports remain
+283,13,"8 | Scientific references and resources Modrák, M., Moon, A. H., Kim, S., et al. (2025). Simulation-based calibration checkin"
+284,14,"DISTRIBUTIONAL & SURVIVAL METHODOLOGY AUDIT Joint competing risks, missing causes and Bayesian qualification Edition 14.0 | I"
+285,14,1 | Close the v13 numerical and mixing gates All 320 original interval-likelihood datasets were replayed. The corrected compo
+286,14,"2 | Correlated crossed joint likelihood Conditional latent event clocks For treatment x, participant i and stimulus j, define"
+287,14,"3 | Crossed sensitivity benchmark Eight fixed-truth datasets contain 20 participants × 12 stimuli each, with approximately 15"
+288,14,4 | Scientific contrasts and predictive fit The true marginal no-loss risk difference is −5.21 percentage points. The table u
+289,14,5 | Posterior predictive checking Posterior predictions use replicated event processes conditional on the fitted participant 
+290,14,"6 | Exact observational equivalence Construct an observed competing-risk law with arm-specific known target, known other, unk"
+291,14,"7 | Partial identification under loss For each arm, the recorded target fraction is a lower bound for the realized no-loss ta"
+292,14,"8 | Exact missing-cause Bayesian calibration A separate discrete-time conjugate benchmark uses two independent arms, 35 trial"
+293,14,"9 | Numerical and package qualification The initial 672 verification assertions include 160 adaptive interval integrations, 1"
+294,14,"10 | Observed-data event-window sensitivity Schuetz et al. (2019), public gaze-hci event labels: 2,240 trials, 16 participant"
+295,14,11 | Reproducibility and next qualification gates Extract the archive; work from v14/ with v13/ as a sibling. Python package 
+296,14,"12 | Scientific references and software evidence Bakoyannis, G., Rontogiannis, A., Zhang, Y., Tu, W., Mwangi, A., & Yiannouts"
+297,15,RESEARCH SUPPLEMENT / 01 Flexible competing-risk hazards and predictive generalization Version 15.0 • Development qualificati
+298,15,RESEARCH SUPPLEMENT / 02 Scientific model and prediction targets The two cause-specific hazards are constant within three int
+299,15,RESEARCH SUPPLEMENT / 03 Predictive performance and Monte Carlo uncertainty Six penalized exact-time likelihood fits are eval
+300,15,RESEARCH SUPPLEMENT / 04 Calibration and independent numerical verification Figure 3. Five-bin descriptive calibration at two
+301,15,RESEARCH SUPPLEMENT / 05 Exact Bayesian simulation-based calibration The nonhierarchical piecewise competing-risk model has a
+302,15,RESEARCH SUPPLEMENT / 06 Hierarchical prior-predictive calibration pilot The second experiment generates 12 datasets from the
+303,15,RESEARCH SUPPLEMENT / 07 Targeted remediation and prior sensitivity A post hoc remediation selected the three datasets with l
+304,15,RESEARCH SUPPLEMENT / 08 Observed-data participant-out predictive evaluation The v14 public-data audit produced verified aggr
+305,15,RESEARCH SUPPLEMENT / 09 Reproduction and remaining qualification gates Reproduce the computational experiments Extract the c
+306,15,RESEARCH SUPPLEMENT / 10 Recent research and software references Recent research verified 17 December 2026. Full links and so
+307,16,RESEARCH SUPPLEMENT / 16 DECEMBER CYCLE — RELEASE 17 DECEMBER 2026 Integrated interval-censored competing risks Flexible haza
+308,16,"1 | Observation process and likelihood Let h₁(t), h₂(t), and h₃(t) denote target, competing fixation and tracking-loss rates."
+309,16,2 | Scientific estimand and simulation results The target estimand is the difference in loss-free target cumulative incidence
+310,16,3 | Numerical verification and regularization Reference comparison               Passed                             Maximum a
+311,16,"4 | Missing-cause sensitivity and partial identification Define δ=logit(q₁)−logit(q₂). If a,b,m are the observed rates, the m"
+312,16,5 | Unmeasured informative tracking loss A separate population experiment isolates loss-induced risk-set selection. Two equal
+313,16,6 | Reproducibility and research priorities Artifact                                          Role / status Primary simulatio
+314,17,RESEARCH QUALIFICATION / EDITION 17 Crossed hierarchical interval-censored competing risks Estimated participant and stimulus
+315,17,"1 Model specification and estimands Data-generating design Each independent dataset has 16 participants, 12 stimuli and two t"
+316,17,2 Numerical and posterior verification The Gibbs–Metropolis sampler augments the observed interval by drawing a compatible ha
+317,17,"3 Hierarchical calibration and diagnostics The 36 prior-predictive datasets contain 9,694 trials (1,933 target labels, 3,137 "
+318,17,4 Calibration scope and predictive comparison Figure 4. Descriptive normalized ranks from initial chain 0 across 36 prior-pre
+319,17,"5 Independent new-group prediction For each of eight paired datasets, 48 new participant effects and 36 new stimulus effects "
+320,17,6 Observed eye-tracking accuracy audit The newly published Greenlee et al. (2026) public grid-fixation table was retrieved th
+321,17,"7 Reproducibility and qualification boundaries Executed software and rerun order Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, Nu"
+322,17,8 Research and software references Lou et al. (2026). Regression analysis of interval-censored competing risks data with miss
+128,18,"DSMA v18.0 Cumulative scientific methodology report Distributional assessment, statistical modelling, computational qualifica"
+129,18,"1 Model specification and scientific estimands For participant p, stimulus s, arm a ∈ {0,1}, hazard interval b and event caus"
+130,18,2 Numerical validation and reproducibility Verification                                               Checks passed          
+131,18,"3 Hierarchical sampling and convergence Six independent fixed-truth datasets contain 1,591 training trials, with 16 participa"
+132,18,4 Prior sensitivity and predictive adequacy The initial fixed-truth paired benchmark yields the following descriptive results
+133,18,5 Observed-data dependence audit Greenlee et al. (2026) public source: Data/1_accuracy/fixations.csv; Git blob a0dbb9d76eb9cf
+134,18,6 Empirical estimands and qualification boundaries Figure 5. Pair-weighted and equal-participant discordance estimates with p
+135,18,"7 References, code and reproduction The new chapter reviews current methods but does not claim exact reproduction of the Lou "
+123,19,"v19 | Efficient covariance sampling 17 December 2026 • Cumulative scientific methodology report, editions 10–19 Scope. This e"
+124,19,"Sampling algorithm and verification For group effect z, draw ν from N(0, Σ) and propose z′ = z cos θ + ν sin θ. The elliptica"
+125,19,"Convergence and covariance structure Rank-normalized R-hat ≤ 1.01, bulk ESS ≥ 400 and tail ESS ≥ 400 define the selected gate"
+126,19,Scientific contrast versus observed prediction The population contrast is the two-second cumulative incidence difference afte
+127,19,"Reproducibility, references and qualification limits The cumulative archive preserves original v10–v18 reports, source, data "
+116,20,"v20 | Separated covariance priors and sampler qualification 17 December 2026 • Cumulative scientific methodology report, edit"
+117,20,"Scale–correlation separation For each grouping factor (participant or stimulus), write Σ = D R D, D = diag(s), R = C Cᵀ, and "
+118,20,"Interwoven centered and noncentered updates Conditional on the current covariance, update group effects with the v19 elliptic"
+119,20,Independent numerical and posterior references Deterministic check                       Passed                              
+120,20,"Independent prior-predictive calibration pilot Twelve independent datasets (3,243 synthetic trials) were generated under the "
+121,20,Population estimands and predictive checks Quantity                                    95% intervals containing truth        
+122,20,"Reproducibility, references and qualification limits The archive includes all 50 model fits, posterior draws, numerical fixtu"
+109,21,"v21 | Independent posterior-engine verification 17 December 2026 • Cumulative scientific methodology report, editions 10–21 S"
+110,21,"Direct interval likelihood and HMC Let r[a,b,c] be the arm-specific rate in time bin b for cause c, multiplied by exp(u[p,c] "
+111,21,"Paired posterior-engine comparison Datasets 0, 2, 8, 9, 10 and 11 from v20 are reanalyzed. Both engines estimate the same dec"
+112,21,Population contrasts and fresh Bayesian calibration Figure 21.3. Two-second loss-free risk contrast means from both engines o
+113,21,Calibration diagnostics and numerical energy Figure 21.5. Descriptive ECDFs of normalized raw ranks for selected quantities a
+114,21,Empirical participant and target-location holdout The public Greenlee et al. (2026) fixation table was retrieved through GitH
+115,21,"Reproducibility and research sources The cumulative archive retains the complete v10–v20 contents, new HMC source, fresh gene"
+101,22,"v22 | Conditional calibration and weakly identified variance 17 December 2026 • Cumulative scientific methodology report, edi"
+102,22,"Conditional scalar calibration and negative controls Group means integrate normal random intercepts analytically: Ȳ ⱼ ~ N(0,"
+103,22,"Fixed-truth scale recovery and prior sensitivity A separate frequentist operating-characteristic benchmark generates 1,000 in"
+104,22,Boundary model: explicit posterior probability of zero The alternative model introduces a point mass at τ = 0 and a half-norm
+105,22,Conditional posterior pilot for the full crossed model Two v21 synthetic anchors were selected: dataset 102 has a very small 
+106,22,Full-model conditional ranks and scientific contrasts Figure 22.6. Future-data likelihood ranks and two-second loss-free risk
+107,22,Empirical fixation-event selection audit A separate visual-search task from Greenlee et al. (2026) provides 894 symbol presen
+108,22,"Reproducibility and research sources The cumulative archive retains all original v10–v21 entries unchanged, new code, full di"
+95,23,"DSMA v23.0 Full hierarchical scale-prior sensitivity, direct posterior refits and empirical competing-AOI fixture 18 December"
+96,23,"2. Weight direction, overlap and numerical verification A software-interface discrepancy was identified: the installed arviz_"
+97,23,3. Direct posterior refits Five selected prior–dataset combinations were refitted independently using JAX x64 automatic diffe
+98,23,"4. Independent product-posterior stress experiment To investigate overlap deterioration as dimensions increase, independently"
+99,23,5. Empirical AOI-labelled event-definition fixture The public EyeMetrics sample_data.tsv was retrieved via GitHub (blob SHA f
+100,23,"6. Reproducibility, limitations and research sources Executed software: Python, NumPy, SciPy, JAX, Numba, arviz_stats, pandas"
+87,24,v24 | Joint prior–missingness sensitivity and scientific identification 18 December 2026 • Cumulative scientific methodology 
+88,24,"Identification, numerical accuracy and finite-sample behavior Observed probabilities are p₀ = (.24,.31,.16,.12,.17) and p₁ = "
+89,24,Prior-data conflict and power scaling The conditional known-cause count K=Acount+Bcount is separated from its allocation. Und
+90,24,"Joint full hierarchical prior and label-mechanism sensitivity Eight archived v22 conditional datasets (1020–1023, 1070–1073) "
+91,24,Direct refits and independent numerical verification We independently reconstruct the archived unconstrained states using the
+92,24,External observed competing-stimulus validation Hernández-García et al. (2020) recorded first fixations to two competing imag
+93,24,"Controlled empirical masking and model governance The derived corpus has known released left/right/late outcomes, providing a"
+94,24,"References, reproducibility and cumulative preservation References (new edition). The papers and software resources below inf"
+78,25,"v25 | Partial identification, simultaneous inference and robust decisions 20 December 2026 • Cumulative scientific methodolog"
+79,25,"2. Crossed sampling and confidence regions Design. Each of four mechanisms (IID, participant-only, crossed, crossed with tied"
+80,25,"3. Coverage, interval width and nonregularity Method: J=100, K=50              n                                 Entire-set c"
+81,25,"4. Decision theory under ambiguity Let cost c be expressed in the same risk units as Δ, and let a in [0,1] be the probability"
+82,25,5. Bayesian robustness: two different ambiguity classes Independent reference benchmark. Two fixed-truth probability scenario
+83,25,"6. Empirical time-dependent identification Hernández-García et al. (2020), Global visual salience of competing stimuli: 49 pa"
+84,25,7. Cross-horizon restrictions and decision examples A cumulative event probability cannot decrease with time. Optimizing each
+85,25,"8. External predictive generalization New empirical analysis of the same public source, independently retrieved from GitHub i"
+86,25,"9. Qualification, reproducibility and references All source code, actual simulation summaries and draw-level decision/coverag"
+66,26,"v26 | Incomplete designs, coherent competing risks, and robust multi-action decisions 21 December 2026 | Cumulative scientifi"
+67,26,1. Finite-sample bounds for incomplete weighted crossed graphs Let E be the observed participant–stimulus edges of a fixed bi
+68,26,2. Crossed benchmark and informative selection The v25 four-category generator and allocation vertices are retained. The true
+69,26,3. Selection is a separate identification problem Figure v26.2. Effective dimensions and the informative-selection counterexa
+70,26,"4. Coherent event-time predictions A released first fixation has a direction and onset. Use five intervals ending 150, 250, 5"
+71,26,"5. Predictive performance, calibration and source parity The direct multinomial category model lowers the strict both-new 500"
+72,26,"6. Coherent partial identification and tipping points For omitted records, let qₐ,ₛ(h) be cumulative event probability for ca"
+73,26,"7. Sampling variation in the sensitivity threshold For a single cause at one horizon, the δ=0 bound has endpoints D₀+min(m₁/N"
+74,26,"8. Three-action regret with competing outcomes Each action has a probability vector over target, competing event, known non-e"
+75,26,"9. Independent empirical method transfer Thomas, Molter & Krajbich (2021), many-alternative choice, 9-item condition. Retriev"
+76,26,"10. Sampled finite-horizon Bayesian hierarchy At 250 ms fit two conditional probit stages: early event, then left given early"
+77,26,"11. Evidence, limitations and reproducibility 95% posterior Prior            State             Difference (pp)               "
+55,27,"v27 | Historical parity, validated Bayesian remediation, and audit-informed identification 21 December 2026 | Cumulative scie"
+56,27,1. Historical numerical parity resolved The v25 empirical connector scores and its portable Python implementation used differ
+57,27,2. Bayesian radial data augmentation The v26 reference-prior left-given-early model uses a crossed hierarchical probit with 5
+58,27,"3. Empirical diagnostic remediation Four radial chains ran 10,000 iterations each with 2,000 warm-up iterations and 32,000 re"
+59,27,"4. Matched computational budget A separate ordinary DA run was executed using the same model, 4 chains, 10,000 iterations, 2,"
+60,27,"5. Validation audit without missing-at-random Consider two task groups indexed by a = 0 or 1, each with Nₐ released finite-po"
+61,27,"6. Audit budgets and precision Three masking regimes each used 500 independently drawn masks of the 9,228 released rows: outc"
+62,27,7. Allocation and sign decisions Equal allocation ignores different stratum sizes; proportional allocation assigns audit reco
+63,27,"8. Nested calibration for coherent risks Recalibration is evaluated using three independent outer partitions of all 9,228 obs"
+64,27,9. Recalibration and dependence sensitivity Figure v27.8. Aggregated reliability plots by state at 500 ms; each observation c
+65,27,10. Reproducibility and qualification boundaries The full report retains every historical body text node and ordered embedded
+41,28,"v28 | Anytime-valid auditing, full nested regression, and independent diagnostic parity 23 December 2026 • Cumulative scienti"
+42,28,1. Anytime-valid finite-population confidence sequences For a masked stratum of size M and an unknown count K of a specified 
+43,28,2. Exact recursion: optional-stopping risk A separate forward recursion propagates mass over possible count histories. Given 
+44,28,"3. Coherence, allocation and empirical audit design Define five mutually exclusive states: left by 250 ms, right by 250 ms, l"
+45,28,"4. Precision and sequential coverage Figure v28.2. Mean width across four task-group contrasts as the audit budget grows, fix"
+46,28,5. Sequential stopping and allocation comparison Figure v28.3. Average budget to the first left-500 sign decision (minimum 20
+47,28,6. Full-inner multinomial regression completed The v27 full-inner regression attempt was interrupted because thousands of row
+48,28,7. Coherent predictions and nested recalibration Four methods are evaluated on each outer test fold: pooled Dirichlet-smoothe
+49,28,8. Calibration transport and subgroup performance Figure v28.5. Fitted temperature versus training size and empirical reliabi
+50,28,9. Refit-aware crossed multiplier sensitivity The v27 product-weight bootstrap reweighted fixed predictions. In Edition 28 we
+51,28,10. Refitted uncertainty under alternative weights The severe crossed exponential scheme produces a product of three highly d
+52,28,11. Independent ArviZ diagnostic parity The four v27 radial and four ordinary full-precision trace files were recovered from 
+53,28,12. Monte Carlo agreement across sampling kernels Figure v28.9. Posterior mean differences from the two independently seeded 
+54,28,"13. Reproducible qualification and research boundaries The core archive contains source acquisition and verification scripts,"
+23,29,"v29 | Cluster-aware conformal prediction, partial labels and selective risk 24 December 2026 — Cumulative scientific methodol"
+24,29,"1. Definition, target and calibration Let a fixed predictor, learned on a training sample disjoint from calibration, return a"
+25,29,2. Participant-level risk control Write a participant record as Gᵢ with nᵢ trial scores sᵢⱼ. Define three losses: a single ra
+26,29,"3. Exact target mismatch under informative cluster size Four synthetic participant types have probabilities 0.35, 0.25, 0.25 "
+27,29,4. Cluster dependence and shifted image pools A latent Gaussian score construction uses three within-participant correlations
+28,29,5. Known covariate shift: finite weighted quantiles For calibration observations from P and an independent test observation f
+29,29,6. Estimated transport weights and label shift The exact four-point model has P(Y=1|X=0)=0.03 and P(Y=1|X=1)=0.50. We also ev
+30,29,7. Honest empirical three-way split The public first-fixation source of Hernández-García et al. (2020) was recovered and veri
+31,29,8. Empirical coverage by prediction target The primary comparison uses the joint multinomial model and LAC at α=0.10. Each of
+32,29,"9. Efficiency, proper scores and finite calibration Figure v29.6. Coverage-set-size tradeoff for three score definitions and "
+33,29,10. Partial labels: lower and upper nonconformity Let only a set Aᵢ containing the true label be known. Define lower and uppe
+34,29,11. Coherent predictions across multiple time horizons Each of eleven joint paths maps to a state at each horizon: left event
+35,29,"12. Projection closure can add unobserved trajectories The eleven feasible directional event histories are distinct, but proj"
+36,29,13. Model selection on calibration data Split conformal validity is derived for a fixed score rule conditional on training. I
+37,29,"14. Selective action requires a different certificate Marginal conformal coverage concerns inclusion of the true label, not c"
+38,29,15. Independent external method-transport benchmark The UCI Human Activity Recognition Using Smartphones dataset (Anguita et 
+39,29,16. Qualification register and limitations Verification item                                         Executed result Exact co
+40,29,"17. References and implementation resources Angelopoulos, A. N., & Bates, S. (2023). Conformal Prediction: A Gentle Introduct"
+1,30,"v30 | Crossed dependence, multi-membership uncertainty and bounded-risk inference 24 December 2026 — Cumulative scientific me"
+2,30,1. Estimand before covariance Suppose a training set gives fixed predictions for a test record indexed by participant p and t
+3,30,"2. Union-of-membership sandwich Represent each observation by a set Vᵢ = {pᵢ, lᵢ, rᵢ}; participant and image namespaces are d"
+4,30,"3. Exact algebra versus finite-sample bias If the mean were known, uᵢ = wᵢ(dᵢ − μᵢ) has expectation zero under the specified "
+5,30,4. Factorial simulation protocol The fixed design assigns each row to one participant and two distinct images. Seven particip
+6,30,5. Coverage under different data-generating mechanisms Figure v30.3. Normal 95% confidence-interval coverage for row-weighted
+7,30,6. Uneven membership and target weighting Figure v30.4. Mixed additive effect coverage for the equal-participant target acros
+8,30,7. Negative variance is a scientific diagnostic The overlap adjacency kernel is symmetric but need not be positive semidefini
+9,30,8. Exact non-Gaussian limiting reference In a complete two-way crossed construction Yᵢⱼ = AᵢBⱼ with independent standard norm
+10,30,9. Quadratic-moment variance components An alternative is to specify covariance as Σ = Σₖ θₖKₖ with nonnegative component var
+11,30,10. Variance-component identification and overlap The global covariance kernel 11ᵀ is annihilated by R on both sides. One obs
+12,30,11. Product weights and their exact covariance For each distinct vertex v draw Wᵥ independently from an exponential distribut
+13,30,"12. Bounded losses: graph-color concentration For losses Lᵢ ∈ [0,1] and fixed weights summing to one, suppose the membership "
+14,30,13. Bounded-risk experiment and empirical graph The binary simulation uses fixed participant and image memberships and latent
+15,30,"14. Empirical split and estimation protocol The fixation source is Hernández-García et al. (2020), with the same pinned byte "
+16,30,"15. Eye tracking: paired loss inference Figure v30.10. Frozen first partition, paired log-loss gain with normal 95% intervals"
+17,30,"16. External crossed benchmark: MovieLens 100K Figure v30.11. Frozen first partition in MovieLens, paired squared-error gain."
+18,30,"17. Normalized bootstrap and target sensitivity Figure v30.12. Frozen crossed partitions; 4,999 normalized exponential-weight"
+19,30,18. Repeated partitions are not independent studies Figure v30.13. Paired score estimates across 60 predeclared partitions pe
+20,30,19. Influence of participant and item deletion Figure v30.14. Frozen crossed test records. Delete each participant or each it
+21,30,20. Qualification register Verification item                                   Executed result Simulation datasets / variance
+22,30,"21. References and implementation resources Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2011). Robust inference with mul"

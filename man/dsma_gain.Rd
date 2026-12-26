@@ -1,6 +1,7 @@
 \name{dsma_gain}
 \alias{dsma_gain}
 \title{Audit paired loss improvements on fixed test records}
+\description{Computes a weighted mean loss improvement and variance estimates for recurring people and items.}
 \usage{
 dsma_gain(gain, person, item, item2 = NULL, target = c("row", "person"))
 }

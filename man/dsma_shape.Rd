@@ -2,6 +2,7 @@
 \alias{dsma_shape}
 \alias{plot.dsma_shape}
 \title{Describe empirical distribution shape}
+\description{Summarizes sample shape and plots the empirical point against reference moment relationships.}
 \usage{
 dsma_shape(x)
 \method{plot}{dsma_shape}(x, ...)

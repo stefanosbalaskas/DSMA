@@ -16,3 +16,19 @@ for(i in 1:80) {
  }
 }
 stopifnot(dsma_gain(c(1,2,6),c(1,1,2),1:3,target="person")$estimate==3.75)
+ref <- read.csv("parity.csv")
+for (d in split(ref,ref$case)) {
+  fit <- with(d,dsma_gain(y,p,a,b,"person"))
+  swapped <- with(d,dsma_gain(y,p,b,a,"person"))
+  stopifnot(abs(fit$estimate-d$estimate[1])<1e-12,
+            abs(fit$iid_variance-d$iid[1])<1e-12,
+            abs(fit$union_variance-d$union[1])<1e-12,
+            abs(fit$union_variance-swapped$union_variance)<1e-12)
+  if(d$union[1]<0) stopifnot(fit$status=="invalid_negative")
+}
+fails <- function(expr) inherits(try(expr,silent=TRUE),"try-error")
+stopifnot(fails(dsma_shape(rep(1,4))), fails(dsma_shape(c(1:4,NA))),
+          fails(dsma_gain(1:3,1:3,1:3,1:3)),
+          fails(dsma_gain(1:3,c(1,NA,3),1:3)))
+s <- dsma_shape(datasets::faithful$eruptions)
+stopifnot(isTRUE(all.equal(s,dsma_shape(60*datasets::faithful$eruptions))))
