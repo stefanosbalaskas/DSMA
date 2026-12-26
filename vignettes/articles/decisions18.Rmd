@@ -1,0 +1,71 @@
+---
+title: "How stable is the decision?"
+output: rmarkdown::html_document
+---
+
+## Compare paired observations and independent groups
+
+In the sleep data each subject contributes two measurements. Pair by subject ID even when the file is sorted by treatment. The difference is group two minus group one in hours. The standardized effect divides by the standard deviation of within-person differences.
+
+```{r}
+library(DSMA)
+paired <- dsma_effects(sleep,"extra","group","paired","ID")
+paired$tables$intervals
+plant <- dsma_compare(PlantGrowth,"weight","group",margin=.5)
+plant$tables$intervals
+plot(plant,type="forest")
+```
+
+The plant groups are independent. The illustrative equivalence margin of half a weight unit should be justified before testing. Compare equivalence Holm p-values with the chosen test size. The forest shows pointwise 95% difference intervals. A nonsignificant difference does not establish equivalence.
+
+## Compare prediction rules
+
+```{r fig.width=9,fig.height=7}
+rules <- list(weight="wt",engine=c("wt","hp"),expanded=c("wt","hp","disp"))
+cmp <- dsma_model_compare(mtcars,"mpg",rules,folds=4,seed=18)
+cmp$tables$scores
+dsma_panel(cmp)
+```
+
+Each car receives one prediction per model from a fit excluding that car. In the interval plot, open circles are observations, solid dots are predictions and orange marks misses. AIC and BIC use all the rows. The interactive [dashboard](gallery.html) changes the ranking criterion. Small differences in one partition deserve replication.
+
+## Does the weight conclusion change?
+
+```{r fig.width=8, fig.height=4}
+s <- dsma_sensitivity(mtcars,"mpg","wt",rules,margin=1)
+s$tables$decision
+plot(s)
+dsma_conclusions(s$tables$intervals,margin=2)$tables$decision
+```
+
+The margin is in miles per gallon per 1,000 pounds. Adding horsepower changes the conditional association. Check whether each specification answers the same scientific question before interpreting agreement.
+
+## Generalization to new people and new items
+
+```{r fig.width=9,fig.height=4}
+set.seed(18)
+d <- expand.grid(person=factor(1:24),item=factor(1:12))
+d$x <- rnorm(nrow(d))
+d$y <- .8*d$x+rnorm(24)[d$person]+rnorm(12)[d$item]+rnorm(nrow(d))
+m <- dsma_multilevel(d,"y","person","item","x")
+m$tables$diagnostics
+dsma_panel(m,layout=c(1,2))
+v <- dsma_validation(d,"y","x",participant="person",stimulus="item",folds=3)
+v$tables$scores
+v$tables$folds
+```
+
+The validation step evaluates a separate population-level linear prediction rule. Both identities are unseen in training. Ordinary prediction limits can be miscalibrated under clustering. The mixed fit illustrates partial pooling and its own fixed-effect uncertainty.
+
+## Internal consistency and study cost
+
+```{r fig.width=9,fig.height=4}
+r <- dsma_reliability(attitude,c("rating","learning","raises"),B=499)
+r$tables$scale
+dsma_panel(r,layout=c(1,2))
+p <- dsma_sample_size(seq(20,100,20),c(12,24,48),.8,B=5000,cost=c(30,10,1))
+p$tables$choice
+dsma_panel(p,layout=c(1,2))
+```
+
+The attitude columns are department percentages used for illustration. Alpha here describes aggregate responses and cannot validate an individual questionnaire. The planning example separately assumes a balanced mean experiment with unit variance on all three components. Costs represent 30 units per person, ten per item and one per measurement. Verify that null rejection is acceptable before selecting a design.

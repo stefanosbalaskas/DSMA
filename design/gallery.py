@@ -44,3 +44,12 @@ with webdriver.Chrome(options=options) as browser:
     cutoff.send_keys(Keys.END)
     assert "0 flagged at 1.000" in report.text
     print(report.text)
+
+    from selenium.webdriver.support.ui import Select
+    metric = Select(browser.find_element(By.ID,"metric18"))
+    ranking = browser.find_element(By.ID,"ranking18")
+    for choice in ("RMSE","MAE","AIC","BIC"):
+        metric.select_by_visible_text(choice)
+        assert ranking.text.startswith(choice+" · lowest")
+        assert ranking.text.count("interval coverage")==3
+        print(ranking.text.splitlines()[0])

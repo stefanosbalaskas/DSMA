@@ -96,3 +96,56 @@ with open('diagnostic-native.csv') as src,open('python.csv','a') as dst:
         csv.writer(dst).writerow([k,row['R'],v,err,1e-6])
         assert err<1e-6
 assert not ref
+
+x,z,g,ids,y,b,c,fold=np.genfromtxt('workflow-fixture.csv',delimiter=',',skip_header=1).T
+a0,a1=y[g==0],y[g==1]
+from scipy.special import gammaln
+t=stats.ttest_ind(a1,a0,equal_var=False)
+nu=len(y)-2
+d=a1-a0
+sd=np.sqrt((a0.var(ddof=1)+a1.var(ddof=1))/2)
+J=np.exp(gammaln(nu/2)-gammaln((nu-1)/2))/np.sqrt(nu/2)
+def alpha(A):
+    k=A.shape[1]
+    return k/(k-1)*(1-A.var(0).sum()/A.sum(1).var())
+A=np.c_[x,b,c]
+X=np.c_[np.ones(len(x)),x,z]
+pred=np.empty_like(y)
+radius=np.empty_like(y)
+for j in np.unique(fold):
+    tr=fold!=j
+    U=X[tr]
+    coef=np.linalg.lstsq(U,y[tr],rcond=None)[0]
+    pred[~tr]=X[~tr]@coef
+    df=tr.sum()-3
+    scale=np.linalg.norm(y[tr]-U@coef)/np.sqrt(df)
+    h=np.diag(X[~tr]@np.linalg.solve(U.T@U,X[~tr].T))
+    radius[~tr]=stats.t.ppf(.975,df)*scale*np.sqrt(1+h)
+cal=stats.linregress(pred,y)
+inv=np.linalg.inv(X.T@X)
+coef=inv@X.T@y
+err=y-X@coef
+df=len(x)-3
+hc=inv@X.T@np.diag((err/(1-np.diag(X@inv@X.T)))**2)@X@inv
+rate=float(open("planning-rate.txt").read())
+def wilson(p):
+    return (rate-p)**2-stats.norm.ppf(.95)**2*p*(1-p)/1000
+ref=dict(welch=t.pvalue,welch_low=t.confidence_interval().low,hedges=J*d.mean()/sd,
+ tost=max(stats.ttest_ind(a1-.5,a0,equal_var=False,alternative='less').pvalue,
+          stats.ttest_ind(a1+.5,a0,equal_var=False,alternative='greater').pvalue),
+ paired=stats.ttest_rel(a1,a0).pvalue,dz=d.mean()/d.std(ddof=1),
+ alpha=alpha(A),std_alpha=alpha(stats.zscore(A)),corrected=np.corrcoef(x,b+c)[0,1],
+ deleted=alpha(A[:,1:]),rmse=np.sqrt(np.mean((y-pred)**2)),mae=np.mean(abs(y-pred)),
+ coverage=np.mean(abs(y-pred)<=radius),intercept=cal.intercept,slope=cal.slope,
+ pred_low=pred[0]-radius[0],pred_high=pred[0]+radius[0],
+ ols_low=coef[1]-stats.t.ppf(.975,df)*np.sqrt(inv[1,1]*err@err/df),
+ hc3_low=coef[1]-stats.t.ppf(.975,df)*np.sqrt(hc[1,1]),wilson=optimize.brentq(wilson,0,rate))
+with open("workflow-native.csv") as src, open("python.csv","a") as dst:
+    for row in csv.DictReader(src):
+        k=row["metric"]
+        v=ref.pop(k)
+        err=abs(float(row["R"])-v)
+        print("PYTHON",k,err)
+        csv.writer(dst).writerow([k,row["R"],v,err,1e-7])
+        assert err<1e-7
+assert not ref

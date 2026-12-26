@@ -1,3 +1,9 @@
+# DSMA 1.8.0
+
+* Estimate independent and paired differences, standardized effects and TOST p-values for equivalence.
+* Plot crossed random effects, fixed coefficients, prediction intervals and calibration. Compare Gaussian models on shared folds.
+* Assess specification sensitivity, interval agreement, internal consistency and resource-constrained sample sizes.
+
 # DSMA 1.7.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25666586)

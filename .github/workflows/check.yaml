@@ -78,6 +78,9 @@ jobs:
           path: |
             diagnostic-native.csv
             diagnostic-fixture.csv
+            workflow-native.csv
+            workflow-fixture.csv
+            planning-rate.txt
             python.csv
             python.txt
             fixture.csv

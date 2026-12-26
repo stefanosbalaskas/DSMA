@@ -42,3 +42,27 @@ v <- c(beta=a$coefficients$estimate[2],hc3=a$coefficients$robust_se[2],
   ipw=m$means$ipw,lower=m$means$lower,upper=m$means$upper,
   shift=m$shift$estimate[3],little=m$little$statistic)
 write.csv(data.frame(metric=names(v),R=unname(v)),"diagnostic-native.csv",row.names=FALSE)
+
+set.seed(180)
+d <- data.frame(x=rnorm(120),z=rnorm(120),g=rep(0:1,60),id=rep(1:60,each=2))
+d$y <- 1+.8*d$x-.5*d$z+.3*d$g+rnorm(120)
+d$b <- d$x+rnorm(120)
+d$c <- d$x+rnorm(120)
+w <- dsma_compare(d,"y","g",margin=.5)$tables$intervals
+pair <- dsma_effects(d,"y","g","paired","id")$tables$intervals
+v <- dsma_validation(d,"y",c("x","z"),folds=5,seed=180)$tables
+d$fold <- v$predictions$fold
+write.csv(d,"workflow-fixture.csv",row.names=FALSE)
+r <- dsma_reliability(d,c("x","b","c"),B=199)$tables
+s <- dsma_sensitivity(d,"y","x",list(base=c("x","z")))$tables$intervals
+p <- dsma_sample_size(20,12,.8,B=1000)$tables$designs
+v1 <- v$scores
+values <- c(welch=w$p,welch_low=w$low,hedges=w$standardized,tost=w$equivalence_p,
+  paired=pair$p,dz=pair$standardized,alpha=r$scale$alpha,std_alpha=r$scale$standardized,
+  corrected=r$items$corrected[1],deleted=r$items$deleted[1],rmse=v1$RMSE,mae=v1$MAE,
+  coverage=v1$coverage,intercept=v1$intercept,slope=v1$slope,
+  pred_low=v$predictions$low[1],pred_high=v$predictions$high[1],
+  ols_low=s$low[1],hc3_low=s$low[2],wilson=p$lower)
+write.csv(data.frame(metric=names(values),R=unname(values)),"workflow-native.csv",row.names=FALSE)
+cat("PLANNING",p$power,"\n")
+writeLines(as.character(p$power),"planning-rate.txt")

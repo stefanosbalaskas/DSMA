@@ -5,6 +5,45 @@ output: rmarkdown::html_document
 
 Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
 
+## Which prediction rule performs best?
+
+Choose a criterion to sort three fuel economy models. Shorter bars indicate smaller values. AIC and BIC use full-data fits. Error metrics use the same held-out cars for every model.
+
+```{r echo=FALSE}
+models18 <- DSMA::dsma_model_compare(mtcars,"mpg",list(weight="wt",engine=c("wt","hp"),expanded=c("wt","hp","disp")),folds=4,seed=18)
+```
+
+<div style="padding:1.25rem;border:1px solid #90b8b2;border-radius:12px">
+<label for="metric18">Ranking criterion</label>
+<select id="metric18"><option>RMSE</option><option>MAE</option><option>AIC</option><option>BIC</option></select>
+<div id="ranking18" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+const rows=`r jsonlite::toJSON(models18$tables$scores,digits=10)`;
+const s=document.getElementById("metric18"),out=document.getElementById("ranking18");
+function render(){
+const k=s.value;
+const sorted=rows.slice().sort((a,b)=>a[k]-b[k]);
+out.textContent=k+" · lowest value for "+sorted[0].model;
+sorted.forEach((r,i)=>{
+const line=document.createElement("div"),bar=document.createElement("div");
+line.style.marginTop="1rem";
+line.textContent=(i+1)+". "+r.model+" · "+r[k].toFixed(3)+" · interval coverage "+(100*r.coverage).toFixed(1)+"%";
+bar.style.cssText="height:10px;border-radius:6px;margin-top:.25rem;background:"+(i?"#54859a":"#00665f")+";width:"+(100*r[k]/sorted[2][k])+"%";
+line.appendChild(bar);out.appendChild(line);
+});
+}
+s.onchange=render;render();
+})();
+</script>
+
+```{r fig.width=9,fig.height=5}
+DSMA::dsma_panel(models18,c("calibration","prediction_intervals"),layout=c(1,2))
+```
+
+[Read the comparison, reliability and study planning guide](decisions18.html).
+
 ## Which cars influence the regression?
 
 Move the Cook distance cutoff to inspect the flagged cars. The starting value is four divided by sample size, rounded to three decimals. The model always uses all 32 cars.

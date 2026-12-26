@@ -5,6 +5,8 @@ output: rmarkdown::html_document
 
 ## Start with the decision
 
+[Comparisons and decisions](decisions18.html) covers paired and independent effects, calibration, reliability, study planning and sensitivity.
+
 [Regression and missing data](diagnostics.html) shows how to follow a flagged row into a sensitivity analysis.
 
 See the [workflow guide](workflows.html) for reusable panels, sparse models, selection sensitivity, boundary tests and power planning.

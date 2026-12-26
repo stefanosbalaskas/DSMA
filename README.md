@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 1.7.0
+## DSMA 1.8.0
+
+[Compare effects, validate predictions and plan a study](https://stefanosbalaskas.github.io/DSMA/articles/decisions18.html). Explore the [model dashboard](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html) to see how prediction errors change across candidate models.
 
 [Diagnose regression assumptions, influential cases and missing outcomes](https://stefanosbalaskas.github.io/DSMA/articles/diagnostics.html). Trace flagged rows to the original data and compare observed, weighted and imputed means.
 
@@ -13,10 +15,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v1.7.0")
+remotes::install_github("stefanosbalaskas/DSMA@v1.8.0")
 ```
 
-### Release and archive
+### Previous release and archive (1.7.0)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25666586.svg)](https://doi.org/10.5281/zenodo.25666586)
 
