@@ -1,6 +1,6 @@
 audit_table <- function(x) {
   if(is.data.frame(x)) return(x)
-  if(inherits(x,c("dsma_fit","dsma_qualification"))) return(x$table)
+  if(inherits(x,c("dsma_fit","dsma_qualification","dsma_hierarchy"))) return(x$table)
   if(inherits(x,"dsma_robustness")) return(x$evidence)
   if(inherits(x,"dsma_screen")) return(x$candidates)
   if(inherits(x,"dsma_missing")) return(x$sensitivity)
@@ -75,7 +75,7 @@ dsma_audit <- function(data,outcome=NULL,steps=list(),assumptions=character(),
     results[[n]] <- z
     if(!is.null(ans$values)) tables[[paste(n,"summary")]] <- ans$values
     if(!is.null(ans$table)) tables[[paste(n,"evidence")]] <- ans$table
-    if(inherits(z,"dsma_qualification") && any(z$table$status!="ok"))
+    if(inherits(z,c("dsma_hierarchy","dsma_qualification")) && any(z$table$status!="ok"))
       warn <- c(warn,"Inspect qualification table for warnings or failures.")
     if(inherits(z,"dsma_fit")) {
       warn <- c(warn,"Row-wise validation assumes independent observations.")

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this software when reporting DSMA analyses."
+title: "DSMA: Distributional Diagnostics and Shared Membership Audits"
+type: software
+authors:
+  - family-names: Balaskas
+    given-names: Stefanos
+version: 1.0.0
+license: GPL-3.0-only
+repository-code: "https://github.com/stefanosbalaskas/DSMA"

@@ -1,0 +1,27 @@
+---
+title: "When participants change at different rates"
+output: rmarkdown::html_document
+---
+
+In the sleepstudy data, repeated reaction times from one subject share a baseline and may also share a rate of change. Compare both structures on the same observations.
+
+```{r}
+library(DSMA)
+d <- lme4::sleepstudy
+base <- dsma_hierarchical(d,"Reaction","Days","Subject",family="gaussian")
+m <- dsma_hierarchical(d,"Reaction","Days","Subject",
+    slopes=list(Subject="Days"),family="gaussian")
+rbind(base$table,m$table)
+AIC(base$model,m$model)
+dsma_standardize(m,"Days",0,5)
+```
+
+For a Gaussian identity link, integrating centered effects leaves the fixed mean unchanged. In a log-link model a random effect with variance V multiplies the response mean at zero effects by exp(V/2). Random slopes make V depend on the predictor. DSMA computes V from each design row and its covariance block.
+
+```{r}
+plot(Reaction~Days,d,type="n",ylab="Reaction time (ms)")
+for(j in split(d,d$Subject)) lines(j$Days,j$Reaction,col="#52869270")
+lines(0:9, predict(m$model,newdata=d[1:10,],re.form=NA),lwd=3,col="#bf5126")
+```
+
+The orange line averages trajectories. It cannot describe every person. A boundary covariance or unstable Hessian calls for checking within-group variation, scaling and model complexity. The earlier qualification workflow validates random intercepts. Random slope fits require their own held-out refits.

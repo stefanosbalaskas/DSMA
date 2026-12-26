@@ -1,0 +1,62 @@
+---
+title: "Gallery of statistical diagnostics"
+output: rmarkdown::html_document
+---
+
+Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
+
+## 1. Can one Gaussian describe eruption durations?
+
+```{r}
+library(DSMA)
+f <- dsma_fit(faithful$eruptions,families="norm",B=39)
+plot(f,main="Old Faithful | Gaussian quantiles")
+```
+
+Systematic bends indicate more than random scatter around the reference line. [Distributional analysis](shape.html)
+
+## 2. How different are individual trajectories?
+
+```{r}
+d <- lme4::sleepstudy
+plot(Reaction~Days,d,type="n",ylab="Reaction time (ms)")
+for(j in split(d,d$Subject)) lines(j$Days,j$Reaction,col="#27647780")
+abline(lm(Reaction~Days,d),col="#bc4f29",lwd=3)
+```
+
+The pooled line hides variation in slopes. [Hierarchical analysis](hierarchy.html)
+
+## 3. Are conditional ranks uniform?
+
+```{r}
+q <- dsma_qualify(d,"Reaction","Days","Subject",type="continuous",B=199)
+plot(q)
+```
+
+The model conditions on fitted intercepts. Inspect departures together with held-out errors. [Qualification](qualification-models.html)
+
+## 4. How much does adjustment matter?
+
+```{r}
+tab <- do.call(rbind,lapply(c("am","am+wt","am+wt+hp","am+wt+disp"),function(rhs){
+  m <- lm(as.formula(paste("mpg ~",rhs)),mtcars)
+  data.frame(model=rhs,estimate=unname(coef(m)["am"]),
+    se=sqrt(vcov(m)["am","am"]),df=df.residual(m),
+    scale="mpg",estimand="standardized transmission contrast")
+}))
+plot(dsma_robustness(tab,margin=2))
+```
+
+Dashed lines mark a practical margin. Pointwise intervals share data. The adjusted associations depend on the chosen covariates. [Robustness](robustness.html)
+
+## 5. Does precision survive changing variance?
+
+```{r}
+s <- dsma_calibrate(B=2000,seed=706)
+barplot(matrix(s$coverage,2),beside=TRUE,names.arg=c("Normal","Unequal SD","Heavy tails"),
+  col=c("#126862","#e4a654"),ylab="Coverage",ylim=c(0,1.15),
+  legend.text=c("OLS","HC3"),args.legend=list(horiz=TRUE,bty="n"))
+abline(h=.95,lty=2)
+```
+
+Read the [full experiment](calibration-study.html) for Monte Carlo uncertainty.

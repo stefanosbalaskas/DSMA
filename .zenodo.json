@@ -1,0 +1,12 @@
+{
+  "title": "DSMA: Distributional Diagnostics and Shared Membership Audits",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Balaskas, Stefanos"
+    }
+  ],
+  "license": "GPL-3.0-only",
+  "description": "R software for distributional diagnostics, prediction, hierarchical contrasts and reproducible statistical audits."
+}

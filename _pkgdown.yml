@@ -35,7 +35,27 @@ reference:
 - title: Qualify models
   contents:
   - dsma_qualify
+- title: Hierarchical contrasts and calibration
+  contents:
+  - dsma_hierarchical
+  - dsma_calibrate
+navbar:
+  structure:
+    left: [reference, articles, gallery, news]
+    right: [search, github]
+  components:
+    gallery:
+      text: Gallery
+      href: articles/gallery.html
 articles:
+- title: Methods and applications
+  navbar: Methods
+  contents:
+  - articles/manual
+  - articles/hierarchy
+  - articles/zeros
+  - articles/calibration-study
+  - articles/gallery
 - title: Worked examples
   navbar: Worked examples
   contents:

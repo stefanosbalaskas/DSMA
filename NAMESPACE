@@ -36,3 +36,7 @@ export(dsma_measure)
 export(dsma_compatible)
 export(dsma_qualify)
 S3method(plot,dsma_qualification)
+
+export(dsma_hierarchical)
+export(dsma_standardize)
+export(dsma_calibrate)

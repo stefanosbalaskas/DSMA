@@ -1,5 +1,19 @@
 # DSMA
 
+[Analysis manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) · [Plot gallery](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html) · [Calibration study](https://stefanosbalaskas.github.io/DSMA/articles/calibration-study.html)
+
+## Hierarchical contrasts in 1.0.0
+
+```r
+library(DSMA)
+m <- dsma_hierarchical(lme4::sleepstudy, "Reaction", "Days",
+  person = "Subject", slopes = list(Subject = "Days"), family = "gaussian")
+m$table
+dsma_standardize(m, "Days", 0, 5)
+```
+
+Check convergence and the design before interpreting a contrast. The contrast is a point estimate.
+
 [![R checks](https://github.com/stefanosbalaskas/DSMA/actions/workflows/check.yaml/badge.svg)](https://github.com/stefanosbalaskas/DSMA/actions/workflows/check.yaml)
 
 **How much does a result depend on who contributed the observations?** DSMA describes empirical shape and audits paired differences in prediction loss when people or items recur. [Build a reproducible audit](https://stefanosbalaskas.github.io/DSMA/articles/audit.html) with the reporting tools in v0.8.0.

@@ -1,0 +1,37 @@
+---
+title: "What does a zero mean?"
+output: rmarkdown::html_document
+---
+
+A zero skin conductance response and a small positive response ask different questions. For a Gamma hurdle the expected response equals the probability of crossing the hurdle times the positive mean. A zero-inflated count model also permits zeros from the count distribution.
+
+## Simulated repeated measurements
+
+```{r}
+library(DSMA)
+set.seed(335)
+d <- expand.grid(id=1:60,trial=1:20)
+d$stimulus <- d$trial %% 2
+a <- rnorm(60,0,.5)[d$id]
+b <- rnorm(60,0,.8)[d$id]
+d$scr <- rbinom(nrow(d),1,plogis(.2+b+.5*d$stimulus)) *
+  rgamma(nrow(d),shape=4,scale=exp(a+.25*d$stimulus)/4)
+m <- dsma_hierarchical(d,"scr","stimulus","id",family="two_part")
+m$table
+dsma_standardize(m,"stimulus",0,1)
+dsma_standardize(m,"stimulus",0,1,integrate=FALSE)
+```
+
+The first contrast integrates over new participants. The second fixes participant effects at zero. Both average over observed rows. Here the two component effects are independent by construction. Shared latent responsiveness across components would require a different model.
+
+## Counts
+
+```{r}
+d$count <- rpois(nrow(d),exp(1+a+.2*d$stimulus)) *
+  rbinom(nrow(d),1,plogis(.5+b))
+z <- dsma_hierarchical(d,"count","stimulus","id",family="zip")
+z$table
+dsma_standardize(z,"stimulus",0,1)
+```
+
+Compare an ordinary Poisson model and investigate overdispersion before interpreting a structural zero probability. Detection limits, missing signals and no response should be coded separately.

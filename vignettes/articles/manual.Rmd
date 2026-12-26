@@ -1,0 +1,45 @@
+---
+title: "DSMA analysis manual"
+output: rmarkdown::html_document
+---
+
+## Start with the decision
+
+Write down the outcome, units, target population, comparison and smallest useful difference. For repeated trials decide whether each person or each observation gets equal weight. For prediction, decide which identities will be new at deployment.
+
+| Question | Tool | Check before continuing |
+|---|---|---|
+| What was measured? | dsma_measure, dsma_shape, dsma_robust | Rounding, censoring, structural zeros |
+| Are the candidate laws plausible? | dsma_fit, dsma_screen | Support, failed fits and held-out losses |
+| Who contributed to both scores? | dsma_gain, dsma_crossboot | Shared identities and weighting |
+| Can the prediction generalize? | dsma_design, dsma_qualify | Overlap, convergence, conditional residuals |
+| What if outcomes are missing? | dsma_missing, dsma_interval, dsma_cif | Bounds, censoring and event definitions |
+| Which prediction guarantee applies? | dsma_conformal, dsma_evaluate | Exchangeability and calibration units |
+| How large is a response contrast? | dsma_hierarchical, dsma_standardize | Covariate support and new groups |
+| Is the decision stable? | dsma_multiverse, dsma_robustness, dsma_tost | Comparable estimands, margin and uncertainty |
+| What should be shared? | dsma_audit, dsma_report | Failed steps, identifiers and replay inputs |
+
+## A worked audit
+
+In the chick growth experiment, estimate the difference between days 0 and 10 using one randomly varying trajectory per chick. A common linear trend over the first ten days is an approximation. Inspect dropout and diet composition before generalizing.
+
+```{r}
+library(DSMA)
+d <- subset(ChickWeight, Time <= 10)
+a <- dsma_audit(d, "weight", list(
+  Growth=function(d,r) dsma_hierarchical(d,"weight",c("Time","Diet"),
+    person="Chick", slopes=list(Chick="Time"), family="gaussian"),
+  Contrast=function(d,r) dsma_standardize(r$Growth,"Time",0,10)
+), assumptions=c("Linear early growth","Common fixed slope across diets"))
+a$register
+a$tables[["Growth evidence"]]
+a$tables[["Contrast evidence"]]
+stopifnot(length(a$results)==4)
+basename(dsma_report(a,tempfile(),"json"))
+```
+
+Report the difference in grams as a model-based estimate. Include group counts, missing measurements, fitting warnings and the uncertainty method. The standardization function supplies point estimates. For uncertainty, resample independent chicks with fresh cluster labels and refit the complete analysis, or derive an interval for the linear contrast under the fitted model.
+
+## Follow the evidence
+
+Read [design](design.html), [missingness](missing.html), [prediction](predict.html), [robustness](robustness.html) and [reporting](audit.html). Compare the [gallery](gallery.html) with the [calibration study](calibration-study.html).

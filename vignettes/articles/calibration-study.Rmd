@@ -1,0 +1,26 @@
+---
+title: "How reliable are slope intervals?"
+output: rmarkdown::html_document
+---
+
+## A fixed-design experiment
+
+With 80 equally spaced observations, use a null slope of zero and an alternative of 0.4. Compare a common variance estimate with HC3, which divides each residual by one minus its leverage before squaring it. Both use a t reference with 78 degrees of freedom.
+
+```{r}
+library(DSMA)
+s <- dsma_calibrate(B=10000,seed=706)
+print(s,digits=4)
+```
+
+```{r}
+par(mar=c(5,9,2,1))
+i <- seq_len(nrow(s))
+plot(s$type1,i,xlim=range(0,s$type1+3*s$type1_mcse),yaxt="n",
+     xlab="False positive rate",ylab="",pch=19,col="#00665f")
+axis(2,i,paste(s$law,s$method),las=1,cex.axis=.75)
+segments(s$type1-1.96*s$type1_mcse,i,s$type1+1.96*s$type1_mcse,i)
+abline(v=.05,lty=2,col="#b34e24")
+```
+
+The bars quantify Monte Carlo error. Compare rejection rates against 0.05 before interpreting power. Extra apparent power can reflect inflated false positives. Coverage and null rejection are complements because the same two-sided decision is inverted. Reusing the errors under a shifted slope gives a paired comparison. These simulations concern independent rows and do not establish calibration for crossed or zero-inflated models.

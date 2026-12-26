@@ -1,3 +1,8 @@
+# DSMA 1.0.0
+
+* Fit crossed random slopes, Gamma hurdle models and zero-inflated Poisson or negative binomial models. Standardize response contrasts over Gaussian random effects.
+* Evaluate fixed-design OLS and HC3 operating characteristics. Add an analysis manual, gallery, worked examples and coverage reporting.
+
 # DSMA 0.9.0
 
 * Add measurement screening, model qualification, crossed random intercepts, split diagnostics, simulation ranks and comparison target checks.

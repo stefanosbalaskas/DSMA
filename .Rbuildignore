@@ -7,3 +7,7 @@
 ^articles$
 ^vignettes$
 ^pkgdown$
+
+^\.zenodo\.json$
+^CITATION\.cff$
+^CRAN-readiness\.md$
