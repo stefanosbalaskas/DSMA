@@ -18,6 +18,17 @@ diagnostic_plot <- function(x,type,col) {
     graphics::points(z$estimate,j,pch=19,col=col)
   }
   switch(type,
+    influence_map={
+      u <- t$cases
+      graphics::plot(u$hat,u$cook,pch=19,col=ifelse(u$flag,"#B35722",col),
+        xlab="Leverage",ylab="Cook distance")
+    },
+    candidate_distance={
+      u <- t$candidates[t$candidates$eligible,]
+      graphics::barplot(u$distance,names.arg=u$family,col=col,ylab="Scaled quantile distance")
+    },
+    membership_load=graphics::barplot(t$dependence$largest_share,names.arg=t$dependence$axis,
+      col=col,ylab="Largest share of rows",ylim=c(0,1)),
     funnel={
       z <- t$intervals[-nrow(t$intervals),]
       mu <- t$summary$estimate

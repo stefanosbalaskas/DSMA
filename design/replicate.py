@@ -220,3 +220,53 @@ assert 'tables' in json.loads((folder/'audit.json').read_text())
 assert 'tabular' in next(folder.glob('*.tex')).read_text()
 assert len(list(folder.glob('*.csv')))>=3
 print('EXPORT verified ten formats')
+
+from itertools import product
+p,i,x,z,y=np.genfromtxt("decision-fixture.csv",delimiter=",",skip_header=1).T
+ok=np.isfinite(y)
+A=np.c_[np.ones(len(y)),x,z]
+X,Y=A[ok],y[ok]
+H=np.linalg.pinv(X)
+b=H@Y
+e=Y-X@b
+n,k=X.shape
+hat=np.sum(X*H.T,axis=1)
+def component(g):
+    sums=np.array([(H[1]*e)[g==v].sum() for v in np.unique(g)])
+    return sums@sums*len(sums)/(len(sums)-1)*(n-1)/(n-k)
+vp=component(p[ok])
+two=np.sqrt(vp+component(i[ok])-component((100*p+i)[ok]))
+extremes=[]
+for fill in product([0,40],repeat=2):
+    completed=y.copy()
+    completed[~ok]=fill
+    extremes.append(np.linalg.lstsq(A,completed,rcond=None)[0][1])
+with open("decision-folds.csv") as f:
+    rows=[r for r in csv.DictReader(f) if r["model"]=="adjusted"]
+idx=np.array([int(r["row"])-1 for r in rows])
+assert np.array_equal(np.sort(idx),np.where(ok)[0])
+fold=np.array([int(r["fold"]) for r in rows])
+pred=np.zeros(n)
+for j in np.unique(fold):
+    test=idx[fold==j]
+    train=ok & ~np.isin(p,p[test]) & ~np.isin(i,i[test])
+    pred[fold==j]=A[test]@np.linalg.lstsq(A[train],y[train],rcond=None)[0]
+np.testing.assert_allclose(pred,[float(r["predicted"]) for r in rows],atol=1e-10)
+counts=np.unique(p[ok],return_counts=True)[1]
+q1,q2,q3=np.percentile(Y,[25,50,75])
+ref=dict(estimate=b[1],two_way=two,one_way=np.sqrt(vp),hc3=np.linalg.norm(H[1]*e/(1-hat)),
+ low=b[1]-stats.t.ppf(.975,11)*two,bound_min=min(extremes),bound_max=max(extremes),
+ cross_rmse=np.mean((pred-y[idx])**2)**.5,cross_mae=np.mean(abs(pred-y[idx])),
+ effective=n*n/(counts@counts),max_share=np.unique(i[ok],return_counts=True)[1].max()/n,
+ max_cook=max(e**2*hat/(1-hat)**2*(n-k)/(k*(e@e))),skew=stats.skew(Y),
+ kurtosis=stats.kurtosis(Y,fisher=False),bowley=(q3+q1-2*q2)/(q3-q1))
+with open("decision-native.csv") as src,open("python.csv","a") as dst:
+    for row in csv.DictReader(src):
+        key=row["metric"]
+        expected=ref.pop(key)
+        err=abs(expected-float(row["R"]))
+        print("PYTHON",key,err)
+        csv.writer(dst).writerow([key,row["R"],expected,err,1e-8])
+        assert err<1e-8
+assert not ref
+print("CROSSED",len(pred),"held-out predictions verified")

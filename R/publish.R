@@ -19,6 +19,8 @@ dsma_interpret <- function(x,digits=3L) {
     fmt(t$scale$omega),"and AVE",fmt(t$scale$AVE)))
   if(!is.null(t$scores$RMSE)) note <- c(note,paste(t$scores$model,"had out-of-fold RMSE",
     fmt(t$scores$RMSE)))
+  if(!is.null(t$assessment)) note <- c(note,paste("Overall assessment for",
+    t$assessment$term,"using",t$assessment$covariance,"was",t$assessment$status))
   unique(c(note,x$warnings))
 }
 

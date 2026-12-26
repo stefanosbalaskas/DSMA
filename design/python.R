@@ -90,3 +90,27 @@ result <- c(fixed=f$estimate,meta=r$estimate,meta_se=r$se,tau2=r$tau2,Q=r$Q,I2=r
  universe_min=min(m$estimate),universe_max=max(m$estimate))
 write.csv(data.frame(metric=names(result),R=unname(result)),"synthesis-native.csv",row.names=FALSE)
 dsma_export(dsma_publication(a,"Illustrative synthesis"),"example19")
+
+set.seed(2020)
+d <- expand.grid(person=1:18,item=1:12)
+d$x <- rnorm(18)[d$person]+rnorm(12)[d$item]+rnorm(nrow(d))
+d$z <- rnorm(nrow(d))
+d$y <- 20+1.5*d$x+.3*d$z+rnorm(18)[d$person]+rnorm(12)[d$item]+rnorm(nrow(d))
+d$y[c(1,38)] <- NA
+spec <- list(simple="x",adjusted=c("x","z"))
+fit20 <- dsma_decision(d,"y","x",spec,.1,"person","item",c(0,40),B=29)
+t20 <- fit20$tables
+
+write.csv(d,"decision-fixture.csv",row.names=FALSE)
+write.csv(t20$predictions,"decision-folds.csv",row.names=FALSE)
+a20 <- dsma_decision(d,"y","x",spec,B=19)$tables
+g20 <- dsma_decision(d,"y","x",spec,participant="person",B=19)$tables
+vals <- c(estimate=t20$intervals$estimate[2],two_way=t20$intervals$se[2],
+  one_way=g20$intervals$se[2],hc3=a20$intervals$se[2],low=t20$intervals$low[2],
+  bound_min=t20$bounds$minimum[2],bound_max=t20$bounds$maximum[2],
+  cross_rmse=t20$scores$RMSE[2],cross_mae=t20$scores$MAE[2],
+  effective=t20$dependence$effective_units[1],max_share=t20$dependence$largest_share[2],
+  max_cook=max(t20$cases$cook[t20$cases$model=="adjusted"]),
+  skew=t20$shape[[1]],kurtosis=t20$shape[[2]],bowley=t20$shape[[3]])
+write.csv(data.frame(metric=names(vals),R=unname(vals)),"decision-native.csv",row.names=FALSE)
+dsma_export(dsma_publication(fit20,"Crossed evidence"),"decision20")

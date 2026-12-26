@@ -1,3 +1,9 @@
+# DSMA 2.0.0
+
+* Use dsma_decision() for an integrated linear coefficient audit with shared validation folds, robust intervals and model agreement.
+* Inspect marginal candidates, conditional diagnostics, membership concentration and sharp coefficient bounds with four standalone functions.
+* Explore model influence and membership plots and export the entire audit with existing reporting tools. Existing interfaces remain available.
+
 # DSMA 1.9.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25670067)

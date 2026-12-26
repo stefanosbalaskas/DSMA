@@ -5,6 +5,17 @@ output: rmarkdown::html_document
 
 Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
 
+## Which observations deserve review?
+
+Compare the slope intervals and held-out prediction errors. Orange points flag observations for review across the two models. The final panel describes the marginal response. [Read the full decision audit](decision.html).
+
+```{r decision20, fig.width=10, fig.height=8}
+library(DSMA)
+spec20 <- list(weight="wt", adjusted=c("wt","hp"))
+cars20 <- dsma_decision(mtcars,"mpg","wt",spec20,margin=1,B=99,seed=20)
+dsma_panel(cars20,c("forest","model_rmse","influence_map","candidate_distance"))
+```
+
 ## How consistent are the study estimates?
 
 The forest plot shows six illustrative independent studies and their pooled estimate. Check which estimates contribute to heterogeneity. The funnel plot puts less precise studies toward the bottom. Six studies give little information about asymmetry.

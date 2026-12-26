@@ -1,0 +1,66 @@
+---
+title: "Can the scientific conclusion survive the analysis choices?"
+output: rmarkdown::html_document
+---
+
+## Define the effect
+
+How much does fuel economy differ per additional 1,000 pounds of car weight? Use one mile per gallon as an illustrative practical threshold. Compare the marginal association with the association at fixed horsepower. These answer different adjustment questions. Neither establishes a causal effect.
+
+```{r}
+library(DSMA)
+spec20 <- list(weight="wt", adjusted=c("wt","hp"))
+cars20 <- dsma_decision(mtcars,"mpg","wt",spec20,margin=1,B=99,seed=20)
+cars20$tables$assessment
+cars20$tables$intervals
+cars20$tables$decision
+```
+
+Compare each endpoint with both sides of the practical margin. A sensitive classification means the interval decisions differ. An uncertain classification does not establish equivalence. The intervals are pointwise and use HC3 for these ungrouped observations.
+
+## Separate prediction from inference
+
+```{r, fig.width=10, fig.height=5}
+cars20$tables$scores
+cars20$tables$checks
+dsma_panel(cars20,c("forest","calibration"),layout=c(1,2))
+```
+
+Every specification reuses the same validation folds. A lower held-out error does not decide which adjustment set answers the scientific question. Reserve independent data for evaluation after model selection. Review flagged cases before exclusion. The candidate table describes marginal shape only.
+
+## Study missing outcomes
+
+For a stress test, hide two fuel economy values and assume all responses lie between 5 and 45 mpg. These limits illustrate an assumption and require external support in an application.
+
+```{r}
+masked <- mtcars
+masked$mpg[c(1,12)] <- NA
+trial <- dsma_decision(masked,"mpg","wt",spec20,margin=1,limits=c(5,45),B=49)
+trial$tables$bounds
+trial$tables$assessment
+```
+
+The extrema apply to the full design, including both masked cars. Each missing value moves to the endpoint determined by its coefficient weight. The bounds quantify uncertainty about missing values alone. They cannot replace confidence intervals.
+
+## Repeated observations
+
+In the sleep deprivation study, reaction time was measured repeatedly for each person. Hold out entire people. Interpret the slope as the row-weighted linear association in milliseconds per additional day.
+
+```{r}
+sleep20 <- dsma_decision(lme4::sleepstudy,"Reaction","Days",list(linear="Days"),
+  participant="Subject",folds=3,B=49)
+sleep20$tables$dependence
+sleep20$tables$assessment
+sleep20$tables$intervals
+```
+
+Only 18 participants contribute. Treat the cluster interval as approximate. The review flag uses a heuristic threshold of 30 clusters. For crossed data supply both participant and stimulus columns. Each test block excludes both sets of identities from training. Inspect the intersection and both marginal counts. A nonpositive estimated focal variance stops the audit. Use a hierarchical analysis when subject-specific slopes are central.
+
+## Share a reproducible record
+
+```{r, eval=FALSE}
+dsma_export(dsma_publication(cars20,"Weight and fuel economy"),"cars-results")
+dsma_report(cars20,"private-replay","replay")
+```
+
+Replay includes input data. Keep it private and inspect case identifiers before distributing reports. See the [gallery](gallery.html) and [export guide](publication.html).

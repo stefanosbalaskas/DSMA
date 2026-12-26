@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 1.9.0
+## DSMA 2.0.0
+
+[Run an integrated decision audit](https://stefanosbalaskas.github.io/DSMA/articles/decision.html) to compare the same effect across models, separate participants and stimuli in validation, and assess missing outcomes.
 
 [Prepare a publication bundle](https://stefanosbalaskas.github.io/DSMA/articles/publication.html) or open the [interactive evidence dashboard](https://stefanosbalaskas.github.io/DSMA/dashboard.html).
 
@@ -17,10 +19,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v1.9.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.0.0")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25670067.svg)](https://doi.org/10.5281/zenodo.25670067)
 
