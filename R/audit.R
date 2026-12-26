@@ -77,7 +77,7 @@ dsma_audit <- function(data,outcome=NULL,steps=list(),assumptions=character(),
     if(!is.null(ans$table)) tables[[paste(n,"evidence")]] <- ans$table
     if(inherits(z,c("dsma_hierarchy","dsma_qualification")) && any(z$table$status!="ok"))
       warn <- c(warn,"Inspect qualification table for warnings or failures.")
-    if(is.list(z)&&identical(z$status,"review")) warn <- c(warn,"Review the draw register before using intervals.")
+    if(is.list(z)&&identical(z$status,"review")) warn <- c(warn,"Inspect diagnostics and any excluded draws before using intervals.")
     if(inherits(z,"dsma_fit")) {
       warn <- c(warn,"Row-wise validation assumes independent observations.")
       if(any(z$table$status!="ok")) warn <- c(warn,"Incomplete or excluded candidates.")

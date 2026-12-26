@@ -22,3 +22,9 @@ with webdriver.Chrome(options=options) as browser:
     browser.find_element(By.ID,"shock-level").send_keys(Keys.ARROW_RIGHT)
     WebDriverWait(browser,5).until(lambda _: "Floor: 0.11" in result.text)
     print(result.text)
+
+    decision = browser.find_element(By.ID,"decision")
+    assert "Margin 5 pp" in decision.text and "clears margin" in decision.text
+    browser.find_element(By.ID,"margin").send_keys(Keys.END)
+    assert "Margin 30 pp" in decision.text and "clears margin" not in decision.text
+    print(decision.text)

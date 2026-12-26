@@ -55,3 +55,27 @@ out <- do.call(rbind,lapply(1:50,function(i) {
 print(summary(out))
 stopifnot(max(out$raw,out$constrained)<1e-8)
 write.csv(out,"membership.csv",row.names=FALSE)
+
+# Dense random-intercept fits versus independent mean-square calculations.
+set.seed(124)
+inference <- do.call(rbind,lapply(1:12,function(j){
+  d <- expand.grid(p=factor(1:12),i=factor(1:9))
+  y <- matrix(rnorm(108),12)+rnorm(12,sd=2)+rep(rnorm(9,sd=2),each=12)
+  d$y <- c(y)
+  mod <- lme4::lmer(y~1+(1|p)+(1|i),data=d,
+    control=lme4::lmerControl(optimizer="bobyqa",optCtrl=list(rhoend=1e-10)))
+  ref <- as.data.frame(lme4::VarCorr(mod))
+  vc <- dsma_vc(y,B=100)$rows
+  data.frame(draw=j,variance=max(abs(vc$estimate-ref$vcov[match(c("p","i","Residual"),ref$grp)])),
+    mean_variance=abs(dsma_small(y)$variance-as.numeric(stats::vcov(mod)[1,1])))
+}))
+print(summary(inference))
+stopifnot(max(inference$variance,inference$mean_variance)<.001)
+write.csv(inference,"inference.csv",row.names=FALSE)
+study <- replicate(2000,{
+  y <- matrix(rnorm(48),8)+rnorm(8)+rep(rnorm(6),each=8)
+  a <- dsma_small(y)
+  c(valid=a$variance>0,normal=abs(mean(y))<=qnorm(.975)*sqrt(max(a$variance,0)),
+    adjusted=isTRUE(a$low<=0 && a$high>=0))
+})
+print(rowMeans(study))

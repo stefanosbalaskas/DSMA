@@ -1,0 +1,59 @@
+---
+title: "Where does precision come from?"
+output: rmarkdown::html_document
+---
+
+## People and items
+
+A rating study samples 12 people and 10 items. Each person rates every item once. We simulate independent random intercepts on both axes to see why 120 observations cannot be treated as 120 independent units.
+
+```{r}
+library(DSMA)
+set.seed(407)
+y <- matrix(rnorm(120),12,10) + rnorm(12,sd=2) + rep(rnorm(10,sd=2),each=12)
+dsma_small(y)
+v <- dsma_vc(y,B=1999,seed=13)
+v$rows
+r <- v$rows
+plot(r$estimate,1:3,ylim=c(.5,3.5),xlim=c(0,max(r$bootstrap_high,r$profile_high)),
+     yaxt="n",ylab="",xlab="Variance",pch=19)
+axis(2,1:3,r$component,las=1)
+segments(r$profile_low,1:3,r$profile_high,1:3,col="#00665f",lwd=3)
+segments(r$bootstrap_low,1:3+.12,r$bootstrap_high,1:3+.12,col="#c06328",lwd=3)
+legend("topright",c("Profile","Bootstrap"),col=c("#00665f","#c06328"),lwd=3)
+```
+
+The three mean squares estimate residual variance plus ten times the person variance, residual variance plus twelve times the item variance, and residual variance alone, respectively. Subtract the residual contribution once before dividing their signed sum by 120. A negative result leaves the interval undefined. Constrained REML instead pools incompatible strata. Near zero, nominal profile and percentile limits can both miss their target coverage. Neither calculation handles incomplete crossing or random slopes.
+
+## Can the design distinguish components?
+
+```{r}
+G <- matrix(c(1,.9999999,.9999999,1),2)
+dsma_identify(list(gram=G))
+```
+
+Two nearly identical covariance patterns provide little information about their difference. Inspect the weakest loadings on a fitted dsma_components result before interpreting separate components. Scaling columns cannot restore missing variation.
+
+## Department survey
+
+The attitude data summarize percentages of favourable responses in 30 departments. Treat departments as independent and give each equal weight. Compare three preselected outcomes with 50 percent.
+
+```{r}
+x <- as.matrix(datasets::attitude[,c("rating","learning","advance")])-50
+s <- dsma_simultaneous(x,seed=24)
+s$rows
+grid <- -30:30
+dsma_tipping(grid,s$rows$low[1]-grid)
+```
+
+The crossing is the largest margin at which the lower limit touches the decision boundary. A grid with multiple reversals can produce several crossings. Interpolation only describes the supplied sensitivity path. Explore the [decision dashboard](gallery.html).
+
+## Posterior computation
+
+```{r}
+draws <- array(rnorm(4000),c(500,4,2))
+draws[,1,2] <- draws[,1,2]+4
+dsma_chains(draws)
+```
+
+The deliberate shift in one chain should trigger review. Inspect traces, sampler warnings and prior sensitivity before using posterior summaries.

@@ -46,6 +46,10 @@ reference:
   contents:
   - dsma_components
   - dsma_surface
+- title: Inference and event history
+  contents:
+  - dsma_small
+  - dsma_simultaneous
 navbar:
   structure:
     left: [reference, articles, gallery, news]
@@ -68,6 +72,8 @@ articles:
   - articles/membership
   - articles/policies
   - articles/gaze
+  - articles/precision
+  - articles/events
   - articles/refitting
   - articles/applications
 - title: Worked examples

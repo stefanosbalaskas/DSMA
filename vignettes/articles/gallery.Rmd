@@ -5,6 +5,40 @@ output: rmarkdown::html_document
 
 Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
 
+## Decision dashboard
+
+How far above 50 percent must favourable responses be to matter? Move the margin to compare three department outcomes. Green indicates that the entire simultaneous 95% interval exceeds the margin. See [the data and assumptions](precision.html).
+
+```{r echo=FALSE}
+rating <- DSMA::dsma_simultaneous(as.matrix(datasets::attitude[,c("rating","learning","advance")])-50,seed=24)$rows
+```
+
+<div style="padding:1rem;border:1px solid #90b8b2;border-radius:12px">
+<label for="margin">Required difference in percentage points</label>
+<input id="margin" type="range" min="0" max="30" value="5">
+<div id="decision" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+const rows = `r jsonlite::toJSON(rating,digits=9)`;
+const control=document.getElementById("margin");
+function render(){
+ const cut=Number(control.value);
+ const panel=document.getElementById("decision");
+ panel.textContent="Margin "+cut+" pp";
+ rows.forEach(function(r){
+  const line=document.createElement("p");
+  const pass=r.low>cut;
+  line.style.color=pass?"#00665f":"#894217";
+  line.textContent=r.outcome+"  "+r.estimate.toFixed(2)+" ["+r.low.toFixed(2)+", "+r.high.toFixed(2)+"] — "+(pass?"clears margin":"inconclusive or below");
+  panel.appendChild(line);
+ });
+}
+control.addEventListener("input",render);
+render();
+})();
+</script>
+
 ## Interactive experiment · What should we recruit?
 
 Move either slider to change the number of people or stimuli in a balanced study. All three variance components equal one. Bars show theoretical standard errors for the grand mean.

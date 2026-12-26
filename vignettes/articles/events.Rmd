@@ -1,0 +1,33 @@
+---
+title: "Progression before death in the MGUS cohort"
+output: rmarkdown::html_document
+---
+
+The survival package's mgus2 data follow people diagnosed with monoclonal gammopathy. Death before progression prevents a subsequent observed progression. Treating those deaths as ordinary censoring changes the question.
+
+```{r}
+library(DSMA)
+d <- survival::mgus2
+time <- with(d,ifelse(pstat==1,ptime,futime))
+cause <- with(d,ifelse(pstat==1,1,2*death))
+keep <- complete.cases(time,cause) & time>0
+table(keep)
+h <- dsma_history(time[keep],cause[keep],tau=120)
+tail(h$rows)
+h$rmst
+matplot(h$rows$time,h$rows[,c("survival","cif_1","cif_2")],type="s",
+        xlab="Months",ylab="Probability",col=c("#173a52","#007464","#ba571e"),
+        lwd=2,lty=1)
+legend("right",c("Event free","Progression","Death first"),
+       col=c("#173a52","#007464","#ba571e"),lwd=2)
+```
+
+The last row partitions probability at ten years. Restricted mean time is the expected number of months alive without progression over that horizon. These are descriptive estimates under independent censoring. The risk column counts subjects immediately before each exit. Cause-specific hazards accumulate rates, whereas incidence weights each increment by the preceding event-free probability.
+
+## Delayed entry
+
+```{r}
+dsma_history(c(2,3,4,5),c(1,2,0,1),entry=c(0,0,2,1),tau=4.5)
+```
+
+The unit entering at month two joins after that month's event. This analysis requires independent truncation and continuous risk-set support. Recurrent events and transitions after progression need a different state model.
