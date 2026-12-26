@@ -16,6 +16,9 @@ reference:
 - title: Compare fixed predictions
   contents:
   - dsma_gain
+- title: Design and sensitivity
+  contents:
+  - dsma_design
 articles:
 - title: Worked examples
   navbar: Worked examples
@@ -23,3 +26,4 @@ articles:
   - articles/shape
   - articles/gain
   - articles/qualification
+  - articles/design

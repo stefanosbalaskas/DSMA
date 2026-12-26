@@ -1,3 +1,7 @@
+# DSMA 0.4.0
+
+* Add disjoint validation, crossed bootstrap, cluster calibration, count and survival adapters and response-scale contrasts.
+
 # DSMA 0.3.0
 
 * Add robust L-moments, trimmed L-moments and medcouple.

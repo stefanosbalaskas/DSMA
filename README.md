@@ -61,3 +61,7 @@ dsma_fit(warpbreaks$breaks, type = "count")$table
 ```
 
 These marginal diagnostics assume independent observations. See the [worked example](https://stefanosbalaskas.github.io/DSMA/articles/qualification.html) for limitations and reporting.
+
+## Design-aware validation in v0.4.0
+
+See the [design guide](https://stefanosbalaskas.github.io/DSMA/articles/design.html) for disjoint validation, clustered calibration, product reweighting, hurdle and zero-inflated counts, censored times and model sensitivity.

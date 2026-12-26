@@ -1,0 +1,69 @@
+---
+title: "Will predictions transfer to new plants and concentrations?"
+output: html_document
+---
+
+## Choose the prediction target
+
+In the CO2 experiment, a plant contributes repeated measurements at several concentrations. Evaluate a simple log-concentration regression under three transfer questions. Each fold fits its own regression.
+
+```{r}
+library(DSMA)
+d <- datasets::CO2
+loss <- function(i,j) {
+  fit <- lm(uptake ~ log(conc), data=d[i,])
+  (d$uptake[j]-predict(fit,d[j,]))^2
+}
+sapply(c("person","item","crossed"), function(m)
+  dsma_design(d$Plant,d$conc,m,score=loss)$mean_loss)
+```
+
+Crossed training excludes every row with either held-out identity. Each observation is tested once. The reduced training sample can affect performance. Concentrations are fixed settings, so these comparisons describe transport across observed settings.
+
+## Check conditional calibration on a separate test sample
+
+The example below uses generated independent groups and an intentionally shifted subgroup. For counts supply both F(y-1) and F(y). One multiplier is shared by all observations from a cluster across strata. The test checks nine CDF thresholds and can miss departures between them.
+
+```{r}
+set.seed(26)
+id <- rep(1:100,each=4)
+group <- rep(0:1,200)
+y <- rnorm(400) + group + rnorm(100)[id]
+a <- dsma_pit(pnorm(y/sqrt(2)),id,stratum=group)
+a$p
+matplot(a$grid,t(a$error),type="b",xlab="Probability",ylab="Calibration error")
+abline(h=0,lty=2)
+```
+
+Use independent clusters and frozen external predictions. Shared random stimuli across people violate this assumption. For fixed paired gains with crossed identities use dsma_crossboot for descriptive sensitivity. It cannot provide universal confidence coverage or account for training uncertainty.
+
+```{r}
+dsma_crossboot(y,id,rep(1:4,100),B=199)$percentile
+```
+
+Here y is an illustrative gain. Only four recurring items make inference fragile.
+
+## Compare count mechanisms on a common scale
+
+```{r}
+z <- data.frame(n=c(rep(0,50),rep(c(1,2,4,6,7),10)),
+                arm=rep(0:1,50))
+fits <- lapply(c("zip","hurdle"), function(m) dsma_zero(n ~ arm,z,m))
+pred <- function(a) sapply(fits,function(f)
+  predict(f,newdata=transform(z,arm=a),type="response"))
+dsma_contrast(pred(0),pred(1))
+```
+
+A hurdle separates occurrence from the positive count. A mixture allows zeros from the count process too. Compare overall expected counts under both settings on identical rows. Agreement does not establish a causal effect.
+
+## Time to first fixation
+
+```{r}
+t <- c(.21,.35,.47,.59,.63,.95,1,1)
+event <- as.integer(t<1)
+fit <- dsma_censored(t,event)
+exp(coef(fit))
+1/fit$scale
+```
+
+The example assumes observation ends administratively at one second. The outputs are Weibull scale and shape. Tracking loss related to latent fixation time needs a separate sensitivity analysis.
