@@ -89,3 +89,7 @@ dsma_evaluate(a, c(7,15))
 ```
 
 Use predictions from an independently trained model and preserve disjoint calibration and test units.
+
+## Scientific robustness in v0.7.0
+
+[Compare specifications](https://stefanosbalaskas.github.io/DSMA/articles/robustness.html) with dsma_multiverse() and dsma_robustness(). Use dsma_tost() for equivalence and dsma_influence() for refitted deletion analyses. Keep distinct scientific targets in separate tables.

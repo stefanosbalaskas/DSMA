@@ -1,3 +1,7 @@
+# DSMA 0.7.0
+
+* Add multiverse analysis, specification curves, equivalence tests, model averaging and identity deletion diagnostics.
+
 # DSMA 0.6.0
 
 * Add split conformal prediction, whole-cluster calibration, partial labels, abstention, probability diagnostics and shift comparisons.

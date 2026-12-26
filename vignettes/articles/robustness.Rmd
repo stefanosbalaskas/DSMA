@@ -1,0 +1,63 @@
+---
+title: "Does the conclusion depend on the analysis?"
+output: html_document
+---
+
+## Define one contrast
+
+Use the R ToothGrowth experiment to estimate the equally dose-weighted difference in mean tooth length between orange juice and ascorbic acid. Within each dose, compare the two groups. Vary the variance assumption and the reference distribution. Use two length units as an illustrative practical margin. A substantive study should justify that choice before examining results.
+
+```{r}
+library(DSMA)
+d <- datasets::ToothGrowth
+by_dose <- function(dat) {
+  x <- dat$len[dat$supp=="OJ"]
+  y <- dat$len[dat$supp=="VC"]
+  c(effect=mean(x)-mean(y), v1=var(x)/length(x), v2=var(y)/length(y))
+}
+analyse <- function(dat, s) {
+  cells <- sapply(split(dat,dat$dose),by_dose)
+  v <- as.vector(cells[2:3,])/9
+  # The balanced design has ten subjects in each of six cells.
+  df <- if(s$variance=="common") 54 else sum(v)^2/sum(v^2/9)
+  list(estimate=mean(cells[1,]),se=sqrt(sum(v)),
+       df=if(s$reference=="normal") Inf else df,
+       estimand="OJ minus VC, equal dose weights",scale="Tooth length")
+}
+r <- dsma_multiverse(d,list(variance=c("common","separate"),
+                            reference=c("t","normal")),analyse)
+a <- dsma_robustness(r,margin=2)
+a$evidence
+plot(a)
+```
+
+The conclusion is **`r a$conclusion`**. Equal cell sizes make the pooled and separate variance formulas coincide here. Degrees of freedom still affect the intervals. The repeated estimates are a feature of this design. They are dependent results from one experiment.
+
+## Distinguish magnitude and uncertainty
+
+The practical indicator checks the point estimate. The positive and negative decisions require a 95% interval beyond the margin. Equivalence uses two one-sided tests and the matching 90% interval at alpha 0.05. An interval crossing zero alone cannot demonstrate equivalence.
+
+```{r}
+a$evidence[,c("id","estimate","low","high","p_tost","decision")]
+a$average
+a$mixture_sd
+```
+
+An average can summarize disagreement but cannot correct bias shared by every model. Supply prespecified weights in row order if equal weights are inappropriate. Duplicating similar specifications changes the average. Keep the evidence table with the analysis code, margin and package version.
+
+```{r, eval=FALSE}
+write.csv(a$evidence,"evidence.csv",row.names=FALSE)
+```
+
+## Identify influential plants and settings
+
+In a separate CO2 example, delete each plant or concentration and refit a log-concentration slope. The largest changes identify dependence on particular observations or on the measured concentration range. They do not justify automatic exclusions.
+
+```{r}
+plants <- datasets::CO2
+inf <- dsma_influence(plants,plants$Plant,plants$conc,
+  function(dat) coef(lm(uptake ~ log(conc),data=dat))[2])
+head(inf[order(-abs(inf$change)),])
+```
+
+For paired stimuli pass both display columns using item and item2. An identity is then removed wherever it appears. Supply a function that refits the entire intended analysis. Changing the weighting target or effect scale requires a separate audit.

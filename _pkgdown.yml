@@ -26,6 +26,9 @@ reference:
 - title: Prediction and calibration
   contents:
   - dsma_conformal
+- title: Scientific robustness
+  contents:
+  - dsma_robustness
 articles:
 - title: Worked examples
   navbar: Worked examples
@@ -36,3 +39,4 @@ articles:
   - articles/design
   - articles/missing
   - articles/predict
+  - articles/robustness
