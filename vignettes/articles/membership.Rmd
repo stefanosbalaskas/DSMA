@@ -1,0 +1,40 @@
+---
+title: "Two images, one trial and several sources of uncertainty"
+output: rmarkdown::html_document
+---
+
+## A stimulus can return on either side
+
+In a paired comparison, an image on the left in one trial may appear on the right in another. Shared exposure contributes positive covariance under an additive image effect. A position-sensitive effect instead changes sign. Edition 30 proposes five covariance components. This simulation gives images both roles.
+
+```{r}
+library(DSMA)
+set.seed(307)
+p <- rep(1:25,each=10)
+a <- sample(1:20,250,TRUE)
+b <- (a+sample(1:19,250,TRUE)-1)%%20+1
+common <- rnorm(20)
+position <- rnorm(20,sd=.5)
+interaction <- matrix(rnorm(500),25,20)
+y <- .25+rnorm(25)[p]+common[a]+common[b]+position[a]-position[b]+
+     (interaction[cbind(p,a)]+interaction[cbind(p,b)])/sqrt(2)+rnorm(250)
+f <- dsma_components(y,p,a,b,shock=c(0,.1,.25,.5))
+f$rows
+f$condition
+f$sensitivity
+```
+
+Each component has a covariance matrix K. Center the response and each matrix with the intercept residual maker R. The moment vector has entries y'RKRy. The Gram matrix contains pairwise inner products of centered kernels. DSMA calculates these using incidence counts and row sums. It returns an unconstrained solution and a nonnegative fit after dividing each equation by the square root of its Gram diagonal.
+
+```{r}
+v <- t(as.matrix(f$rows[c("raw","nonnegative")]))
+barplot(v,beside=TRUE,names.arg=f$rows$component,col=c("#317685","#da963a"),
+        legend.text=rownames(v),args.legend=list(bty="n",cex=.8),ylab="Variance",cex.names=.78)
+abline(h=0)
+```
+
+The interaction uses shared participant and image membership with each of the two incidence entries scaled by one over the square root of two. Constant expected gain and a correctly specified kernel model are needed for unbiased raw moments. Constraints can introduce bias. Review boundary components and conditioning. With unique pairs or too little overlap some components cannot be separated.
+
+## Common shocks
+
+A shock shared by all observations disappears under centering. Its variance still enters the variance of a weighted mean with coefficient one. Supply plausible standard deviations externally. Use [the gallery](gallery.html) to vary the shock. The result is a sensitivity calculation, not an estimated shock.

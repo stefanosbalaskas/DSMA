@@ -32,6 +32,38 @@ el('cross-lab').addEventListener('input',update);update();
 
 For fixed stimuli, increasing participants cannot eliminate stimulus uncertainty. [See the simulation](refitting.html).
 
+## How much uncertainty survives a larger sample?
+
+The mean has three independent sources of variation. Change the standard deviation of a fourth source shared by every row. The dashed marker in the interpretation is the uncertainty floor that remains even as the numbers of people and items grow.
+
+<div id="shock-lab" style="border:1px solid #90b8b2;padding:1.4rem;border-radius:12px">
+<label>Common shock SD <input id="shock-level" type="range" min="0" max="0.5" step="0.01" value="0.1"> <output id="shock-value"></output></label>
+<svg viewBox="0 0 360 176" role="img" aria-label="Standard error as the design grows from 10 people and 10 stimuli to 200 each" style="width:100%;max-width:640px;display:block">
+<path d="M36 8V142H346" fill="none" stroke="#71878c"/>
+<path id="shock-floor" stroke="#ba5327" stroke-width="2" stroke-dasharray="4 4"/>
+<path id="shock-path" fill="none" stroke="#00776c" stroke-width="3"/>
+<g font-size="11" fill="currentColor"><text x="3" y="16">0.70</text><text x="15" y="142">0</text><text x="32" y="156">10</text><text x="324" y="156">200</text><text x="87" y="172">People and items per dimension</text></g>
+</svg>
+<p id="shock-result" aria-live="polite"></p>
+</div>
+<script>
+(function(){
+const get=id=>document.getElementById(id);
+function update(){
+const s=Number(get('shock-level').value),se=n=>Math.sqrt(2/n+1/(n*n)+s*s);
+get('shock-value').textContent=s.toFixed(2);
+let d='';
+for(let n=10;n<=200;n++)d+=(n===10?'M':'L')+(36+310*(n-10)/190)+' '+(142-185*se(n));
+get('shock-path').setAttribute('d',d);
+get('shock-floor').setAttribute('d','M36 '+(142-185*s)+'H346');
+get('shock-result').textContent='SE at 10: '+se(10).toFixed(3)+' · SE at 200: '+se(200).toFixed(3)+' · Floor: '+s.toFixed(2);
+}
+get('shock-level').addEventListener('input',update);update();
+})();
+</script>
+
+The teal curve assumes unit variances for people, stimuli and residuals. The orange line represents an assumed common shock. [Examine shared items](membership.html).
+
 ## 1. Can one Gaussian describe eruption durations?
 
 ```{r}

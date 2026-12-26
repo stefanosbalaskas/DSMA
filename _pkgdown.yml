@@ -42,6 +42,10 @@ reference:
   - dsma_uncertainty
   - dsma_allocation
   - dsma_risk_bounds
+- title: Shared items and decisions
+  contents:
+  - dsma_components
+  - dsma_surface
 navbar:
   structure:
     left: [reference, articles, gallery, news]
@@ -61,6 +65,9 @@ articles:
   - articles/gallery
   - articles/records
   - articles/decisions
+  - articles/membership
+  - articles/policies
+  - articles/gaze
   - articles/refitting
   - articles/applications
 - title: Worked examples

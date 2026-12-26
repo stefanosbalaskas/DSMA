@@ -20,13 +20,14 @@ jobs:
         with:
           r-version: ${{ matrix.r }}
           use-public-rspm: true
-      - run: Rscript -e "install.packages(c('robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich'))"
+      - run: Rscript -e "install.packages(c('robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich','nnls','lpSolve'))"
       - uses: r-lib/actions/setup-pandoc@v2
       - shell: bash
         run: |
           R CMD build .
           R CMD check --no-manual DSMA_*.tar.gz
           grep -A2 'print(err)' DSMA.Rcheck/tests/audit.Rout
+          grep '^ADVANCED' DSMA.Rcheck/tests/advanced.Rout
           grep '^DSMA9' DSMA.Rcheck/tests/qualify.Rout
           grep '^DECISION' DSMA.Rcheck/tests/decisions.Rout
           grep '^DSMA1' DSMA.Rcheck/tests/stable.Rout
@@ -62,6 +63,7 @@ jobs:
         with:
           name: validation
           path: |
+            membership.csv
             parity.csv
             parity.txt
             crossed.csv

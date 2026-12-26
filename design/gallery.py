@@ -16,3 +16,9 @@ with webdriver.Chrome(options=options) as browser:
         print(note.text)
     browser.set_window_size(390,844)
     assert note.is_displayed()
+
+    result = browser.find_element(By.ID,"shock-result")
+    assert "Floor: 0.10" in result.text
+    browser.find_element(By.ID,"shock-level").send_keys(Keys.ARROW_RIGHT)
+    WebDriverWait(browser,5).until(lambda _: "Floor: 0.11" in result.text)
+    print(result.text)

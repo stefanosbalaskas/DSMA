@@ -1,8 +1,16 @@
 # DSMA
 
+## DSMA 1.3.0
+
+[Shared-item inference](https://stefanosbalaskas.github.io/DSMA/articles/membership.html) · [Decision analysis](https://stefanosbalaskas.github.io/DSMA/articles/policies.html) · [Nested gaze validation](https://stefanosbalaskas.github.io/DSMA/articles/gaze.html)
+
+Compare random effects shared by both items, evaluate uncertainty about missing outcomes and measure performance after model selection.
+
+## Previous release
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25654935.svg)](https://doi.org/10.5281/zenodo.25654935)
 
-## DSMA 1.2.0
+### DSMA 1.2.0
 
 [Official release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.2.0) · [Archived source](https://zenodo.org/records/25654935) · [Reference manual](https://github.com/stefanosbalaskas/DSMA/releases/download/v1.2.0/DSMA-manual.pdf)
 
@@ -13,7 +21,7 @@ remotes::install_github("stefanosbalaskas/DSMA@v1.2.0")
 
 [Decision examples](https://stefanosbalaskas.github.io/DSMA/articles/decisions.html) cover incomplete event records, sequential validation, selective predictions and dependence from shared identities.
 
-## Cite DSMA
+### Cite version 1.2.0
 
 Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 1.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25654935](https://doi.org/10.5281/zenodo.25654935)
 

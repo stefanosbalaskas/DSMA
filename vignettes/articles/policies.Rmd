@@ -1,0 +1,54 @@
+---
+title: "How much evidence does a decision require?"
+output: rmarkdown::html_document
+---
+
+## Edition 24 · Prior and missingness sensitivity
+
+```{r}
+library(DSMA)
+a <- dsma_surface(c(25,15,12,30,18),
+  list(flat=rep(1,5),competing=c(2,20,3,4,2)),B=4000)
+par(mfrow=c(1,2))
+for(nm in unique(a$prior)) {
+  v <- subset(a,prior==nm)
+  image(-2:2,-2:2,matrix(v$mean,5),zlim=range(a$mean),
+        col=hcl.colors(20,"YlGnBu"),xlab="Unknown cause shift",
+        ylab="Lost status shift",main=nm)
+}
+```
+
+The two surfaces share a color scale. Larger shifts increase the odds of the target event. Each cell represents a fixed assumption. The simulation intervals describe posterior uncertainty conditional on that assumption.
+
+## Editions 25 and 26 · A budget and three actions
+
+```{r}
+payoff <- rbind(low=c(0,-2,-1),middle=c(0,1,2),high=c(0,5,3))
+colnames(payoff) <- c("retain","replace","review")
+policy <- dsma_regret(payoff,c(0,4,2),budget=2)
+policy$rows
+policy$by_state
+```
+
+Regret measures the shortfall against the best action for each state. The policy minimizes the largest shortfall and obeys the expected cost limit. A budget on each individual decision requires excluding unaffordable actions before fitting.
+
+## Editions 27 and 28 · Stop collecting after strict separation
+
+```{r}
+set.seed(27)
+order_hidden <- sample(rep(0:1,c(70,30)))
+audit <- dsma_stop(function(t) order_hidden[t],100,threshold=.5)
+tail(audit$rows)
+```
+
+The callback reveals one record per request. A random concealed order is essential. When auditing several prespecified targets divide the error budget through the targets argument. A threshold inside the interval is unresolved.
+
+## Edition 29 · Partial labels
+
+```{r}
+pr <- cbind(A=rep(.92,100),B=rep(.08,100))
+possible <- cbind(A=rep(TRUE,100),B=seq_len(100)<=3)
+dsma_partial(pr,possible,c(.8,.9))$rows
+```
+
+Three labels are ambiguous. A possible error is counted against certification even if the predicted label remains plausible. The lower error count includes only mistakes certain under all allowed labels. Use independent calibration records and prespecified thresholds.

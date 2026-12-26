@@ -1,0 +1,48 @@
+---
+title: "Does an eye-tracking model generalize to new viewers?"
+output: rmarkdown::html_document
+---
+
+## Trial-level tracking loss
+
+In the word recognition data from eyetrackingR, a missing sample can remove evidence of a fixation. We ask how well the loss fraction generalizes to a new viewer. The models include a pooled mean and shrinkage toward that mean for each trial label. This comparison assumes trial labels have a consistent meaning across viewers.
+
+```{r}
+library(DSMA)
+data("word_recognition",package="eyetrackingR")
+w <- word_recognition
+d <- aggregate(as.numeric(w$TrackLoss),
+  list(viewer=w$ParticipantName,trial=w$Trial),mean,na.rm=TRUE)
+d <- d[is.finite(d$x),]
+names(d)[3] <- "loss"
+rule <- function(lambda) {
+  force(lambda)
+  function(train,test) {
+    group <- as.character(train$trial)
+    averages <- tapply(train$loss,group,mean)
+    counts <- table(group)
+    key <- as.character(test$trial)
+    n <- as.numeric(counts[key])
+    u <- mean(train$loss)
+    ans <- (n*as.numeric(averages[key])+lambda*u)/(n+lambda)
+    ans[is.na(ans)] <- u
+    ans
+  }
+}
+models <- list(pooled=function(train,test) rep(mean(train$loss),nrow(test)),
+               weak=rule(1),strong=rule(10))
+fit <- dsma_nested(d,"loss",d$viewer,d$trial,models,mode="person",seed=28)
+subset(fit$rows,selected)
+fit$rmse
+stopifnot(all(is.finite(fit$prediction)))
+```
+
+Each outer test viewer is excluded before any tuning. Inner folds select a learner using only other viewers. Each selected rule is then fitted again on all outer training rows. The reported RMSE weights trials equally.
+
+```{r}
+plot(fit$prediction,d$loss,pch=16,col="#12686255",
+     xlab="Held-out prediction",ylab="Observed trial loss")
+abline(0,1,lty=2,col="#aa5027")
+```
+
+Trial identifiers do not necessarily represent unique images. The participant split makes no claim about unseen stimuli. Use crossed validation only after confirming the item identity and available overlap. Missing gaze and looking away can have different causes. These data describe signal loss and cannot recover unobserved fixation times.
