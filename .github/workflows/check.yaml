@@ -18,6 +18,7 @@ jobs:
         run: |
           R CMD build .
           R CMD check --no-manual DSMA_*.tar.gz
+          grep -A2 'print(err)' DSMA.Rcheck/tests/audit.Rout
           grep -q '^Status: OK' DSMA.Rcheck/00check.log
       - if: always()
         uses: actions/upload-artifact@v4

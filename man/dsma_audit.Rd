@@ -3,6 +3,7 @@
 \alias{dsma_report}
 \alias{plot.dsma_audit}
 \title{Run a sequence of analyses and export an audit}
+\description{Collect diagnostics, assumptions and analysis warnings in a reproducible report with optional interactive specification curves.}
 \usage{
 dsma_audit(data, outcome = NULL, steps = list(), assumptions = character(),
            seed = 1L, title = "Scientific audit")
