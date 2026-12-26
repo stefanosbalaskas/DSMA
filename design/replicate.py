@@ -270,3 +270,56 @@ with open("decision-native.csv") as src,open("python.csv","a") as dst:
         assert err<1e-8
 assert not ref
 print("CROSSED",len(pred),"held-out predictions verified")
+
+from scipy.special import expit
+p,i,x,z,y,h,a=np.loadtxt("auto-fixture.csv",delimiter=",",skiprows=1).T
+X=np.c_[np.ones(len(y)),x,z]
+fold=np.loadtxt("auto-folds.csv",delimiter=",",skiprows=1,usecols=2)[:len(y)]
+cf=np.loadtxt("auto-cross.csv",delimiter=",",skiprows=1,usecols=2)
+def crossed(A,b,person,item):
+    P=(person[:,None]==person).astype(float)
+    I=(item[:,None]==item).astype(float)
+    def likelihood(t,coef=False):
+        v=np.exp(t)
+        L=np.linalg.cholesky(v[0]*P+v[1]*I+v[2]*np.eye(len(b)))
+        w=linalg.solve_triangular(L,np.c_[A,b],lower=True)
+        beta=np.linalg.lstsq(w[:,:-1],w[:,-1],rcond=None)[0]
+        if coef: return beta
+        return 2*np.log(np.diag(L)).sum()+np.linalg.norm(w[:,-1]-w[:,:-1]@beta)**2
+    opt=optimize.minimize(likelihood,[0.,0.,-2.],method="Nelder-Mead",
+        options=dict(xatol=1e-9,fatol=1e-10,maxiter=2000))
+    assert opt.success
+    return likelihood(opt.x,True)
+values=[]
+for kind,target in enumerate([y,y,h,a,y]):
+    f=cf if kind==4 else fold
+    A=X if kind==1 else X[:,:2]
+    pred=np.zeros(len(y))
+    for j in np.unique(f):
+        test=f==j
+        train=~test if kind!=4 else ~np.isin(p,p[test]) & ~np.isin(i,i[test])
+        D=A[train]
+        if kind<2:
+            pred[test]=A[test]@np.linalg.lstsq(D,y[train],rcond=None)[0]
+        elif kind<4:
+            logistic=optimize.root(lambda b:D.T@(h[train]-expit(D@b)),[0.,0.])
+            assert logistic.success
+            pred[test]=expit(A[test]@logistic.x)
+            if kind==3:
+                keep=train & (a>0)
+                gamma=optimize.root(lambda b:A[keep].T@(a[keep]*np.exp(-A[keep]@b)-1),[0.,0.])
+                assert gamma.success
+                pred[test]*=np.exp(A[test]@gamma.x)
+        else:
+            pred[test]=A[test]@crossed(D,y[train],p[train],i[train])
+    err=target-pred
+    values.extend([np.sqrt(np.mean(err**2)),np.mean(abs(err)),np.mean(err)])
+with open("auto-native.csv") as src,open("python.csv","a") as dst:
+    rows=list(csv.DictReader(src))
+    assert len(rows)==len(values)==15
+    for j,(row,value) in enumerate(zip(rows,values)):
+        diff=abs(float(row["R"])-value)
+        tol=1e-4 if j>=12 else (1e-5 if j>=9 else 1e-7)
+        print("PYTHON",row["metric"],diff)
+        csv.writer(dst).writerow([row["metric"],row["R"],value,diff,tol])
+        assert diff<tol

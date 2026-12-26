@@ -119,3 +119,6 @@ export(dsma_candidates)
 export(dsma_diagnostics)
 export(dsma_dependence)
 export(dsma_bounds)
+
+export(dsma_auto)
+export(dsma_misspecification)

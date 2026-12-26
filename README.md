@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 2.0.0
+## DSMA 2.1.0
+
+[Qualify candidate models](https://stefanosbalaskas.github.io/DSMA/articles/automatic.html) across measurement types and predictor sets. Review failed fits, shared validation folds and simulation residuals before ranking predictions.
 
 [Run an integrated decision audit](https://stefanosbalaskas.github.io/DSMA/articles/decision.html) to compare the same effect across models, separate participants and stimuli in validation, and assess missing outcomes.
 
@@ -19,10 +21,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.0.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.1.0")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25670639.svg)](https://doi.org/10.5281/zenodo.25670639)
 

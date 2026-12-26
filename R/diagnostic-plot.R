@@ -18,6 +18,28 @@ diagnostic_plot <- function(x,type,col) {
     graphics::points(z$estimate,j,pch=19,col=col)
   }
   switch(type,
+    qualification={
+      v <- t$qualification
+      j <- rev(seq_len(nrow(v)))
+      graphics::plot(rep(1,length(j)),j,xlim=c(0,1),ylim=c(.5,length(j)+.5),
+        type="n",axes=FALSE,xlab="",ylab="")
+      graphics::text(0,j,v$model,adj=0,cex=.75)
+      graphics::text(1,j,ifelse(v$eligible,"eligible",ifelse(v$status=="ok","incompatible",v$status)),
+        adj=1,col=ifelse(v$eligible,col,"#AD491A"),cex=.8)
+    },
+    heldout_errors={
+      v <- t$predictions
+      scatter(v$predicted,v$error,"Held-out prediction","Observed minus predicted")
+      graphics::abline(h=0,lty=2)
+    },
+    rank_check={
+      r <- split(t$ranks$rank,t$ranks$model)
+      colors <- grDevices::hcl.colors(length(r),"Dark 3")
+      graphics::plot(0:1,0:1,type="n",xlab="Uniform quantile",ylab="Simulation rank")
+      graphics::abline(0,1,lty=2)
+      for(i in seq_along(r)) graphics::lines(stats::ppoints(length(r[[i]])),sort(r[[i]]),col=colors[i],lwd=2)
+      graphics::legend("topleft",names(r),col=colors,lty=1,bty="n",cex=.6)
+    },
     influence_map={
       u <- t$cases
       graphics::plot(u$hat,u$cook,pch=19,col=ifelse(u$flag,"#B35722",col),

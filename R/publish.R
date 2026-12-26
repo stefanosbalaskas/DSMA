@@ -21,6 +21,8 @@ dsma_interpret <- function(x,digits=3L) {
     fmt(t$scores$RMSE)))
   if(!is.null(t$assessment)) note <- c(note,paste("Overall assessment for",
     t$assessment$term,"using",t$assessment$covariance,"was",t$assessment$status))
+  if(!is.null(t$qualification)) note <- c(note,paste(sum(t$qualification$eligible),
+    "of",nrow(t$qualification),"candidates eligible for predictive ranking."))
   unique(c(note,x$warnings))
 }
 

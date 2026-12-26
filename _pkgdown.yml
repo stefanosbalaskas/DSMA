@@ -9,6 +9,7 @@ template:
 reference:
 - title: Workflows and planning
   contents:
+  - dsma_auto
   - dsma_decision
   - dsma_export
   - dsma_meta
@@ -76,6 +77,7 @@ articles:
 - title: Methods and applications
   navbar: Methods
   contents:
+  - articles/automatic
   - articles/decision
   - articles/manual
   - articles/hierarchy

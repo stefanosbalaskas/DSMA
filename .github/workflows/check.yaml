@@ -69,6 +69,7 @@ jobs:
           OPENBLAS_NUM_THREADS=1 python3 design/replicate.py | tee python.txt
           zip -qr example19.zip example19
           zip -qr decision20.zip decision20
+          zip -qr auto21.zip auto21
           Rscript design/unbalanced.R | tee unbalanced.txt
           Rscript design/parity.R | tee parity.txt
           Rscript -e 'library(DSMA); x <- dsma_calibrate(B=10000, seed=706); print(x); write.csv(x,"calibration.csv",row.names=FALSE); print(sessionInfo())' | tee study.txt
@@ -85,6 +86,12 @@ jobs:
             planning-rate.txt
             example19.zip
             decision20.zip
+            auto21.zip
+            auto-fixture.csv
+            auto-folds.csv
+            auto-cross.csv
+            auto-native.csv
+            misspecification.csv
             decision-fixture.csv
             decision-folds.csv
             decision-native.csv

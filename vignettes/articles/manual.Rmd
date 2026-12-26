@@ -5,6 +5,8 @@ output: rmarkdown::html_document
 
 ## Start with the decision
 
+[Automated model qualification](automatic.html) covers measurement choices, crossed prediction, two-part responses and misspecification experiments.
+
 [Integrated decision audit](decision.html) connects the target coefficient, shared observations, diagnostics, prediction and missing outcomes.
 
 [Publication and synthesis](publication.html) covers model assumptions, interpretation and exporting evidence.

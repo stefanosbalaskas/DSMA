@@ -5,6 +5,21 @@ output: rmarkdown::html_document
 
 Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
 
+## Which response models qualify?
+
+For simulated skin conductance amplitudes, compare occurrence and magnitude models with and without a baseline predictor. The panels show screening status, held-out error, conditional simulation ranks and remaining prediction errors. [Explore the qualification workflow](automatic.html).
+
+```{r qualification21, fig.width=11, fig.height=8}
+library(DSMA)
+set.seed(21)
+eda <- data.frame(condition=rep(0:1,each=100),baseline=rnorm(200))
+eda$amplitude <- with(eda,rbinom(200,1,plogis(.3+.5*condition)) *
+  rgamma(200,shape=3,scale=exp(.3*condition+.45*baseline)/3))
+models21 <- list(task="condition",adjusted=c("condition","baseline"))
+scr21 <- dsma_auto(eda,"amplitude",models21,"nonnegative",B=99,seed=21)
+dsma_panel(scr21,c("qualification","model_rmse","rank_check","heldout_errors"))
+```
+
 ## Which observations deserve review?
 
 Compare the slope intervals and held-out prediction errors. Orange points flag observations for review across the two models. The final panel describes the marginal response. [Read the full decision audit](decision.html).

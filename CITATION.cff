@@ -5,8 +5,7 @@ type: software
 authors:
   - family-names: Balaskas
     given-names: Stefanos
-version: 2.0.0
+version: 2.1.0
 license: GPL-3.0-only
 repository-code: "https://github.com/stefanosbalaskas/DSMA"
-doi: 10.5281/zenodo.25670639
 url: "https://stefanosbalaskas.github.io/DSMA/"

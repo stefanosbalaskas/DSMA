@@ -1,0 +1,65 @@
+---
+title: "Which models qualify for prediction?"
+output: rmarkdown::html_document
+---
+
+## Start with the measurement
+
+A zero skin conductance response may indicate a genuine absence of a detectable response. A disconnected sensor calls for missing-data handling. Only the first case motivates the zeros in this simulated example with one row per person.
+
+```{r}
+library(DSMA)
+set.seed(21)
+eda <- data.frame(condition=rep(0:1,each=100),baseline=rnorm(200))
+eda$amplitude <- with(eda,rbinom(200,1,plogis(.3+.5*condition)) *
+  rgamma(200,shape=3,scale=exp(.3*condition+.45*baseline)/3))
+models21 <- list(task="condition",adjusted=c("condition","baseline"))
+scr21 <- dsma_auto(eda,"amplitude",models21,"nonnegative",B=99,seed=21)
+scr21$tables$qualification
+scr21$tables$scores
+```
+
+Both specifications estimate the probability of responding multiplied by the expected amplitude given a response. Each fold fits both components using training rows alone. Compare error in amplitude units. Inspect the signs of the mean errors to check systematic underprediction. The reported bias is observed minus predicted.
+
+```{r, fig.width=10, fig.height=5}
+dsma_panel(scr21,c("rank_check","heldout_errors"),layout=c(1,2))
+```
+
+Residual ranks compare observations with draws from the fitted model. The diagonal is a visual reference. The ranks reuse fitted parameters and cannot supply an exact goodness-of-fit test.
+
+## Eye tracking with unseen viewers and trials
+
+Aggregate tracking loss within each viewer and trial in the word recognition data. Use a Gaussian working model of the arcsine square-root transformed fraction to illustrate crossed validation. Each trial receives equal weight regardless of sample count. This approximation can predict outside the transformed range. Use trial as a shared identity only if the labels refer to common trials.
+
+```{r, message=FALSE}
+data("word_recognition",package="eyetrackingR")
+w <- word_recognition
+d <- aggregate(as.numeric(w$TrackLoss),
+  list(viewer=w$ParticipantName,trial=w$Trial),mean,na.rm=TRUE)
+d <- d[is.finite(d$x),]
+d$angle <- asin(sqrt(d$x))
+eye <- dsma_auto(d,"angle",list(pooled=character()),"continuous",
+                 participant="viewer",stimulus="trial",folds=3,B=39,seed=21)
+eye$tables$qualification
+eye$tables$folds
+```
+
+A crossed split excludes both the test viewers and test trials from training. Predictions set unseen intercepts to zero. A singular or poorly identified variance component warrants review even if prediction error looks small. Compare the [viewer-only analysis](gaze.html) for a different deployment setting.
+
+## Interpret the screening results
+
+The default comparison assumes the same response mean, scale, population and conditioning. Supply a targets table in model order to document differences. Incompatible labels suppress rankings. Inspect the notes even when estimates exist. Failed candidates remain in the table. Reserve a fresh sample or nested validation for the final model.
+
+Use explicit measurement types for rounded positive durations, counts and binary outcomes. Censored times need event-time methods. Grouped fractional logit is unsupported. Models use random intercepts for grouping columns. For slopes see the [hierarchy guide](hierarchy.html).
+
+## Benchmark omitted curvature
+
+```{r}
+dsma_misspecification(n=200,reps=500,seed=210)
+```
+
+The two candidate fits see the same training and test rows within each replicate. When curvature is zero the extra term can add noise. When curvature is one the linear model omits a systematic component. Read the mean difference alongside its Monte Carlo standard error. These two scenarios illustrate one mechanism and cannot validate every family.
+
+```{r, eval=FALSE}
+dsma_export(dsma_publication(scr21,"Response amplitude"),"amplitude-results")
+```
