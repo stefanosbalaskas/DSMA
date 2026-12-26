@@ -1,0 +1,39 @@
+name: Verify Zenodo
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/archive.yml']
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identify archived versions and check public DOI metadata
+        run: |
+          python3 - <<'PY'
+          import requests,concurrent.futures
+          def lookup(args):
+              url,q=args
+              try:
+                  r=requests.get(url,params=q,timeout=30)
+                  print('ARCHIVE',url,r.status_code,r.url)
+                  if 'badge' in url:
+                      print('ARCHIVE',r.text[:250])
+                      return
+                  r.raise_for_status()
+                  data=r.json()
+                  if 'hits' in data:
+                      print('ARCHIVE hits',data['hits']['total'])
+                      for h in data['hits']['hits']:
+                          m=h['metadata']
+                          print('RECORD',h.get('doi'),h.get('conceptdoi'),m.get('version'),m.get('title'),m.get('related_identifiers'),[f['key'] for f in h.get('files',[])])
+                  for h in data.get('data',[]):
+                      a=h['attributes']
+                      print('RECORD',h['id'],a.get('version'),a.get('titles'),a.get('url'))
+              except Exception as e: print('ARCHIVE',str(e))
+          queries=[('https://zenodo.org/badge/latestdoi/${{ github.repository_id }}',{}),('https://zenodo.org/api/records',dict(q='title:"Distributional Diagnostics and Shared Membership Audits"',allversions='true')),('https://api.datacite.org/dois',{'query':'titles.title:"Distributional Diagnostics and Shared Membership Audits"'}),('https://zenodo.org/api/records',dict(q='"stefanosbalaskas/DSMA"',allversions='true'))]
+          with concurrent.futures.ThreadPoolExecutor(4) as pool: list(pool.map(lookup,queries))
+          PY
