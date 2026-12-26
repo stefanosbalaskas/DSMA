@@ -26,23 +26,38 @@ dsma_unbalanced <- function(y,person,item) {
   K <- tcrossprod(d$A)
   L <- tcrossprod(d$B)
   one <- rep(1,n)
-  profile <- function(theta,details=FALSE) {
+  profile <- function(theta,details=FALSE,gradient=FALSE) {
     r <- expm1(theta)
     C <- chol(diag(n)+r[1]*K+r[2]*L)
     z <- forwardsolve(t(C),cbind(one,d$u))
     info <- sum(z[,1]^2)
     beta <- sum(z[,1]*z[,2])/info
     s <- sum((z[,2]-beta*z[,1])^2)/(n-1)
+    if(gradient) {
+      # Restricted score in whitened coordinates. Remove the intercept direction.
+      w <- (z[,2]-beta*z[,1])/sqrt(s)
+      return(exp(theta)*vapply(list(d$A,d$B),function(G) {
+        U <- forwardsolve(t(C),G)
+        sum(U^2)-sum(crossprod(U,z[,1])^2)/info-sum(crossprod(U,w)^2)
+      },numeric(1)))
+    }
     if(!details) return(2*sum(log(diag(C)))+log(info)+(n-1)*log(s))
     v <- c(r,1)*s*d$scale^2
     list(rows=data.frame(component=c("person","item","residual"),variance=v),
       estimate=mean(y)+beta*d$scale,se=d$scale*sqrt(s/info),
       boundary=any(r<1e-7),residual_df=d$df)
   }
-  fits <- lapply(c(0,1.5),function(a) stats::nlminb(rep(a,2),profile,
-    lower=c(0,0),upper=c(25,25),control=list(rel.tol=1e-12)))
-  opt <- fits[[which.min(vapply(fits,function(f) f$objective,numeric(1)))]]
+  fits <- lapply(c(0,1.5),function(a) stats::optim(rep(a,2),profile,
+    gr=function(theta) profile(theta,gradient=TRUE),method="L-BFGS-B",
+    lower=c(0,0),upper=c(25,25),control=list(factr=100,pgtol=1e-8)))
+  values <- vapply(fits,function(f) f$value,numeric(1))
+  ok <- vapply(fits,function(f) f$convergence==0,logical(1))
+  best <- which.min(values)
+  tied <- which(ok & values<=min(values)+1e-10)
+  if(length(tied)) best <- tied[which.min(values[tied])]
+  opt <- fits[[best]]
   out <- profile(opt$par,TRUE)
+  out$start_codes <- vapply(fits,function(f) f$convergence,numeric(1))
   out$convergence <- opt$convergence
   out$status <- if(out$boundary||opt$convergence!=0||any(opt$par>=24.99)) "review" else "ok"
   out

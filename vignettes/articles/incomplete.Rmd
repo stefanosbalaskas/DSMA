@@ -46,3 +46,19 @@ lme4::fixef(ref)
 ```
 
 The [benchmark script](https://github.com/stefanosbalaskas/DSMA/blob/main/design/unbalanced.R) compares 24 fits and simulates 2,000 studies at each of three person variances. See the [interactive gallery](gallery.html) to vary the observation pattern. For large samples use a sparse mixed-model implementation. This dense reference calculation targets small studies.
+
+## A measured example with a known complete design
+
+The Penicillin data distributed with lme4 contain 144 recorded diameters in a 24 by 6 crossing. We remove every thirteenth record, starting at row one. This deliberate mask makes it possible to compare the incomplete analysis with the original measurements. In this example the first grouping variable denotes a plate and the second a sample.
+
+```{r}
+data("Penicillin",package="lme4")
+lab <- Penicillin[-seq(1,144,by=13),]
+full <- with(Penicillin,dsma_unbalanced(diameter,plate,sample))
+partial <- with(lab,dsma_unbalanced(diameter,plate,sample))
+data.frame(group=c("Plate","Sample","Error"),complete=full$rows$variance,
+           masked=partial$rows$variance)
+with(lab,dsma_boundary(diameter,plate,sample))$rows
+```
+
+The example treats both groups as random for method comparison. The six samples need a defensible sampling interpretation before extrapolating beyond them. The benchmark independently recalculates all six limits using dummy contrasts and dense linear solves.

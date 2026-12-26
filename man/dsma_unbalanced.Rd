@@ -19,7 +19,7 @@ The first function profiles out the intercept and residual variance, optimizes t
 
 The second function projects away each nuisance factor. In the remaining singular directions, projected coordinates have variance equal to error variance plus the squared singular value times the target variance. The sum of squared coordinates divided by their respective variances has a chi-square law. Invert this pivot at opposite endpoints of the residual interval, truncating at zero. Bonferroni allocation across three pivots gives at least the nominal joint coverage under the assumptions, including zero random-effect variances. Limits may be wide. A zero upper bound can indicate extreme lack of fit. These intervals do not apply to the mean.
 }
-\value{A list with component rows, residual degrees of freedom and status. The fit includes the generalized least squares estimate, standard error, optimizer convergence code and boundary flag. The interval result includes the confidence level and indicators of zero inclusion.}
+\value{A list with component rows, residual degrees of freedom and status. The fit includes the generalized least squares estimate, standard error, selected optimizer convergence code, both start codes and boundary flag. The interval result includes the confidence level and indicators of zero inclusion.}
 \examples{
 d <- expand.grid(person = 1:6, item = 1:4)[-c(3, 10), ]
 set.seed(51)

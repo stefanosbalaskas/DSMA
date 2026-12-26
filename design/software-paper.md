@@ -6,7 +6,7 @@ Software paper draft accompanying DSMA 1.5.0. This manuscript has not undergone 
 
 ## Summary
 
-A distributional plot can suggest a plausible response family while leaving the unit of inference unresolved. In a study of 30 viewers and 20 images, the same 600 records can be used to estimate performance for another trial, another viewer, or an entirely new set of viewers and images. DSMA makes these choices explicit in R. It connects distributional screening, design-aware prediction, response standardization, sensitivity analysis and reporting. We illustrate why this distinction matters in a balanced Gaussian experiment and describe a reproducible procedure for auditing a fitted analysis.
+A distributional plot can suggest a plausible response family while leaving the unit of inference unresolved. In a study of 30 viewers and 20 images, the same 600 records can be used to estimate performance for another trial, another viewer, or an entirely new set of viewers and images. DSMA makes these choices explicit in R. It connects distributional screening, design-aware prediction, response standardization, sensitivity analysis and reporting. We examine balanced and incomplete crossings, derive simultaneous variance bounds that remain valid when a component vanishes, and compare the software with independent likelihood and contrast calculations.
 
 ## Statement of need
 
@@ -53,7 +53,7 @@ Write H = V/c and let r be the residual from fitting the intercept by generalize
 
     log |H| + log (1′ H⁻¹ 1) + (n − 1) log {r′ H⁻¹ r / (n − 1)}.
 
-DSMA evaluates this expression by Cholesky solves and minimizes it from two starts in log(1 + variance ratio) coordinates. The plug-in standard error is the square root of c divided by the square root of the intercept information under H. Numerical convergence cannot guarantee a global optimum. The implementation flags boundary solutions and requires a connected incidence graph with residual degrees of freedom. Dense factorization limits practical sample size. Sparse estimation in lme4 remains preferable for large studies.
+DSMA evaluates this expression by Cholesky solves and minimizes it with an analytic restricted score and a bounded L-BFGS-B optimizer from two starts in log(1 + variance ratio) coordinates. The plug-in standard error is the square root of c divided by the square root of the intercept information under H. All start codes are retained. Among objectives tied within 10⁻¹⁰, a converged fit takes precedence. Numerical convergence cannot guarantee a global optimum. The implementation flags boundary solutions and requires a connected incidence graph with residual degrees of freedom. Dense factorization limits practical sample size. Sparse estimation in lme4 remains preferable for large studies.
 
 ### Simultaneous confidence limits
 
