@@ -11,7 +11,7 @@ dsma_dependence <- function(data,participant=NULL,stimulus=NULL) {
     !anyDuplicated(keys),!(".intersection"%in%keys),all(keys%in%names(data)))
   ids <- lapply(data[keys],design_id,n=n)
   if(!length(keys)) ids <- list(rows=seq_len(n))
-  if(length(keys)==2) ids[[".intersection"]] <- interaction(ids[[1]],ids[[2]],drop=TRUE)
+  if(length(keys)==2) ids[[".intersection"]] <- paste(ids[[1]],ids[[2]],sep="/")
   do.call(rbind,lapply(names(ids),function(key) {
     counts <- as.numeric(table(ids[[key]]))
     data.frame(axis=key,units=length(counts),maximum=max(counts),
@@ -93,6 +93,7 @@ dsma_decision <- function(data,outcome,term,models,margin=0,participant=NULL,
        below=bounds$maximum< -margin,inside=bounds$minimum>= -margin & bounds$maximum<=margin,
        FALSE))) status <- "review missing outcomes"
   } else if(any(!keep)) status <- "unbounded missing outcomes"
+  out$sensitivity_status <- data.frame(before_cluster_review=status)
   if(length(keys)&&min(dep$units)<30) status <- "review few clusters"
   out$assessment <- data.frame(outcome,term,level,observed=nrow(d),missing=sum(!keep),
     covariance=c("HC3","cluster HC1","two-way HC1")[length(keys)+1L],status)

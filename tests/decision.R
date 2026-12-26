@@ -27,6 +27,13 @@ for(m in c(0,2,100)) {
   r <- dsma_decision(d,"y","x",spec,m,limits=c(-1000,1000),B=9)
   stopifnot(nrow(r$tables$bounds)==2)
 }
+threshold <- abs(a$tables$intervals$estimate[1])
+ambiguous <- dsma_decision(d,"y","x",spec[1],threshold,limits=c(0,40),B=9)
+stopifnot(ambiguous$tables$decision$conclusion=="uncertain",
+          ambiguous$tables$assessment$status=="review missing outcomes")
+wide <- dsma_decision(d,"y","x",spec,limits=c(-1e6,1e6),B=9)
+stopifnot(wide$tables$assessment$status=="review missing outcomes",
+          all(wide$tables$bounds$minimum<0),all(wide$tables$bounds$maximum>0))
 d$y <- -d$y
 r <- dsma_decision(d,"y","x",spec,limits=c(-40,0),B=9)
 stopifnot(r$tables$decision$conclusion=="below")
