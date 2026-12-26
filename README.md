@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 1.8.0
+## DSMA 1.9.0
+
+[Prepare a publication bundle](https://stefanosbalaskas.github.io/DSMA/articles/publication.html) or open the [interactive evidence dashboard](https://stefanosbalaskas.github.io/DSMA/dashboard.html).
 
 [Compare effects, validate predictions and plan a study](https://stefanosbalaskas.github.io/DSMA/articles/decisions18.html). Explore the [model dashboard](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html) to see how prediction errors change across candidate models.
 
@@ -15,10 +17,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v1.8.0")
+remotes::install_github("stefanosbalaskas/DSMA@v1.9.0")
 ```
 
-### Release and archive
+### Previous release and archive (1.8.0)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25669275.svg)](https://doi.org/10.5281/zenodo.25669275)
 

@@ -12,11 +12,33 @@ diagnostic_plot <- function(x,type,col) {
       yaxt="n",xlab="Estimate",ylab="",type="n")
     graphics::axis(2,j,labels=z$label,las=1,cex.axis=.6)
     graphics::abline(v=0,lty=3)
+    if(!is.null(t[["test"]])) graphics::abline(v=c(-1,1)*t$test$margin,lty=2,col="#B35722")
     if(!is.null(t$decision)) graphics::abline(v=c(-1,1)*t$decision$margin,lty=2,col="#B35722")
     graphics::segments(z$low,j,z$high,j,col=col,lwd=2)
     graphics::points(z$estimate,j,pch=19,col=col)
   }
   switch(type,
+    funnel={
+      z <- t$intervals[-nrow(t$intervals),]
+      mu <- t$summary$estimate
+      graphics::plot(z$estimate,z$se,ylim=c(max(z$se)*1.1,0),pch=19,col=col,
+        xlab="Study estimate",ylab="Standard error")
+      graphics::abline(v=mu,lty=2)
+    },
+    posterior_probability=graphics::barplot(t$intervals$above,names.arg=t$intervals$prior_sd,
+      col=col,ylim=c(0,1),xlab="Prior SD",ylab="Probability above margin"),
+    specification_curve={
+      z <- t$intervals[order(t$intervals$estimate),]
+      j <- seq_len(nrow(z))
+      graphics::plot(j,z$estimate,ylim=range(z$low,z$high,0),col=col,pch=19,
+        xlab="Ordered specification",ylab="Coefficient")
+      graphics::segments(j,z$low,j,z$high,col=col)
+      graphics::abline(h=c(-1,1)*t$decision$margin,lty=2)
+    },
+    loadings=graphics::barplot(t$loadings$standardized,names.arg=t$loadings$item,
+      col=col,ylim=c(-1,1),las=2,ylab="Standardized loading"),
+    reliability=graphics::barplot(t$scale$omega,names.arg=t$scale$factor,col=col,ylim=c(0,1),ylab="Omega"),
+    validity=graphics::barplot(t$pairs$HTMT,names.arg=t$pairs$label,col=col,ylab="HTMT"),
     forest=intervals(),
     coefficients=intervals(),
     standardized=graphics::barplot(t$intervals$standardized,names.arg=t$intervals$label,

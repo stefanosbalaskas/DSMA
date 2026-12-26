@@ -149,3 +149,74 @@ with open("workflow-native.csv") as src, open("python.csv","a") as dst:
         csv.writer(dst).writerow([k,row["R"],v,err,1e-7])
         assert err<1e-7
 assert not ref
+
+from scipy.integrate import quad
+from scipy.special import logsumexp
+y=np.array([.1,.45,-.5,.9,.55,.3])
+se=np.array([.14,.16,.13,.21,.17,.12])
+K=linalg.null_space(np.ones((1,6)))
+def obj19(t):
+    S=K.T@np.diag(se**2+t)@K
+    return np.linalg.slogdet(S)[1]+y@K@np.linalg.solve(S,K.T@y)
+tau=optimize.minimize_scalar(obj19,bounds=(0,2),method='bounded',options={'xatol':1e-12}).x
+fixed=np.average(y,weights=se**-2)
+weights=1/(se**2+tau)
+Q=np.sum(((y-fixed)/se)**2)
+def kernel(x):
+    return stats.norm.pdf(.3,x,.2)*stats.norm.pdf(x,0,.5)
+Z=quad(kernel,-np.inf,np.inf)[0]
+mean=quad(lambda x:x*kernel(x),-np.inf,np.inf)[0]/Z
+sd=np.sqrt(quad(lambda x:(x-mean)**2*kernel(x),-np.inf,np.inf)[0]/Z)
+data=np.loadtxt('synthesis-fixture.csv',delimiter=',',skiprows=1)
+S=np.cov(data[:,:3].T,bias=True)
+L1=np.sqrt(S[0,1]*S[0,2]/S[1,2])
+L=np.array([L1,S[0,1]/L1,S[0,2]/L1])
+std=L/np.sqrt(np.diag(S))
+R=np.abs(np.corrcoef(data[:,:6].T))
+within=lambda M:M[np.tril_indices(3,-1)].mean()
+a,b=data[::2,0],data[1::2,0]
+left=stats.ttest_ind(b+.3,a,equal_var=False,alternative="greater").pvalue
+right=stats.ttest_ind(b-.3,a,equal_var=False,alternative="less").pvalue
+coefs=[np.linalg.lstsq(np.c_[np.ones(len(data)),data[:,cols]],data[:,0],rcond=None)[0][1]
+       for cols in [[1],[1,2],[1,3],[1,2,3]]]
+ref=dict(fixed=fixed,meta=np.average(y,weights=weights),meta_se=weights.sum()**-.5,
+ tau2=tau,Q=Q,I2=100*max(0,1-5/Q),posterior=mean,post_sd=sd,
+ posterior_above=quad(kernel,.1,np.inf)[0]/Z,inside=quad(kernel,-.1,.1)[0]/Z,
+ log_bf=np.log(Z/stats.norm.pdf(.3,0,.2)),pred_low19=mean-stats.norm.ppf(.975)*np.hypot(sd,.2),
+ omega=L.sum()**2/S.sum(),composite=std.sum()**2/(std.sum()**2+sum(1-std**2)),
+ ave=np.mean(std**2),htmt=R[:3,3:].mean()/np.sqrt(within(R[:3,:3])*within(R[3:,3:])),
+ left=left,right=right,equiv=max(left,right),universe_min=min(coefs),universe_max=max(coefs))
+with open("synthesis-native.csv") as src,open("python.csv","a") as dst:
+    for row in csv.DictReader(src):
+        k=row["metric"]
+        val=ref.pop(k)
+        err=abs(float(row["R"])-val)
+        tol=1e-5 if k in ('omega','ave','composite') else 1e-7
+        print("PYTHON",k,err)
+        csv.writer(dst).writerow([k,row["R"],val,err,tol])
+        assert err<tol
+assert not ref
+from pathlib import Path
+from zipfile import ZipFile
+from xml.etree import ElementTree as ET
+from PIL import Image
+from openpyxl import load_workbook
+import json
+folder=Path('example19')
+with ZipFile(folder/'audit.docx') as doc:
+    root=ET.fromstring(doc.read('word/document.xml'))
+    assert len(root.findall('.//{*}tbl'))>=3
+book=load_workbook(folder/'tables.xlsx',data_only=True)
+assert len(book.sheetnames)>=3
+assert abs(book.worksheets[0]['B2'].value-y[0])<1e-10
+for ext in ('tiff','png'):
+    with Image.open(folder/('forest.'+ext)) as im:
+        im.load()
+        assert im.size==(2100,1500)
+assert ET.parse(folder/'forest.svg').getroot().tag.endswith('svg')
+assert (folder/'audit.pdf').read_bytes().startswith(b'%PDF')
+assert 'table19' in (folder/'dashboard.html').read_text()
+assert 'tables' in json.loads((folder/'audit.json').read_text())
+assert 'tabular' in next(folder.glob('*.tex')).read_text()
+assert len(list(folder.glob('*.csv')))>=3
+print('EXPORT verified ten formats')

@@ -24,7 +24,7 @@ jobs:
         with:
           r-version: ${{ matrix.r }}
           use-public-rspm: true
-      - run: Rscript -e "install.packages(c('robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich','nnls','lpSolve','posterior','lmtest'))"
+      - run: Rscript -e "install.packages(c('robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich','nnls','lpSolve','posterior','lmtest','lavaan','writexl','svglite','ragg'))"
       - uses: r-lib/actions/setup-pandoc@v2
       - shell: bash
         run: |
@@ -65,8 +65,9 @@ jobs:
         run: |
           R CMD INSTALL .
           Rscript design/python.R
-          python3 -m pip install numpy scipy
+          python3 -m pip install numpy scipy pillow openpyxl
           OPENBLAS_NUM_THREADS=1 python3 design/replicate.py | tee python.txt
+          zip -qr example19.zip example19
           Rscript design/unbalanced.R | tee unbalanced.txt
           Rscript design/parity.R | tee parity.txt
           Rscript -e 'library(DSMA); x <- dsma_calibrate(B=10000, seed=706); print(x); write.csv(x,"calibration.csv",row.names=FALSE); print(sessionInfo())' | tee study.txt
@@ -81,6 +82,9 @@ jobs:
             workflow-native.csv
             workflow-fixture.csv
             planning-rate.txt
+            example19.zip
+            synthesis-native.csv
+            synthesis-fixture.csv
             python.csv
             python.txt
             fixture.csv

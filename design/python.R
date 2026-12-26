@@ -66,3 +66,27 @@ values <- c(welch=w$p,welch_low=w$low,hedges=w$standardized,tost=w$equivalence_p
 write.csv(data.frame(metric=names(values),R=unname(values)),"workflow-native.csv",row.names=FALSE)
 cat("PLANNING",p$power,"\n")
 writeLines(as.character(p$power),"planning-rate.txt")
+
+y <- c(.1,.45,-.5,.9,.55,.3)
+se <- c(.14,.16,.13,.21,.17,.12)
+a <- dsma_meta(y,se)
+f <- dsma_meta(y,se,method="fixed")$tables$summary
+r <- a$tables$summary
+b <- dsma_bayesian(.3,.2,prior_sd=.5,margin=.1)$tables$intervals
+set.seed(190)
+u <- rnorm(400)
+w <- .4*u+rnorm(400)
+d <- data.frame(x1=u+rnorm(400),x2=.8*u+rnorm(400),x3=1.2*u+rnorm(400),
+  x4=w+rnorm(400),x5=w+rnorm(400),x6=w+rnorm(400),g=rep(0:1,200))
+write.csv(d,"synthesis-fixture.csv",row.names=FALSE)
+o <- dsma_omega(d,names(d)[1:3])$tables$scale
+v <- dsma_validity(d,list(F1=names(d)[1:3],F2=names(d)[4:6]))
+eq <- dsma_equivalence(d,"x1","g",.3)$tables$test
+m <- dsma_multiverse_analysis(d,"x1","x2",c("x3","x4"))$tables$intervals
+result <- c(fixed=f$estimate,meta=r$estimate,meta_se=r$se,tau2=r$tau2,Q=r$Q,I2=r$I2,
+ posterior=b$estimate,post_sd=b$sd,posterior_above=b$above,inside=b$inside,
+ log_bf=b$log_BF10,pred_low19=b$predictive_low,omega=o$omega,composite=o$composite,
+ ave=o$AVE,htmt=v$tables$pairs$HTMT,left=eq$left,right=eq$right,equiv=eq$p,
+ universe_min=min(m$estimate),universe_max=max(m$estimate))
+write.csv(data.frame(metric=names(result),R=unname(result)),"synthesis-native.csv",row.names=FALSE)
+dsma_export(dsma_publication(a,"Illustrative synthesis"),"example19")

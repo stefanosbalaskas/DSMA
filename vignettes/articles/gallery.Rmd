@@ -5,6 +5,30 @@ output: rmarkdown::html_document
 
 Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
 
+## How consistent are the study estimates?
+
+The forest plot shows six illustrative independent studies and their pooled estimate. Check which estimates contribute to heterogeneity. The funnel plot puts less precise studies toward the bottom. Six studies give little information about asymmetry.
+
+```{r synthesis19, fig.width=10, fig.height=5}
+library(DSMA)
+effects <- c(.1,.45,-.5,.9,.55,.3)
+errors <- c(.14,.16,.13,.21,.17,.12)
+fit19 <- dsma_meta(effects, errors)
+
+dsma_panel(fit19, c("forest","funnel"), layout=c(1,2))
+```
+
+[Explore the interactive dashboard](https://stefanosbalaskas.github.io/DSMA/dashboard.html) or [create an editable report](publication.html).
+
+## Does the choice of prior matter?
+
+Read each interval alongside the posterior probability for the same prior. Wider priors allow the observed estimate to have more influence.
+
+```{r prior19, fig.width=10, fig.height=5}
+prior19 <- dsma_bayesian(.3,.2,prior_sd=c(.2,.5,1),margin=.1)
+dsma_panel(prior19,c("forest","posterior_probability"),layout=c(1,2))
+```
+
 ## Which prediction rule performs best?
 
 Choose a criterion to sort three fuel economy models. Shorter bars indicate smaller values. AIC and BIC use full-data fits. Error metrics use the same held-out cars for every model.

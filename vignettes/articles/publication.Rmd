@@ -1,0 +1,67 @@
+---
+title: "From analysis to an editable report"
+output: rmarkdown::html_document
+---
+
+## Pool independent estimates
+
+Suppose six studies estimate the same contrast on a common scale. These illustrative values are estimates and standard errors. Compare the REML analysis with a common-effect analysis. Inspect the estimated between-study variance before interpreting the pooled interval. Shared controls or overlapping samples require an explicit covariance model.
+
+```{r}
+library(DSMA)
+effects <- c(.1,.45,-.5,.9,.55,.3)
+errors <- c(.14,.16,.13,.21,.17,.12)
+fit19 <- dsma_meta(effects, errors)
+fit19$tables$summary
+dsma_meta(effects,errors,method="fixed")$tables$summary
+dsma_interpret(fit19)
+```
+
+## Specify a meaningful difference
+
+The sleep data contain two observations for each of ten people. Match by ID and test whether the mean difference falls within a prespecified margin of 0.1 hours. The data do not establish equivalence at this margin. Choose the margin on substantive grounds before looking at outcomes.
+
+```{r}
+paired <- dsma_equivalence(sleep,"extra","group",.1,"paired","ID")
+paired$tables$test
+```
+
+For a separate illustrative estimate of 0.3 with known standard error 0.2, compare three normal prior scales. These rows use the same observation. They represent different assumptions and cannot be pooled as independent evidence.
+
+```{r}
+dsma_bayesian(.3,.2,prior_sd=c(.2,.5,1),margin=.1)$tables$intervals
+```
+
+## Examine analytical choices
+
+In mtcars, the coefficient for wt measures the change in miles per gallon per additional 1,000 pounds. Inspect the combinations of horsepower, displacement and transmission alongside the uncertainty estimates. The models reuse observations. Counts of supportive specifications are descriptive and give no causal guarantee.
+
+```{r, fig.width=8}
+cars19 <- dsma_multiverse_analysis(mtcars,"mpg","wt",c("hp","disp","am"),margin=1)
+cars19$tables$specifications
+plot(cars19,type="specification_curve")
+```
+
+## Check the measurement model
+
+Use the nine continuous test scores in the Holzinger and Swineford data. First estimate reliability for the three visual tests. Then fit the correlated three-factor model. Compare shared variance with extracted variance and inspect HTMT. The single three-indicator factor alone is just identified. Its fit cannot establish unidimensionality.
+
+```{r, fig.width=8}
+d <- lavaan::HolzingerSwineford1939
+scales <- list(visual=paste0("x",1:3),textual=paste0("x",4:6),speed=paste0("x",7:9))
+dsma_omega(d,scales$visual)$tables$scale
+v <- dsma_validity(d,scales)
+v$tables$scale
+v$tables$pairs
+plot(v,type="loadings")
+```
+
+## Share the results
+
+Check units, assumptions and identifiers before sharing. Use a new directory. Word output requires Pandoc on PATH. The workbook retains numerical cells and the dashboard runs offline. Select a table, type a study label and click a heading to sort. Use SVG for scalable line art or TIFF for a journal requesting raster graphics.
+
+```{r, eval=FALSE}
+report <- dsma_publication(fit19,"Six independent studies")
+dsma_export(report,"study-results")
+dsma_dashboard(v,"measurement.html")
+```

@@ -9,6 +9,9 @@ template:
 reference:
 - title: Workflows and planning
   contents:
+  - dsma_export
+  - dsma_meta
+  - dsma_omega
   - dsma_compare
   - dsma_validation
   - dsma_reliability
@@ -82,6 +85,7 @@ articles:
   - articles/membership
   - articles/policies
   - articles/gaze
+  - articles/publication
   - articles/decisions18
   - articles/diagnostics
   - articles/workflows

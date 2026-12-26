@@ -53,3 +53,14 @@ with webdriver.Chrome(options=options) as browser:
         assert ranking.text.startswith(choice+" · lowest")
         assert ranking.text.count("interval coverage")==3
         print(ranking.text.splitlines()[0])
+
+    browser.get("http://localhost:8383/dashboard.html")
+    select19=Select(browser.find_element(By.ID,"table19"))
+    select19.select_by_visible_text("intervals")
+    field=browser.find_element(By.ID,"find19")
+    field.send_keys("Pooled")
+    assert browser.find_element(By.ID,"count19").text=="1 row"
+    field.clear()
+    field.send_keys(Keys.ESCAPE)
+    browser.find_element(By.CSS_SELECTOR,"section:not([hidden]) th:nth-child(2) button").click()
+    print("Dashboard selection, filtering and sorting verified")
