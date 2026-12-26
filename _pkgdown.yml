@@ -11,6 +11,8 @@ reference:
   contents:
   - dsma_shape
   - dsma_screen
+  - dsma_robust
+  - dsma_fit
 - title: Compare fixed predictions
   contents:
   - dsma_gain
@@ -20,3 +22,4 @@ articles:
   contents:
   - articles/shape
   - articles/gain
+  - articles/qualification

@@ -1,3 +1,8 @@
+# DSMA 0.3.0
+
+* Add robust L-moments, trimmed L-moments and medcouple.
+* Fit eight families with bootstrap diagnostics and cross-validation.
+
 # DSMA 0.2.0
 
 * Add dsma_screen() for row and cluster resampling with a bootstrap shape plot.

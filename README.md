@@ -49,3 +49,15 @@ plot(a)
 Smaller distances mean closer agreement across 19 quantiles. First-place shares describe resampling stability within the specified candidates. All candidates can fit poorly. Supply an independent grouping variable with `cluster` when whole groups should be resampled.
 
 [Worked examples and reference](https://stefanosbalaskas.github.io/DSMA/)
+
+## Qualify fitted candidates in v0.3.0
+
+```r
+dsma_robust(faithful$eruptions)
+fit <- dsma_fit(faithful$eruptions, B = 199, seed = 41)
+fit$table
+plot(fit, "weibull")
+dsma_fit(warpbreaks$breaks, type = "count")$table
+```
+
+These marginal diagnostics assume independent observations. See the [worked example](https://stefanosbalaskas.github.io/DSMA/articles/qualification.html) for limitations and reporting.

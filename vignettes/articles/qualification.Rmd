@@ -1,0 +1,40 @@
+---
+title: "When the best candidate still fits poorly"
+output: html_document
+---
+
+## Eruption durations
+
+The Old Faithful histogram has two concentrations of observations. Examine whether a family can reproduce that shape before using a relative ranking. These calculations treat successive eruptions as independent for demonstration.
+
+```{r}
+library(DSMA)
+x <- datasets::faithful$eruptions
+dsma_robust(x)
+m <- dsma_fit(x, B = 199, seed = 41)
+m$table
+```
+
+The lowest held-out loss belongs to **`r m$table$family[which.min(m$table$cv_logloss)]`**. The number of families flagged after Holm adjustment is **`r sum(m$table$flag, na.rm=TRUE)`**. A ranking exists even when every model is flagged. Inspect the tails and middle of the quantile plot for systematic departures.
+
+```{r, fig.width=7, fig.height=4}
+best <- m$table$family[which.min(m$table$cv_logloss)]
+plot(m, best, main = "Old Faithful eruption durations")
+```
+
+For vector output run `pdf("diagnostic.pdf")`, draw the plot and close the device with `dev.off()`. The dotted comparison is a reference for agreement. Trimmed L-moments downweight extreme observations through subsample order statistics. A large change relative to ordinary L-moments motivates checking influential measurements.
+
+## Counts of warp breaks
+
+```{r}
+w <- datasets::warpbreaks
+counts <- dsma_fit(w$breaks, "count", B = 199, seed = 42)
+counts$table
+plot(counts, "pois", main = "Pooled warp breaks")
+```
+
+This pooled analysis ignores wool and tension. A poor Poisson fit may reflect heterogeneity between treatments. Use conditional models before interpreting a treatment effect. Compare predictive loss within the count table only.
+
+## Reporting uncertainty
+
+Record the family set, sample, seed, folds, valid refits and B. The minimum p-value here is 0.005. For a final analysis increase B, for example to 4999, and assess Monte Carlo variation. Missing p-values signal unavailable tests. Holdout loss measures prediction on shared row folds. A fresh test sample is needed for an unbiased assessment after selecting the winner. For repeated contributors, redesign the split around the intended generalization target.
