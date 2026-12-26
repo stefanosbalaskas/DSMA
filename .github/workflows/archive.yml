@@ -34,6 +34,6 @@ jobs:
                       a=h['attributes']
                       print('RECORD',h['id'],a.get('version'),a.get('titles'),a.get('url'))
               except Exception as e: print('ARCHIVE',str(e))
-          queries=[('https://zenodo.org/badge/latestdoi/${{ github.repository_id }}',{}),('https://zenodo.org/api/records',dict(q='title:"Distributional Diagnostics and Shared Membership Audits"',allversions='true')),('https://api.datacite.org/dois',{'query':'titles.title:"Distributional Diagnostics and Shared Membership Audits"'}),('https://zenodo.org/api/records',dict(q='"stefanosbalaskas/DSMA"',allversions='true'))]
+          queries=[('https://doi.org/10.5281/zenodo.25654934',{}),('https://zenodo.org/api/records',dict(q='title:"Distributional Diagnostics and Shared Membership Audits"',allversions='true')),('https://api.datacite.org/dois',{'query':'titles.title:"Distributional Diagnostics and Shared Membership Audits"'}),('https://zenodo.org/api/records',dict(q='"stefanosbalaskas/DSMA"',allversions='true'))]
           with concurrent.futures.ThreadPoolExecutor(4) as pool: list(pool.map(lookup,queries))
           PY

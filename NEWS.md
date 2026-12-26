@@ -1,5 +1,7 @@
 # DSMA 1.2.0
 
+[Zenodo archive for v1.2.0](https://doi.org/10.5281/zenodo.25654935)
+
 * Add two-arm event-risk identification, coherent ordinal sequences, simultaneous selective-risk certificates and identity-load intervals.
 * Check the procedures against enumerated audit paths, binomial limits and direct incidence calculations.
 

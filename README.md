@@ -1,10 +1,23 @@
 # DSMA
 
-## Preparing version 1.2.0
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25654935.svg)](https://doi.org/10.5281/zenodo.25654935)
+
+## DSMA 1.2.0
+
+[Official release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.2.0) · [Archived source](https://zenodo.org/records/25654935) · [Reference manual](https://github.com/stefanosbalaskas/DSMA/releases/download/v1.2.0/DSMA-manual.pdf)
+
+```r
+remotes::install_github("stefanosbalaskas/DSMA@v1.2.0")
+```
+
 
 [Decision examples](https://stefanosbalaskas.github.io/DSMA/articles/decisions.html) cover incomplete event records, sequential validation, selective predictions and dependence from shared identities.
 
-For the verified [1.1.0 release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.1.0), use `remotes::install_github("stefanosbalaskas/DSMA@v1.1.0")`. Cite the exact version used. The development branch contains the 1.2.0 candidate.
+## Cite DSMA
+
+Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 1.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25654935](https://doi.org/10.5281/zenodo.25654935)
+
+Use the version DOI above to reproduce this release. The [all-versions DOI](https://doi.org/10.5281/zenodo.25654934) follows the software across releases.
 
 ## New in 1.1.0
 
