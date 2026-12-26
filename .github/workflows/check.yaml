@@ -48,7 +48,7 @@ jobs:
         run: |
           R CMD INSTALL .
           Rscript -e 'library(DSMA); x <- dsma_calibrate(B=10000, seed=706); print(x); write.csv(x,"calibration.csv",row.names=FALSE); print(sessionInfo())' | tee study.txt
-          Rscript -e 'x <- covr::package_coverage(); print(x); write.csv(as.data.frame(x),"coverage.csv",row.names=FALSE); stopifnot(is.finite(covr::percent_coverage(x)))' | tee coverage.txt
+          Rscript -e 'x <- covr::package_coverage(); print(x); d <- as.data.frame(x); for (f in unique(d$filename)) cat("UNCOVERED",f,unique(d$first_line[d$filename==f & d$value==0]),"\n"); write.csv(as.data.frame(x),"coverage.csv",row.names=FALSE); stopifnot(is.finite(covr::percent_coverage(x)))' | tee coverage.txt
         shell: bash
       - uses: actions/upload-artifact@v4
         with:
