@@ -1,0 +1,53 @@
+---
+title: "Who gets equal weight in repeated measurements?"
+output: html_document
+---
+
+R's CO2 data record carbon dioxide uptake at multiple concentrations for each plant. Compare fixed predictions of 20 and 30 uptake units using absolute error. Positive values favor 30.
+
+```{r}
+library(DSMA)
+d <- datasets::CO2
+audit <- function(d, target) {
+  gain <- abs(d$uptake - 20) - abs(d$uptake - 30)
+  dsma_gain(gain, d$Plant, d$conc, target = target)
+}
+compare <- function(d) {
+  a <- audit(d, "row")
+  b <- audit(d, "person")
+  data.frame(target = c("row", "person"), gain = c(a$estimate,b$estimate),
+             iid = c(a$iid_variance,b$iid_variance),
+             shared = c(a$union_variance,b$union_variance),
+             status = c(a$status,b$status))
+}
+table(d$Plant)
+compare(d)
+```
+
+Every plant has the same number of records. Now deliberately retain fewer measurements for the first plant. This hypothetical deletion illustrates a change of target and makes no claim about the original observation process.
+
+```{r}
+reduced <- d[d$Plant != d$Plant[1] | d$conc <= 175, ]
+table(reduced$Plant)
+compare(reduced)
+```
+
+Row weighting assigns each record 1/n. Person weighting gives each plant 1/P split across its available records. Neither recovers missing outcomes.
+
+## When stimuli switch sides
+
+```{r}
+g <- c(.1,.3,-.2,.4,.05)
+p <- c(1,1,2,3,3)
+left <- c("A","C","B","D","A")
+right <- c("B","A","D","B","C")
+a <- dsma_gain(g,p,left,right)
+stopifnot(isTRUE(all.equal(a,dsma_gain(g,p,right,left))))
+a
+```
+
+In this constructed example the same image can occur on either side. Each ordered record pair contributes once if any identity overlaps. With centered weighted gains u, the variance sums u[i] times u[j] over those pairs, including the diagonal. Inclusion and exclusion over identity subsets avoids a dense matrix.
+
+This assumes zero covariance between disjoint records. A shared session shock can violate it. A negative estimate precludes a real standard error and zero is a boundary. With few plants or fixed concentrations, interpret these outputs as sensitivity diagnostics only.
+
+Source: R datasets, help("CO2"). For background see Cameron, Gelbach and Miller (2011), doi:10.1198/jbes.2010.07136 and Aronow, Samii and Assenova (2015), doi:10.1093/pan/mpv018.

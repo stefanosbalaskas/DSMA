@@ -1,0 +1,39 @@
+# DSMA
+
+[![R checks](https://github.com/stefanosbalaskas/DSMA/actions/workflows/check.yaml/badge.svg)](https://github.com/stefanosbalaskas/DSMA/actions/workflows/check.yaml)
+
+**How much does a result depend on who contributed the observations?** DSMA describes empirical shape and audits paired differences in prediction loss when people or items recur. It uses base R and its standard libraries.
+
+## Install from GitHub
+
+```r
+install.packages("remotes")
+remotes::install_github("stefanosbalaskas/DSMA")
+```
+
+## Explore a distribution
+
+```r
+library(DSMA)
+s <- dsma_shape(faithful$eruptions)
+s
+plot(s)
+```
+
+The graph locates the sample using squared skewness and Pearson kurtosis. Inspect the histogram alongside it. Different distributions can occupy the same point.
+
+## Compare predictions on repeated observations
+
+```r
+d <- datasets::CO2
+g <- abs(d$uptake - 20) - abs(d$uptake - 30)
+dsma_gain(g, d$Plant, d$conc, target = "person")
+```
+
+Positive gain favors the second prediction. Here plants play the role of people and concentrations play the role of items. The two fixed values illustrate the calculation. Concentrations are controlled settings, so a random-item interpretation needs additional justification.
+
+## Interpret the result
+
+Choose row weighting for a typical recorded measurement or person weighting for a typical observed contributor. Shared identities can change the uncertainty even when the estimate stays fixed. A negative variance estimate signals an invalid interval. Positive variance alone does not establish coverage. Training variability, missing outcomes and causal identification lie outside this calculation.
+
+See the [research inventory](https://github.com/stefanosbalaskas/DSMA/tree/main/design) for methods, evidence and limitations. Report reproducible problems using the issue tracker.

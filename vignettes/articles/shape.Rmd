@@ -1,0 +1,29 @@
+---
+title: "What a shape diagram misses at Old Faithful"
+output: html_document
+---
+
+The Old Faithful data in R record eruption durations in minutes. A pooled moment summary can conceal distinct groups of short and long eruptions.
+
+```{r}
+library(DSMA)
+x <- datasets::faithful$eruptions
+s <- dsma_shape(x)
+s
+hist(x, breaks = 20, col = "#33998f", border = "white",
+     xlab = "Duration (minutes)", main = "Old Faithful eruptions")
+plot(s, main = "Pooled moment coordinates")
+```
+
+The sample contains `r length(x)` eruptions. The two concentrations of durations visible in the histogram cannot be read from a single moment point. The cross represents the normal distribution, the dashed line the gamma family and the dotted line the lower moment bound. Closeness to a line does not measure goodness of fit.
+
+## Check the scale
+
+```{r}
+seconds <- dsma_shape(60*x)
+stopifnot(isTRUE(all.equal(s, seconds)))
+```
+
+Skewness and Pearson kurtosis use standardized central moments with divisor n. Squaring skewness loses direction, so retain the signed value in reports. Bowley skewness divides the difference between the upper and lower quartile spacings by the interquartile range. A zero range returns NA and a flag. Missing values require an explicit handling decision before analysis.
+
+Source: R datasets, help("faithful"). The observations are descriptive. No independence assumption is needed to draw the point.

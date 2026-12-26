@@ -2,6 +2,8 @@
 ^\.github$
 ^README\.md$
 ^data$
-^_pkgdown\\.yml$
+^_pkgdown[.]yml$
 ^docs$
 ^articles$
+^vignettes$
+^pkgdown$

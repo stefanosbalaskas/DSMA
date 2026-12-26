@@ -1,0 +1,21 @@
+url: https://stefanosbalaskas.github.io/DSMA/
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#00665f"
+    navbar-bg: "#103d48"
+    navbar-light-color: "#ffffff"
+    border-radius: "0.5rem"
+reference:
+- title: Describe empirical shape
+  contents:
+  - dsma_shape
+- title: Compare fixed predictions
+  contents:
+  - dsma_gain
+articles:
+- title: Worked examples
+  navbar: Worked examples
+  contents:
+  - articles/shape
+  - articles/gain
