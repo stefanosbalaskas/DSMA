@@ -1,0 +1,44 @@
+name: Prepare DSMA 1.1.0 archival bundle
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/archive-1.1.0.yml']
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: v1.1.0
+          persist-credentials: false
+      - name: Verify the tag, source and all original published checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = a9ad41ae33cd7d406fc0d14d39a20dc42eef0b3b
+          grep -Fx 'Version: 1.1.0' DESCRIPTION
+          test "$(gh release view v1.1.0 --json isDraft --jq .isDraft)" = false
+          mkdir -p deposit/evidence
+          git archive --prefix=DSMA-1.1.0/ --format=zip -o deposit/source.zip HEAD
+          gh release download v1.1.0 --dir deposit/evidence --pattern 'SHA256SUMS'
+          while read -r hash file; do
+            case "$file" in
+              DSMA_1.1.0.tar.gz|calibration.csv|coverage.csv|study.txt|crossed.csv|parity.csv|parity.txt|DSMA-manual.pdf|cran-check.txt|software-paper.md) ;;
+              *) exit 1 ;;
+            esac
+            gh release download v1.1.0 --pattern "$file" --dir deposit/evidence
+          done < deposit/evidence/SHA256SUMS
+          (cd deposit/evidence && test "$(wc -l < SHA256SUMS)" -eq 10 && sha256sum -c SHA256SUMS)
+          cp CITATION.cff .zenodo.json deposit/
+          git rev-parse HEAD > deposit/COMMIT
+          gh release view v1.1.0 --json url,tagName,publishedAt > deposit/release.json
+          (cd deposit && sha256sum source.zip COMMIT release.json CITATION.cff .zenodo.json evidence/SHA256SUMS > MANIFEST.sha256)
+          zip -qr DSMA-1.1.0-archive.zip deposit
+          unzip -tq DSMA-1.1.0-archive.zip
+          sha256sum DSMA-1.1.0-archive.zip > DSMA-1.1.0-archive.zip.sha256
+          gh release upload v1.1.0 DSMA-1.1.0-archive.zip DSMA-1.1.0-archive.zip.sha256
+          gh release download v1.1.0 --pattern 'DSMA-1.1.0-archive.zip*' --dir verify
+          (cd verify && sha256sum -c DSMA-1.1.0-archive.zip.sha256)
