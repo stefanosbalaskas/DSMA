@@ -1,3 +1,10 @@
+# DSMA 1.6.0
+
+* Combine data checks, exploration, normality and candidate distributions in reusable plot panels.
+* Fit sparse crossed Gaussian, Student, gamma, binary and count models with optional random slopes and dispersion predictors.
+* Examine selection sensitivity, test a zero variance component and simulate balanced study power.
+* Compare native R results with independent NumPy and SciPy calculations.
+
 # DSMA 1.5.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25656419)

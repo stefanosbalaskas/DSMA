@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 1.5.0
+## DSMA 1.6.0
+
+Start with the [workflow guide](https://stefanosbalaskas.github.io/DSMA/articles/workflows.html). Inspect distribution panels, fit sparse crossed models, evaluate missing outcomes and plan sample sizes.
 
 Estimate crossed effects when observations are missing and examine variance intervals that allow zero. Read the [incomplete design guide](https://stefanosbalaskas.github.io/DSMA/articles/incomplete.html) or the [software manuscript](https://github.com/stefanosbalaskas/DSMA/blob/main/design/software-paper.md).
 
@@ -9,10 +11,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v1.5.0")
+remotes::install_github("stefanosbalaskas/DSMA@v1.6.0")
 ```
 
-### Release and archive
+### Previous release and archive (1.5.0)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25656419.svg)](https://doi.org/10.5281/zenodo.25656419)
 

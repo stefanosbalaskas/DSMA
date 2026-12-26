@@ -1,0 +1,55 @@
+---
+title: "From distribution panels to crossed study planning"
+output: rmarkdown::html_document
+---
+
+## What does the measurement suggest?
+
+Use car fuel economy to explore a continuous outcome. These models describe the observed mix of cars. The small bootstrap count keeps the example fast. Increase it before reporting tail probabilities.
+
+```{r}
+library(DSMA)
+w <- dsma_workflow(mtcars,"mpg",families=c("norm","lnorm"),bootstrap=99)
+dsma_tables(w)$candidates
+dsma_tables(w)$normality
+dsma_panel(w,c("histogram","qq","cullen_frey","bootstrap"))
+```
+
+The cross marks observed shape. The two reference points represent normal and exponential moments. For repeated trials supply participant and stimulus column names. A product bootstrap resamples both sets of identities. Grouped fit scores based on independent rows are withheld.
+
+## How would missing outcomes change the mean?
+
+```{r}
+z <- dsma_selection(c(1,2,4,NA),grid=seq(-2,2,.05),threshold=2.5)
+plot(z$rows,type="l",col="#00665f",lwd=3)
+abline(h=2.5,lty=2)
+z$tipping
+```
+
+At zero tilt missing values follow the observed distribution. Positive tilt gives greater weight to larger outcomes. The missing distribution remains on observed support. Use dsma_missing for wider bounds.
+
+## Which design could detect the effect?
+
+```{r}
+p <- dsma_power(c(10,30,60),c(8,20,40),.8,B=5000)
+p$rows
+p$minimum
+```
+
+This design tests one mean against zero. Check the null rejection column and Monte Carlo standard errors before adopting the smallest candidate. For heterogeneous residuals or random slopes, simulate the actual intended model separately.
+
+## Sparse crossed models
+
+```{r}
+set.seed(160)
+d <- expand.grid(person=factor(1:30),item=factor(1:20))
+d$x <- rnorm(nrow(d))
+d$y <- d$x+rnorm(30)[d$person]+rnorm(20)[d$item]+rt(nrow(d),5)
+fit <- dsma_sparse(d,"y","person","item","x",family="student",df=5)
+fit$coefficients
+fit$status
+```
+
+Use slopes=list(person="x") for a correlated person intercept and slope, and dispersion="x" for a predictor of conditional dispersion. The F test in dsma_boundary_test only applies to the simpler homogeneous Gaussian random-intercept design. It does not test the slope or this Student model.
+
+[Independent Python calculations](https://github.com/stefanosbalaskas/DSMA/blob/main/design/replicate.py) use contrast likelihood, projection sums of squares and conditional normal probabilities. The simulation comparison uses separate random streams.

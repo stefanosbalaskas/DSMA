@@ -7,6 +7,10 @@ template:
     navbar-light-color: "#ffffff"
     border-radius: "0.5rem"
 reference:
+- title: Workflows and planning
+  contents:
+  - dsma_workflow
+  - dsma_sparse
 - title: Describe empirical shape
   contents:
   - dsma_shape
@@ -73,6 +77,7 @@ articles:
   - articles/membership
   - articles/policies
   - articles/gaze
+  - articles/workflows
   - articles/incomplete
   - articles/precision
   - articles/events

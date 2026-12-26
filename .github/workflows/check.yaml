@@ -64,6 +64,9 @@ jobs:
       - name: Measure coverage and record calibration
         run: |
           R CMD INSTALL .
+          Rscript design/python.R
+          python3 -m pip install numpy scipy
+          OPENBLAS_NUM_THREADS=1 python3 design/replicate.py | tee python.txt
           Rscript design/unbalanced.R | tee unbalanced.txt
           Rscript design/parity.R | tee parity.txt
           Rscript -e 'library(DSMA); x <- dsma_calibrate(B=10000, seed=706); print(x); write.csv(x,"calibration.csv",row.names=FALSE); print(sessionInfo())' | tee study.txt
@@ -73,6 +76,10 @@ jobs:
         with:
           name: validation
           path: |
+            python.csv
+            python.txt
+            fixture.csv
+            native.csv
             unbalanced.csv
             boundary.csv
             unbalanced.txt
