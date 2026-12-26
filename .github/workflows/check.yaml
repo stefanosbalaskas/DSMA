@@ -1,0 +1,17 @@
+name: R checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+      - shell: bash
+        run: |
+          R CMD build .
+          R CMD check --no-manual DSMA_*.tar.gz

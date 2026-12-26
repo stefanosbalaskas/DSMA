@@ -1,0 +1,7 @@
+^design$
+^\.github$
+^README\.md$
+^data$
+^_pkgdown\\.yml$
+^docs$
+^articles$
