@@ -29,6 +29,9 @@ reference:
 - title: Scientific robustness
   contents:
   - dsma_robustness
+- title: Audits and reports
+  contents:
+  - dsma_audit
 articles:
 - title: Worked examples
   navbar: Worked examples
@@ -40,3 +43,4 @@ articles:
   - articles/missing
   - articles/predict
   - articles/robustness
+  - articles/audit

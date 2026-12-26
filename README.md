@@ -2,7 +2,7 @@
 
 [![R checks](https://github.com/stefanosbalaskas/DSMA/actions/workflows/check.yaml/badge.svg)](https://github.com/stefanosbalaskas/DSMA/actions/workflows/check.yaml)
 
-**How much does a result depend on who contributed the observations?** DSMA describes empirical shape and audits paired differences in prediction loss when people or items recur. It uses base R and its standard libraries.
+**How much does a result depend on who contributed the observations?** DSMA describes empirical shape and audits paired differences in prediction loss when people or items recur. [Build a reproducible audit](https://stefanosbalaskas.github.io/DSMA/articles/audit.html) with the reporting tools in v0.8.0.
 
 ## Install from GitHub
 
@@ -93,3 +93,13 @@ Use predictions from an independently trained model and preserve disjoint calibr
 ## Scientific robustness in v0.7.0
 
 [Compare specifications](https://stefanosbalaskas.github.io/DSMA/articles/robustness.html) with dsma_multiverse() and dsma_robustness(). Use dsma_tost() for equivalence and dsma_influence() for refitted deletion analyses. Keep distinct scientific targets in separate tables.
+
+## Audit reports
+
+```r
+a <- dsma_audit(faithful, "eruptions")
+a$register
+dsma_report(a, tempfile())
+```
+
+Review all tables before sharing. Replay bundles include the original data. Word export requires Pandoc.

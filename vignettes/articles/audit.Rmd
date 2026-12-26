@@ -1,0 +1,60 @@
+---
+title: "From analysis to an audit report"
+output: rmarkdown::html_document
+---
+
+## Can a single distribution describe eruption times?
+
+Old Faithful eruption durations are measured in minutes. Compare the observed quantiles with a normal model and check how well positive families predict held-out durations.
+
+```{r}
+library(DSMA)
+a <- dsma_audit(faithful, "eruptions", list(
+  Families = function(d, r) dsma_fit(d$eruptions,
+    families = c("norm", "lnorm", "gamma"), B = 39)
+), assumptions = "Row splits treat eruptions as independent.", seed = 42)
+a$register
+a$tables[["Families evidence"]]
+a$limitations
+plot(a)
+stopifnot(!any(a$register$status == "failed"))
+```
+
+Look for systematic departures from the diagonal. The shortest log-loss bar ranks candidates only when the scores are positive. Always use the smallest numeric loss. A two-mode distribution can defeat all three candidates. Increase the replicate count for substantive analysis and use time-aware validation for forecasting.
+
+## Does adjustment change the transmission contrast?
+
+Compare manual minus automatic fuel economy in mtcars. These observational regressions describe associations. Conditioning on weight changes the interpretation, so we compare predictions standardized over the same observed cars and assume additive effects. The illustrative practical margin is two miles per gallon.
+
+```{r}
+b <- dsma_audit(mtcars, steps = list(
+  Models = function(d, r) {
+    do.call(rbind, lapply(c("mpg ~ am", "mpg ~ am + wt", "mpg ~ am + wt + hp"),
+      function(f) {
+        m <- lm(as.formula(f), data = d)
+        s <- coef(summary(m))["am", ]
+        data.frame(model = f, estimate = unname(s[1]), se = unname(s[2]),
+          df = df.residual(m), estimand = "standardized transmission contrast",
+          scale = "mpg")
+      }))
+  },
+  Stability = function(d, r) dsma_robustness(r$Models, margin = 2)
+), assumptions = c("Independent cars and constant error variance.",
+                   "Common transmission slope within each model."))
+b$register
+b$tables[["Stability evidence"]]
+stopifnot(!any(b$register$status == "failed"))
+folder <- tempfile()
+basename(dsma_report(b, folder))
+```
+
+Open audit.html locally, filter by decision and focus a point to identify its evidence row. Intervals are pointwise. A wide interval crossing zero leaves uncertainty about practical equivalence. The PDF preserves a static plot. For Word, include "docx" in formats and install Pandoc. JSON contains summaries and the register.
+
+## Replay privately
+
+```{r}
+private <- tempfile()
+basename(dsma_report(b, private, "replay"))
+```
+
+In a trusted replay folder run Rscript replay.R with the recorded DSMA version. Compare session.txt and restore external dependencies first. Functions relying on global variables or external files need those resources. The bundle contains data and executable code. Inspect tables, error messages and identifiers before sharing any format.

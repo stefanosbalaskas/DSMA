@@ -1,3 +1,7 @@
+# DSMA 0.8.0
+
+* Compose seeded analyses, inspect step failures and warnings, and export HTML, PDF, Word, JSON and optional replay bundles. Explore specification curves interactively in HTML.
+
 # DSMA 0.7.0
 
 * Add multiverse analysis, specification curves, equivalence tests, model averaging and identity deletion diagnostics.

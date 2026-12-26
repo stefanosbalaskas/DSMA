@@ -27,3 +27,7 @@ export(dsma_robustness)
 export(dsma_influence)
 export(dsma_tost)
 S3method(plot,dsma_robustness)
+
+export(dsma_audit)
+export(dsma_report)
+S3method(plot,dsma_audit)
