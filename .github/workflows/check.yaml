@@ -24,7 +24,7 @@ jobs:
         with:
           r-version: ${{ matrix.r }}
           use-public-rspm: true
-      - run: Rscript -e "install.packages(c('robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich','nnls','lpSolve','posterior'))"
+      - run: Rscript -e "install.packages(c('robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich','nnls','lpSolve','posterior','lmtest'))"
       - uses: r-lib/actions/setup-pandoc@v2
       - shell: bash
         run: |
@@ -76,6 +76,8 @@ jobs:
         with:
           name: validation
           path: |
+            diagnostic-native.csv
+            diagnostic-fixture.csv
             python.csv
             python.txt
             fixture.csv

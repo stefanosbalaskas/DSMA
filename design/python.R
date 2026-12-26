@@ -22,3 +22,23 @@ large$y <- rnorm(500)[large$p]+rnorm(100)[large$i]+rnorm(nrow(large))
 big <- dsma_sparse(large,"y","p","i")
 stopifnot(big$converged)
 cat("SPARSE",nrow(large),big$status,stats::sigma(big$model),"\n")
+
+set.seed(170)
+d <- data.frame(x=rnorm(160),z=rnorm(160))
+d$y <- 1+.8*d$x-.5*d$z+rnorm(160,sd=exp(.3*d$x))
+d$missing <- d$y
+d$missing[seq(3,160,4)] <- NA
+write.csv(d,"diagnostic-fixture.csv",row.names=FALSE)
+a <- dsma_regression(d,"y",c("x","z"),ordered=TRUE)$tables
+m <- dsma_missingness(d,c("missing","x","z"),predictors=c("x","z"),
+  bounds=c(-15,15),delta=c(-1,1),mcar=TRUE)$tables
+o <- dsma_outliers(d,c("x","z","y"),trees=16)$tables
+r <- dsma_relationships(d,c("x","y"))$tables
+v <- c(beta=a$coefficients$estimate[2],hc3=a$coefficients$robust_se[2],
+  vif=a$collinearity$vif[1],hat=max(a$cases$hat),cook=max(a$cases$cook),
+  student=max(abs(a$cases$studentized)),dfbeta=max(a$cases$max_dfbeta),
+  BP=a$tests$statistic[1],DW=a$tests$statistic[3],White=a$tests$statistic[6],
+  distance=max(o$multivariate$distance),rho=r$associations$estimate,
+  ipw=m$means$ipw,lower=m$means$lower,upper=m$means$upper,
+  shift=m$shift$estimate[3],little=m$little$statistic)
+write.csv(data.frame(metric=names(v),R=unname(v)),"diagnostic-native.csv",row.names=FALSE)

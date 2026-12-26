@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 1.6.0
+## DSMA 1.7.0
+
+[Diagnose regression assumptions, influential cases and missing outcomes](https://stefanosbalaskas.github.io/DSMA/articles/diagnostics.html). Trace flagged rows to the original data and compare observed, weighted and imputed means.
 
 Start with the [workflow guide](https://stefanosbalaskas.github.io/DSMA/articles/workflows.html). Inspect distribution panels, fit sparse crossed models, evaluate missing outcomes and plan sample sizes.
 
@@ -11,10 +13,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v1.6.0")
+remotes::install_github("stefanosbalaskas/DSMA@v1.7.0")
 ```
 
-### Release and archive
+### Previous release and archive (1.6.0)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25666071.svg)](https://doi.org/10.5281/zenodo.25666071)
 

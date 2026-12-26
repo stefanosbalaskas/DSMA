@@ -1,3 +1,10 @@
+# DSMA 1.7.0
+
+* Inspect regression assumptions and influence, including robust covariance and optional ordered diagnostics.
+* Compare relationships using pair-specific sample sizes and Holm adjustments.
+* Explore outliers using robust distances, local density, isolation trees and random projections without automatic deletion.
+* Examine response patterns, Little's test, response weights, multiple imputation pooling and bounded sensitivity.
+
 # DSMA 1.6.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25666071)

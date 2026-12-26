@@ -5,6 +5,34 @@ output: rmarkdown::html_document
 
 Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
 
+## Which cars influence the regression?
+
+Move the Cook distance cutoff to inspect the flagged cars. The starting value is four divided by sample size, rounded to three decimals. The model always uses all 32 cars.
+
+```{r fig.width=8,fig.height=7}
+cars_fit <- DSMA::dsma_regression(mtcars,"mpg",c("wt","hp"))
+DSMA::dsma_panel(cars_fit,c("residuals","leverage","cook","dfbetas"))
+```
+
+<div style="padding:1rem;border:1px solid #90b8b2;border-radius:12px">
+<label>Cook distance <input id="cook-cut" type="range" min="0" max="1" step=".001" value=".125"></label>
+<div id="cook-list" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+const rows=`r jsonlite::toJSON(cars_fit$tables$cases[,c("id","cook")],digits=10)`;
+const s=document.getElementById("cook-cut"),out=document.getElementById("cook-list");
+function render(){
+const found=rows.filter(r=>r.cook>Number(s.value)).sort((a,b)=>b.cook-a.cook);
+out.textContent=found.length+" flagged at "+Number(s.value).toFixed(3);
+found.forEach(r=>{const line=document.createElement("div");line.textContent=r.id+" · "+r.cook.toFixed(3);out.appendChild(line);});
+}
+s.oninput=render;render();
+})();
+</script>
+
+[Compare flagged rows and missing outcomes](diagnostics.html).
+
 ## Distribution panels and power
 
 [Workflow guide](workflows.html) · Compare fitted quantiles, the empirical distribution and two measures of shape.

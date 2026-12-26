@@ -19,6 +19,7 @@ plot.dsma_flow <- function(x,type=x$plots[1],variable=names(x$values)[1],
                            theme="journal",family=names(x$fit$details)[1],...) {
   col <- dsma_theme(theme)
   stopifnot(length(type)==1,type%in%x$plots)
+  if(isTRUE(x$diagnostic)) return(diagnostic_plot(x,type,col))
   if(type=="missing") return(graphics::barplot(x$tables$overview$missing,
     names.arg=x$tables$overview$variable,col=col,main="Missing records"))
   stopifnot(variable%in%names(x$values))

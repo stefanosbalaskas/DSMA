@@ -35,3 +35,12 @@ with webdriver.Chrome(options=options) as browser:
     assert "38 ratings" in pattern.text and "NaN" not in pattern.text
     assert len(browser.find_elements(By.CSS_SELECTOR,"#cells span")) == 48
     print(pattern.text)
+
+    cutoff = browser.find_element(By.ID,"cook-cut")
+    report = browser.find_element(By.ID,"cook-list")
+    assert "0.125" in report.text
+    cutoff.send_keys(Keys.HOME)
+    assert "32 flagged at 0.000" in report.text
+    cutoff.send_keys(Keys.END)
+    assert "0 flagged at 1.000" in report.text
+    print(report.text)

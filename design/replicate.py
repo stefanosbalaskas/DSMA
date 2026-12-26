@@ -47,3 +47,52 @@ with open('native.csv') as src,open('python.csv','w') as dst:
         out.writerow([k,row['R'],val,err,tol])
         assert err<tol
 assert not ref
+
+x,z,y,m=np.genfromtxt('diagnostic-fixture.csv',delimiter=',',skip_header=1).T
+N=len(y)
+X=np.column_stack([np.ones(N),x,z])
+inv=np.linalg.inv(X.T@X)
+b=np.linalg.lstsq(X,y,rcond=None)[0]
+e=y-X@b
+h=np.diag(X@inv@X.T)
+s2=e@e/(N-3)
+hc=inv@X.T@np.diag((e/(1-h))**2)@X@inv
+deleted=[]
+student=[]
+for j in range(N):
+    keep=np.arange(N)!=j
+    bj=np.linalg.lstsq(X[keep],y[keep],rcond=None)[0]
+    sd=np.linalg.norm(y[keep]-X[keep]@bj)/np.sqrt(N-4)
+    student.append(e[j]/(sd*np.sqrt(1-h[j])))
+    deleted.append((b-bj)/(sd*np.sqrt(np.diag(inv))))
+def lmtest(Z):
+    r=e**2-Z@np.linalg.lstsq(Z,e**2,rcond=None)[0]
+    return N*(1-r@r/np.sum((e**2-np.mean(e**2))**2))
+A=np.c_[x,z,y]
+C=A-A.mean(0)
+ok=np.isfinite(m)
+from scipy.special import expit
+sol=optimize.root(lambda v:X.T@(ok-expit(X@v)),np.zeros(3))
+assert sol.success
+weights=1/expit(X[ok]@sol.x)
+# With only the response incomplete, the observed predictor MLE is the full sample mean.
+D=X[:,1:]
+M=D.mean(0)
+S=np.cov(D.T,bias=True)
+little=sum(g.sum()*(D[g].mean(0)-M)@np.linalg.solve(S,D[g].mean(0)-M) for g in [ok,~ok])
+ref=dict(beta=b[1],hc3=np.sqrt(hc[1,1]),vif=1/(1-np.corrcoef(x,z)[0,1]**2),
+ hat=max(h),cook=max(e**2*h/(3*s2*(1-h)**2)),student=np.max(np.abs(student)),
+ dfbeta=np.max(np.abs(deleted)),BP=lmtest(X),DW=np.sum(np.diff(e)**2)/(e@e),
+ White=lmtest(np.c_[X,x*x,x*z,z*z]),distance=max(np.diag(C@np.linalg.inv(np.cov(A.T))@C.T)),
+ rho=stats.spearmanr(x,y).statistic,ipw=np.average(m[ok],weights=weights),
+ lower=(m[ok].sum()-15*sum(~ok))/N,upper=(m[ok].sum()+15*sum(~ok))/N,
+ shift=np.nanmean(m)+np.mean(~ok),little=little)
+with open('diagnostic-native.csv') as src,open('python.csv','a') as dst:
+    for row in csv.DictReader(src):
+        k=row['metric']
+        v=ref.pop(k)
+        err=abs(float(row['R'])-v)
+        print('PYTHON',k,err)
+        csv.writer(dst).writerow([k,row['R'],v,err,1e-6])
+        assert err<1e-6
+assert not ref

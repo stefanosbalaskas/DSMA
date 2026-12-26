@@ -1,0 +1,55 @@
+---
+title: "Which records change the result?"
+output: rmarkdown::html_document
+---
+
+## A regression with an influential car
+
+In the mtcars data, fit fuel economy using weight and horsepower. The weight coefficient describes the association per 1,000 pounds conditional on horsepower. It cannot establish the effect of redesigning a car.
+
+```{r fig.width=8, fig.height=7}
+library(DSMA)
+a <- dsma_regression(mtcars,"mpg",c("wt","hp"))
+a$tables$coefficients
+a$tables$tests
+dsma_panel(a,c("residuals","residual_qq","leverage","cook"))
+cases <- a$tables$cases
+cases[cases$flag,c("row","id","hat","cook","studentized")]
+```
+
+Check the source measurement first. An unusual predictor combination can pull the fitted line even when its residual is small. Compare the coefficient with and without the highest Cook distance for sensitivity, retaining the full data as primary.
+
+```{r}
+j <- which.max(cases$cook)
+coef(lm(mpg~wt+hp,mtcars))
+coef(lm(mpg~wt+hp,mtcars[-cases$row[j],]))
+dsma_relationships(mtcars,c("mpg","wt","hp"))$tables
+```
+
+The Holm adjustment covers each table separately. The default HC3 standard errors address heteroscedasticity under independent sampling. A cluster identifier changes coefficient uncertainty only. Enable ordered tests only when row order represents a meaningful sequence.
+
+## Which observations are unusual in predictor space?
+
+```{r fig.width=8, fig.height=7}
+o <- dsma_outliers(mtcars,c("wt","hp"),seed=17)
+dsma_panel(o,c("distance","local","isolation","projection"))
+```
+
+An isolation score describes how quickly random splits separate an observation. Local density compares a point with its neighbors. These scores ignore the response here. Compare their rankings with Cook distance before drawing conclusions about influence.
+
+## Missing ozone readings
+
+Use New York air measurements to ask how unobserved days might change the mean. For illustration, assume concentrations lie between 0 and 200 ppb and choose 45 ppb as a decision threshold. These are scenario choices. Replace them with study-specific limits.
+
+```{r fig.width=8,fig.height=7}
+m <- dsma_missingness(airquality,c("Ozone","Temp","Wind"),group="Month",
+  predictors=c("Temp","Wind"),bounds=c(0,200),delta=-30:30,
+  threshold=45,mcar=TRUE)
+m$tables$means
+m$tables$little
+dsma_panel(m,c("rates","patterns","weights","shift"))
+```
+
+A positive shift means missing days have higher mean ozone than observed days in the same month. Check the estimated tipping shift against plausible differences. The weights instead use the fitted probability of having an observed ozone reading. Weather and serial dependence can invalidate independent-row inference. Treat the MCAR test as exploratory.
+
+Supply completed response vectors from an appropriate imputation model through the completed argument to compare the pooled mean. The package checks that observed values were preserved. Reports can include row identifiers and replay files include source data. Review before sharing.

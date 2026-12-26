@@ -1,4 +1,4 @@
-# Release checks for DSMA 1.6.0
+# Release checks for DSMA 1.7.0
 
 The GitHub Actions matrix builds and checks release R on Linux, macOS and Windows and R-devel on Windows. The separate Linux job runs R CMD check --as-cran with LaTeX, qpdf and HTML Tidy. Its log and PDF manual are retained in the cran artifact. Review incoming checks including the expected new-submission note before submitting. Passing these checks does not imply CRAN acceptance.
 
