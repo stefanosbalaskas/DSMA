@@ -77,12 +77,13 @@ dsma_report <- function(x,directory,formats=c("html","pdf","json")) {
   tmp <- tempfile()
   dir.create(tmp)
   on.exit(unlink(tmp,recursive=TRUE))
-  if("json" %in% formats) jsonlite::write_json(x[setdiff(names(x),c("results","inputs"))],
+  if("json" %in% formats) jsonlite::write_json(x[setdiff(names(x),c("results","inputs","values","fit","cloud"))],
       file("audit.json"),pretty=TRUE,digits=NA,auto_unbox=TRUE,na="string")
   if("replay" %in% formats) {
     saveRDS(x$inputs,file("inputs.rds"))
     writeLines(c("library(DSMA)",paste0('stopifnot(as.character(packageVersion("DSMA"))=="',x$version,'")'),
-      'audit <- do.call(dsma_audit, readRDS("inputs.rds"))',
+      paste0('audit <- do.call(',if(inherits(x,"dsma_flow")) x$constructor else "dsma_audit",
+             ', readRDS("inputs.rds"))'),
       'print(audit$register)'),file("replay.R"))
     writeLines(utils::capture.output(utils::sessionInfo()),file("session.txt"))
   }

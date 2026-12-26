@@ -30,7 +30,7 @@ cut=stats.t.ppf(.975,np.maximum(2,nu))*np.sqrt(np.maximum(0,var)/108)
 valid=(var>0)&(nu>=2)
 sd=np.sqrt(1/12+1/9+1/108)
 ref=dict(Fstat=f,pvalue=stats.f.sf(f,9,df),mean=w@y/w.sum(),person=v[0],item=v[1],residual=v[2],
- AD=stats.anderson(y).statistic,CvM=stats.cramervonmises(u,'norm').statistic,
+ AD=stats.anderson(y,method='interpolate').statistic,CvM=stats.cramervonmises(u,'norm').statistic,
  KS=stats.kstest(u,'norm').statistic,JB=stats.jarque_bera(y).statistic,SW=stats.shapiro(y).statistic,
  tilt=(7+np.average(a,weights=np.exp(a/2)))/4,
  power=np.mean(valid*(stats.norm.sf((cut-.8)/sd)+stats.norm.cdf((-cut-.8)/sd))),

@@ -17,6 +17,18 @@ dsma_panel(w,c("histogram","qq","cullen_frey","bootstrap"))
 
 The cross marks observed shape. The two reference points represent normal and exponential moments. For repeated trials supply participant and stimulus column names. A product bootstrap resamples both sets of identities. Grouped fit scores based on independent rows are withheld.
 
+## Several measurements at once
+
+```{r}
+joint <- dsma_normality(mtcars,c("mpg","wt","disp"),bootstrap=99)
+joint$tables$joint
+w$tables$refits
+w$tables$distance
+w$tables$stability
+```
+
+The joint tests use complete rows and require a nonsingular covariance matrix. The Henze-Zirkler calculation forms pairwise distances, so this workflow limits the joint analysis to 2,000 complete cases. For the univariate candidate models, each bootstrap sample is refitted before computing discrepancy statistics. Inspect valid replicate counts before using intervals. The distance columns are in outcome units.
+
 ## How would missing outcomes change the mean?
 
 ```{r}

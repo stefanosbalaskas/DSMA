@@ -15,3 +15,10 @@ r <- c(Fstat=test$Fstat,pvalue=test$p,mean=unname(s$coefficients$cond[1]),
   KS=n$statistic[3],JB=n$statistic[4],SW=n$statistic[5],tilt=m$rows$estimate[3],
   power=p$power,null_rate=p$null_rate)
 write.csv(data.frame(metric=names(r),R=r),"native.csv",row.names=FALSE)
+
+set.seed(166)
+large <- expand.grid(p=factor(seq_len(500)),i=factor(seq_len(100)))
+large$y <- rnorm(500)[large$p]+rnorm(100)[large$i]+rnorm(nrow(large))
+big <- dsma_sparse(large,"y","p","i")
+stopifnot(big$converged)
+cat("SPARSE",nrow(large),big$status,stats::sigma(big$model),"\n")

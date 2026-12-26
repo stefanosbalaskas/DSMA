@@ -1,6 +1,10 @@
 flow_result <- function(data,tables,values=list(),plots="missing",notes=character(),seed=1L) {
   a <- dsma_audit(data,steps=list(Overview=function(d,r) tables[[1]]),seed=seed)
+  a$inputs <- list(data=data)
+  a$constructor <- "dsma_overview"
+  a$results <- list()
   a$tables <- tables
+  a$register <- data.frame(step=names(tables),status="computed")
   a$values <- values
   a$plots <- plots
   a$warnings <- notes
@@ -53,9 +57,12 @@ dsma_explore <- function(data,variables=names(data)[vapply(data,is.numeric,logic
     data.frame(skew=z$skew,kurtosis=z$kurtosis,bowley=z$bowley,medcouple=r$medcouple,
       t(r$ordinary),t(r$trimmed),check.names=TRUE)
   }))
-  flow_result(data,list(descriptive=tab,shape=shape,
+  a <- flow_result(data,list(descriptive=tab,shape=shape,
     deciles=as.data.frame(t(vapply(values,stats::quantile,numeric(11),probs=0:10/10)))),
     values,c("histogram","density","boxplot","violin","raincloud","ecdf","qq"))
+  a$constructor <- "dsma_explore"
+  a$inputs <- list(data=data,variables=variables,group=group)
+  a
 }
 
 flow_tests <- function(u) {
@@ -90,8 +97,34 @@ dsma_normality <- function(data,variables=names(data)[vapply(data,is.numeric,log
     data.frame(variable=nm,test=names(observed),statistic=unname(observed),p=unname(p))
   }))
   tab$holm <- stats::p.adjust(tab$p,"holm")
-  flow_result(data,list(normality=tab),values,c("qq","detrended","histogram","boxplot"),
+  a <- flow_result(data,list(normality=tab),values,c("qq","detrended","histogram","boxplot"),
     "Independent continuous observations assumed. Assess conditional residuals separately.",seed)
+  if(length(variables)>1) {
+    M <- as.matrix(stats::na.omit(data[variables]))
+    n <- nrow(M)
+    k <- ncol(M)
+    stopifnot(n>k+1,n<=2000,qr(scale(M,scale=FALSE))$rank==k)
+    multi <- function(X) {
+      Z <- qr.Q(qr(scale(X,scale=FALSE)))*sqrt(n)
+      G <- tcrossprod(Z)
+      D <- diag(G)
+      h <- (n*(2*k+1)/4)^(1/(k+4))/sqrt(2)
+      H <- n*(mean(exp(-h^2*(outer(D,D,"+")-2*G)/2))-
+        2*(1+h^2)^(-k/2)*mean(exp(-h^2*D/(2*(1+h^2))))+(1+2*h^2)^(-k/2))
+      c(Mardia_skew=mean(G^3),Mardia_kurtosis=mean(D^2),Henze_Zirkler=H)
+    }
+    obs <- multi(M)
+    ref <- replicate(bootstrap,multi(matrix(stats::rnorm(n*k),n)))
+    lo <- (1+rowSums(ref<=obs))/(bootstrap+1)
+    hi <- (1+rowSums(ref>=obs))/(bootstrap+1)
+    hi[2] <- min(1,2*min(lo[2],hi[2]))
+    a$tables$joint <- data.frame(test=names(obs),complete=n,statistic=unname(obs),
+      p=unname(hi),holm=unname(stats::p.adjust(hi,"holm")))
+    a$register <- data.frame(step=names(a$tables),status="computed")
+  }
+  a$constructor <- "dsma_normality"
+  a$inputs <- list(data=data,variables=variables,bootstrap=bootstrap,seed=seed)
+  a
 }
 
 dsma_distribution <- function(data,variable,participant=NULL,stimulus=NULL,
@@ -106,26 +139,70 @@ dsma_distribution <- function(data,variable,participant=NULL,stimulus=NULL,
   on.exit(restore())
   a$metadata$seed <- a$seed <- seed
   a$fit <- fit
+  a$constructor <- "dsma_distribution"
+  a$inputs <- list(data=data,variable=variable,participant=participant,stimulus=stimulus,
+    bootstrap=bootstrap,seed=seed,type=type,families=families)
   a$tables$candidates <- fit$table
   a$plots <- c(a$plots,"pp","cullen_frey","robust_shape","bootstrap","lmoment",
     "mean_excess","survival","ranking","quantile","rootogram","stability","sensitivity")
   index <- lapply(data[ids],function(g) design_id(g[!is.na(data[[variable]])],length(y)))
+  codes <- names(fit$details)
   cloud <- replicate(bootstrap,{
     w <- rep(1,length(y))
     for(g in index) w <- w*tabulate(sample.int(max(g),max(g),TRUE),max(g))[g]
     b <- if(length(index)) rep(y,w) else sample(y,replace=TRUE)
-    if(length(unique(b))<2||length(b)<4) return(rep(NA_real_,3))
+    if(length(unique(b))<2||length(b)<4) return(rep(NA_real_,3+length(codes)))
     z <- dsma_shape(b)
-    c(z$skew^2,z$kurtosis,mean(b))
+    aic <- vapply(codes,function(code) flow_refit({
+      model <- fit_one(b,code)
+      2*(length(model$parameters)-model$ll)
+    },1),numeric(1))
+    c(z$skew^2,z$kurtosis,mean(b),aic)
   })
-  a$cloud <- t(cloud)
+  a$cloud <- t(cloud[1:3,,drop=FALSE])
+  scores <- t(cloud[-(1:3),,drop=FALSE])
+  valid_draw <- stats::complete.cases(scores)
+  wins <- scores==apply(scores,1,min)
+  share <- colSums(wins/rowSums(wins),na.rm=TRUE)/max(1,sum(valid_draw))
+  share[rep(!any(valid_draw),length(share))] <- NA_real_
+  a$tables$stability <- data.frame(family=codes,first_share=unname(share),
+    comparable=sum(valid_draw))
+  a$tables$distance <- do.call(rbind,lapply(names(fit$details),function(nm) {
+    diff <- abs(sort(y)-fit$details[[nm]]$theoretical)
+    p <- stats::ppoints(length(y))
+    data.frame(family=nm,wasserstein_approx=mean(diff),
+      tail_error=stats::weighted.mean(diff,1/(p*(1-p))))
+  }))
+  if(!length(ids)&&type=="continuous") {
+    a$tables$refits <- do.call(rbind,lapply(names(fit$details),function(nm) {
+      f <- fit_one(y,nm)
+      score <- function(v,m) {
+        u <- do.call(getExportedValue("stats",paste0("p",nm)),c(list(v),m$parameters))
+        c(flow_tests(u)[1:2],unlist(m$parameters))
+      }
+      observed <- score(y,f)
+      boot <- replicate(bootstrap,flow_refit({
+        v <- f$sim()
+        score(v,fit_one(v,nm))
+      },length(observed)))
+      valid <- colSums(!is.finite(boot))==0
+      prob <- (1+rowSums(boot[1:2,,drop=FALSE]>=observed[1:2]))/(bootstrap+1)
+      limits <- t(apply(boot[-(1:2),,drop=FALSE],1,stats::quantile,
+        probs=c(.025,.975),na.rm=TRUE,names=FALSE))
+      limits[rep(!all(valid),nrow(limits)),] <- NA_real_
+      data.frame(family=nm,parameter=names(observed)[-(1:2)],
+        estimate=unname(observed[-(1:2)]),low=limits[,1],high=limits[,2],
+        AD_p=unname(prob[1]),CvM_p=unname(prob[2]),valid=sum(valid),row.names=NULL)
+    }))
+  }
   a$tables$resampling <- data.frame(requested=bootstrap,valid=sum(is.finite(cloud[1,])))
-  a$warnings <- if(length(ids)) "Only shape resampling uses identities. Row-wise fit tests and validation are withheld." else
+  a$warnings <- if(length(ids)) "Shape and candidate resampling use identities. Row-wise fit tests and validation are withheld." else
     "Model comparison assumes independent observations. A large p-value does not establish fit."
   if(length(ids)) {
     a$tables$candidates[c("p","holm","flag","cv_logloss")] <- NA
     a$fit$table <- a$tables$candidates
   }
+  a$register <- data.frame(step=names(a$tables),status="computed")
   a$limitations <- c(a$limitations,a$warnings)
   a
 }
@@ -133,8 +210,15 @@ dsma_distribution <- function(data,variable,participant=NULL,stimulus=NULL,
 dsma_workflow <- function(data,outcome,participant=NULL,stimulus=NULL,bootstrap=199L,
                           seed=1L,type="continuous",families=NULL) {
   a <- dsma_distribution(data,outcome,participant,stimulus,bootstrap,seed,type,families)
+  a$constructor <- "dsma_workflow"
+  names(a$inputs)[2] <- "outcome"
   a$tables <- c(dsma_overview(data)$tables,a$tables)
   if(is.null(participant)&&is.null(stimulus)&&type=="continuous")
     a$tables <- c(a$tables,dsma_normality(data,outcome,bootstrap,seed)$tables)
+  a$register <- data.frame(step=names(a$tables),status="computed")
   a
+}
+
+flow_refit <- function(expr,n) {
+  tryCatch(expr,error=function(e) rep(NA_real_,n))
 }
