@@ -80,9 +80,11 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-plain-generic texlive-latex-recommended texlive-font-utils lmodern qpdf
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-plain-generic texlive-latex-recommended texlive-font-utils lmodern qpdf texlive-fonts-extra tidy
           R CMD build .
           R CMD check --as-cran DSMA_*.tar.gz
+          test -s DSMA.Rcheck/DSMA-manual.pdf
+          ! grep -Eq "^Status: .*([0-9]+ WARNING|[0-9]+ ERROR)" DSMA.Rcheck/00check.log || exit 1
       - if: always()
         uses: actions/upload-artifact@v4
         with:

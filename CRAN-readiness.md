@@ -1,12 +1,7 @@
-# DSMA 1.0.0 submission assessment
+# Release checks for DSMA 1.1.0
 
-Release checks cover native builds, documentation, examples and regression tests on three operating systems. Linux also records line coverage and the seeded calibration study. The release tag includes the pkgdown articles and archival metadata. The R source tarball excludes website sources.
+The GitHub Actions matrix builds and checks release R on Linux, macOS and Windows and R-devel on Windows. The separate Linux job runs R CMD check --as-cran with LaTeX, qpdf and HTML Tidy. Its log and PDF manual are retained in the cran artifact. Review incoming checks including the expected new-submission note before submitting. Passing these checks does not imply CRAN acceptance.
 
-## Outstanding before submission
+The validation job requires measured line coverage above 95 percent and compares numerical results with emmeans, marginaleffects and DHARMa. See design/parity.R and tests/stable.R. The pkgdown build executes the articles and tests both gallery controls before deployment.
 
-* Run R CMD check --as-cran with current R-devel and a working LaTeX toolchain, then inspect incoming feasibility, spelling, timings, URLs and manual output. The release matrix uses --no-manual.
-* Confirm maintainer contact, author roles and third-party attribution with the maintainer. Check current name availability and repository policy.
-* Review dependency availability, particularly compiled glmmTMB and lme4 dependencies. Review Markdown articles for eventual conversion to installed vignettes.
-* Verify Zenodo ingestion and assigned DOI separately. Metadata files do not establish a deposit.
-
-[CRAN policies](https://cran.r-project.org/web/packages/policies.html)
+Before submitting, confirm author details, release name availability and [current CRAN policy](https://cran.r-project.org/web/packages/policies.html). Zenodo metadata is provided separately. Only cite a DOI after checking the exact archived version.

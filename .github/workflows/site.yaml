@@ -24,6 +24,13 @@ jobs:
       - run: Rscript -e 'pkgdown::build_site(install = FALSE, new_process = FALSE)'
       - run: test -s docs/index.html && test -s docs/articles/gain.html && test -s docs/articles/shape.html
       - run: test $(grep -o '<img ' docs/articles/gallery.html | wc -l) -ge 4
+      - name: Test gallery controls in Chrome
+        run: |
+          python3 -m http.server 8383 -d docs >/tmp/pages.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python3 -m pip install selenium
+          python3 design/gallery.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs

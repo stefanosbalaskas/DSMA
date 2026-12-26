@@ -62,7 +62,9 @@ dsma_record <- function(score,person,alpha=.1,target=c("average","complete")) {
   }
   ix <- order(score)
   need <- (m+1)*(1-alpha)
-  hit <- which(cumsum(w[ix])>=need)
+  total <- cumsum(w[ix])
+  total[length(total)] <- m
+  hit <- which(total>=need)
   cutoff <- if(length(hit)) score[ix[hit[1]]] else Inf
   list(target=target,participants=m,cutoff=cutoff,
     calibration_loss=sum(w[score>cutoff])/m)
