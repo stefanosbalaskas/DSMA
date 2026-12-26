@@ -1,5 +1,9 @@
+# DSMA 0.2.0
+
+* Add dsma_screen() for row and cluster resampling with a bootstrap shape plot.
+* Compare four moment-matched candidates using standardized quantile distances.
+* Retain invalid draw counts and explicit support exclusions.
+
 # DSMA 0.1.0
 
-* Describe sample moments and Bowley skewness with `dsma_shape()`.
-* Audit fixed paired gains under shared identities with `dsma_gain()`.
-* Flag negative variance estimates and zero interquartile ranges.
+* Introduce dsma_shape() and dsma_gain() for descriptive moments and shared membership audits.

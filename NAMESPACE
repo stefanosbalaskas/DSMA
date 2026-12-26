@@ -1,3 +1,5 @@
 export(dsma_shape)
 export(dsma_gain)
 S3method(plot,dsma_shape)
+export(dsma_screen)
+S3method(plot,dsma_screen)

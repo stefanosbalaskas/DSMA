@@ -10,6 +10,7 @@ reference:
 - title: Describe empirical shape
   contents:
   - dsma_shape
+  - dsma_screen
 - title: Compare fixed predictions
   contents:
   - dsma_gain

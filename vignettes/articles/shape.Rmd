@@ -27,3 +27,24 @@ stopifnot(isTRUE(all.equal(s, seconds)))
 Skewness and Pearson kurtosis use standardized central moments with divisor n. Squaring skewness loses direction, so retain the signed value in reports. Bowley skewness divides the difference between the upper and lower quartile spacings by the interquartile range. A zero range returns NA and a flag. Missing values require an explicit handling decision before analysis.
 
 Source: R datasets, help("faithful"). The observations are descriptive. No independence assumption is needed to draw the point.
+
+## How stable is the closest candidate?
+
+```{r}
+audit <- dsma_screen(x, B = 499, seed = 2026)
+audit$candidates
+plot(audit)
+```
+
+The orange point is the original sample. The cloud shows how the moment coordinates vary when rows are sampled with replacement. This example assumes independent rows for illustration. If consecutive eruptions depend on each other, these resamples will miss that dependence.
+
+Each draw refits the candidates. A distance of 0.1 means the mean absolute quantile discrepancy across the 19 grid points is one tenth of a sample standard deviation. First-place shares divide ties equally and use only valid draws. Here `r audit$valid` of `r audit$B` draws contributed. A frequent winner can still miss both modes. The grid excludes extreme tails, and the same observations supply both moments and quantiles. Validate predictions separately.
+
+## Resample independent groups
+
+```{r}
+plants <- with(datasets::CO2, dsma_screen(uptake, Plant, B = 199))
+plants$candidates
+```
+
+This keeps each plant's concentration series intact. It describes the pooled uptake distribution under repeated plant sampling. It does not adjust for treatment differences or shared random concentration effects. Report the cluster count, candidate set, seed and invalid draw count.

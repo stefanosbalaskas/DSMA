@@ -37,3 +37,15 @@ Positive gain favors the second prediction. Here plants play the role of people 
 Choose row weighting for a typical recorded measurement or person weighting for a typical observed contributor. Shared identities can change the uncertainty even when the estimate stays fixed. A negative variance estimate signals an invalid interval. Positive variance alone does not establish coverage. Training variability, missing outcomes and causal identification lie outside this calculation.
 
 See the [research inventory](https://github.com/stefanosbalaskas/DSMA/tree/main/design) for methods, evidence and limitations. Report reproducible problems using the issue tracker.
+
+## Assess candidate stability in v0.2.0
+
+```r
+a <- dsma_screen(faithful$eruptions, B = 499, seed = 2026)
+a$candidates
+plot(a)
+```
+
+Smaller distances mean closer agreement across 19 quantiles. First-place shares describe resampling stability within the specified candidates. All candidates can fit poorly. Supply an independent grouping variable with `cluster` when whole groups should be resampled.
+
+[Worked examples and reference](https://stefanosbalaskas.github.io/DSMA/)
