@@ -1,5 +1,7 @@
 # DSMA 1.4.0
 
+[Archived software and DOI](https://doi.org/10.5281/zenodo.25655815)
+
 * Estimate crossed random-intercept variances with constrained REML, profile and bootstrap intervals. Inspect weak directions and approximate small-sample degrees of freedom.
 * Compare outcome means with cluster multiplier intervals and locate threshold crossings and plateaus.
 * Account for delayed entry in competing risks and check posterior chains using rank diagnostics, effective sizes and Monte Carlo error.

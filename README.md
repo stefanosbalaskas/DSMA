@@ -4,25 +4,25 @@
 
 How much precision comes from sampling more people, and how much from adding more items? Compare [crossed variance intervals](https://stefanosbalaskas.github.io/DSMA/articles/precision.html), study [competing events](https://stefanosbalaskas.github.io/DSMA/articles/events.html) or vary the decision threshold in the [gallery](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html).
 
-Install the tagged source after publication.
+Install the tagged source.
 
 ```r
 remotes::install_github("stefanosbalaskas/DSMA@v1.4.0")
 ```
 
-### Previous archive (1.3.0)
+### Release and archive
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25655280.svg)](https://doi.org/10.5281/zenodo.25655280)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25655815.svg)](https://doi.org/10.5281/zenodo.25655815)
 
-[Official release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.3.0) · [Archived source](https://zenodo.org/records/25655280) · [Reference manual](https://github.com/stefanosbalaskas/DSMA/releases/download/v1.3.0/DSMA-manual.pdf)
+[Official release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.4.0) · [Archived source](https://zenodo.org/records/25655815) · [Reference manual](https://github.com/stefanosbalaskas/DSMA/releases/download/v1.4.0/DSMA-manual.pdf)
 
 [Shared-item inference](https://stefanosbalaskas.github.io/DSMA/articles/membership.html) · [Decision analysis](https://stefanosbalaskas.github.io/DSMA/articles/policies.html) · [Nested gaze validation](https://stefanosbalaskas.github.io/DSMA/articles/gaze.html)
 
 Compare random effects shared by both items, evaluate uncertainty about missing outcomes and measure performance after model selection.
 
-## Cite version 1.3.0
+## Cite version 1.4.0
 
-Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 1.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25655280](https://doi.org/10.5281/zenodo.25655280)
+Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 1.4.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25655815](https://doi.org/10.5281/zenodo.25655815)
 
 Use the version DOI above to reproduce this release. The [all-versions DOI](https://doi.org/10.5281/zenodo.25654934) follows the software across releases.
 
