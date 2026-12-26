@@ -18,19 +18,19 @@ Install the tagged source.
 remotes::install_github("stefanosbalaskas/DSMA@v1.8.0")
 ```
 
-### Previous release and archive (1.7.0)
+### Release and archive
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25666586.svg)](https://doi.org/10.5281/zenodo.25666586)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25669275.svg)](https://doi.org/10.5281/zenodo.25669275)
 
-[Official release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.7.0) · [Archived source](https://zenodo.org/records/25666586) · [Reference manual](https://github.com/stefanosbalaskas/DSMA/releases/download/v1.7.0/DSMA-manual.pdf)
+[Official release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.8.0) · [Archived source](https://zenodo.org/records/25669275) · [Reference manual](https://github.com/stefanosbalaskas/DSMA/releases/download/v1.8.0/DSMA-manual.pdf)
 
 [Shared-item inference](https://stefanosbalaskas.github.io/DSMA/articles/membership.html) · [Decision analysis](https://stefanosbalaskas.github.io/DSMA/articles/policies.html) · [Nested gaze validation](https://stefanosbalaskas.github.io/DSMA/articles/gaze.html)
 
 Compare random effects shared by both items, evaluate uncertainty about missing outcomes and measure performance after model selection.
 
-## Cite version 1.7.0
+## Cite version 1.8.0
 
-Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 1.7.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25666586](https://doi.org/10.5281/zenodo.25666586)
+Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 1.8.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25669275](https://doi.org/10.5281/zenodo.25669275)
 
 Use the version DOI above to reproduce this release. The [all-versions DOI](https://doi.org/10.5281/zenodo.25654934) follows the software across releases.
 
