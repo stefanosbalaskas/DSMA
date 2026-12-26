@@ -40,12 +40,13 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Verify published documentation
         run: |
+          VERSION=0.2.0
           for page in index.html reference/index.html reference/dsma_shape.html reference/dsma_gain.html reference/dsma_screen.html articles/shape.html articles/gain.html news/index.html; do
             for attempt in {1..12}; do
               rm -f /tmp/page
-              if curl -fsSL "https://stefanosbalaskas.github.io/DSMA/$page?rev=$GITHUB_SHA" -o /tmp/page && grep -Fq "0.2.0" /tmp/page && grep -q '<title>' /tmp/page; then break; fi
+              if curl -fsSL "https://stefanosbalaskas.github.io/DSMA/$page?rev=$GITHUB_SHA" -o /tmp/page && grep -Fq "$VERSION" /tmp/page && grep -q '<title>' /tmp/page; then break; fi
               sleep 5
             done
-            grep -F '0.2.0' /tmp/page >/dev/null
+            grep -F "$VERSION" /tmp/page >/dev/null
             grep '<title>' /tmp/page | head -1
           done
