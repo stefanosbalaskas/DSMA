@@ -28,6 +28,7 @@ jobs:
           R CMD check --no-manual DSMA_*.tar.gz
           grep -A2 'print(err)' DSMA.Rcheck/tests/audit.Rout
           grep '^DSMA9' DSMA.Rcheck/tests/qualify.Rout
+          grep '^DECISION' DSMA.Rcheck/tests/decisions.Rout
           grep '^DSMA1' DSMA.Rcheck/tests/stable.Rout
           grep -q '^Status: OK' DSMA.Rcheck/00check.log
       - if: always()

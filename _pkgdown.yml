@@ -41,6 +41,7 @@ reference:
   - dsma_calibrate
   - dsma_uncertainty
   - dsma_allocation
+  - dsma_risk_bounds
 navbar:
   structure:
     left: [reference, articles, gallery, news]
@@ -59,6 +60,7 @@ articles:
   - articles/calibration-study
   - articles/gallery
   - articles/records
+  - articles/decisions
   - articles/refitting
   - articles/applications
 - title: Worked examples

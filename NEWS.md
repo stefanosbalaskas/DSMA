@@ -1,3 +1,8 @@
+# DSMA 1.2.0
+
+* Add two-arm event-risk identification, coherent ordinal sequences, simultaneous selective-risk certificates and identity-load intervals.
+* Check the procedures against enumerated audit paths, binomial limits and direct incidence calculations.
+
 # DSMA 1.1.0
 
 * Add parametric and case bootstrap intervals, crossed Gaussian calibration and simulation ranks.

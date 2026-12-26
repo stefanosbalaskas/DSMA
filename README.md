@@ -1,5 +1,11 @@
 # DSMA
 
+## Preparing version 1.2.0
+
+[Decision examples](https://stefanosbalaskas.github.io/DSMA/articles/decisions.html) cover incomplete event records, sequential validation, selective predictions and dependence from shared identities.
+
+For the verified [1.1.0 release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.1.0), use `remotes::install_github("stefanosbalaskas/DSMA@v1.1.0")`. Cite the exact version used. The development branch contains the 1.2.0 candidate.
+
 ## New in 1.1.0
 
 [Refit standardized contrasts](https://stefanosbalaskas.github.io/DSMA/articles/refitting.html) or explore [risk and identification](https://stefanosbalaskas.github.io/DSMA/articles/records.html).

@@ -47,3 +47,8 @@ export(dsma_record)
 export(dsma_ranks)
 export(dsma_uncertainty)
 export(dsma_crosscal)
+
+export(dsma_risk_bounds)
+export(dsma_cumulative)
+export(dsma_selective)
+export(dsma_loads)

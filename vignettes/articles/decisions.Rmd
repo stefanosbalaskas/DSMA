@@ -1,0 +1,64 @@
+---
+title: "When can the evidence support a decision?"
+output: rmarkdown::html_document
+---
+
+## Can unknown causes reverse the treatment comparison?
+
+The five counts in each illustrative arm refer to a target event, a competing event, an event of unknown cause, confirmed absence of an event and lost status. All observations refer to the same horizon.
+
+```{r}
+library(DSMA)
+a <- c(20,30,10,35,5)
+b <- c(25,15,12,30,18)
+dsma_risk_bounds(a,b)
+```
+
+The observed target events alone suggest a difference of five percentage points. Allowing every unresolved outcome to vary independently yields a difference from minus ten to plus 35 percentage points. This is identification uncertainty. The narrower columns shift the log odds by at most two in either direction, first for unknown causes and then for losses. Use dsma_allocation for posterior sensitivity to a chosen prior.
+
+## When may an audit stop?
+
+Suppose records are classified into four ordered categories. At each look the number of unexamined records at or below cut two must be at least as large as the corresponding count at cut one. The procedure applies this restriction to the remaining counts and adds back the observed counts.
+
+```{r}
+set.seed(28)
+y <- sample(rep(1:4,c(20,15,10,5)))
+path <- dsma_cumulative(y,50,4)
+subset(path,t %in% c(10,25,50))
+```
+
+Reveal records in concealed random order. For multiple strata, set strata to their prespecified total in every call. Prioritizing suspicious records within a stratum changes the sampling law.
+
+## Is a confident prediction reliable enough to act on?
+
+Use one independent unit per row and freeze the model and candidate cutoffs before calibration. The illustration gives the more confident predictions fewer errors.
+
+```{r}
+confidence <- seq(.5,1,length.out=200)
+error <- as.numeric(seq_along(confidence) <= 90 & seq_along(confidence) %% 3 == 0)
+cert <- dsma_selective(confidence,error,seq(.5,1,.1))
+cert$rows
+cert$threshold
+cert$minimum_zero_error
+plot(cert$rows$acceptance,cert$rows$upper,type="b",col="#00665f",
+     xlab="Accepted fraction",ylab="Simultaneous upper error limit",ylim=c(0,1))
+abline(h=.1,lty=2,col="#aa5027")
+```
+
+With six predeclared thresholds, even zero errors require at least 46 accepted units to certify a 10% tolerance at 95% familywise confidence. A single prespecified threshold requires 29. A missing threshold means no certificate. Repeated trials from one participant are generally dependent.
+
+## How much does each stimulus contribute?
+
+```{r}
+g <- expand.grid(person=1:40,image=1:20)
+loss <- as.numeric((g$person+g$image) %% 7==0)
+m <- dsma_loads(loss,g$person,g$image)
+m$rows
+m[c("estimate","lower","upper")]
+```
+
+Each source contributes squared loads. An image seen by everyone contributes more than a single trial. A second item column can represent an image pair. A repeated identity in both columns counts once. The result requires independent underlying person, item and trial innovations. Use dsma_bound for an alternative based on independent color classes. Choose assumptions in advance.
+
+### Methods
+
+These examples implement selected parts of DSMA Editions 24, 28, 29 and 30. See [Clopper and Pearson (1934)](https://doi.org/10.1093/biomet/26.4.404), [Waudby-Smith and Ramdas (2020)](https://proceedings.neurips.cc/paper/2020/hash/e96c7de8f6390b1e6c71556e4e0a4959-Abstract.html) and [McDiarmid (1989)](https://doi.org/10.1017/CBO9781107359949.008).
