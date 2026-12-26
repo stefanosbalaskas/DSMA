@@ -1,5 +1,7 @@
 # DSMA 2.1.0
 
+[Archived software and DOI](https://doi.org/10.5281/zenodo.25671105)
+
 * Compare named specifications across measurement-aware candidate families, with shared folds, target checks and explicit numerical review.
 * Fit occurrence and positive magnitude models for semicontinuous responses, including crossed random intercepts.
 * Inspect qualification, held-out errors and simulated residuals. Run reproducible misspecification experiments.
