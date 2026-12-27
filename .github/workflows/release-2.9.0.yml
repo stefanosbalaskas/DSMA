@@ -1,0 +1,124 @@
+name: Publish DSMA 2.9.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-2.9.0.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: stefanosbalaskas/DSMA
+      REV: befed8c622301fd2b9d9257ace34b96421937a50
+    steps:
+      - uses: r-lib/actions/setup-pandoc@v2
+      - name: Verify source and publish checked tarball
+        run: |
+          set -eu
+          test "$(gh run view 52103087331 --json headSha,conclusion --jq '.headSha + ":" + .conclusion')" = "$REV:success"
+          gh run download 52103087331 -n check-Linux
+          grep -q '^Status: OK' DSMA.Rcheck/00check.log
+          grep '^INFER' DSMA.Rcheck/tests/inference.Rout > inference.txt
+          test $(wc -l < inference.txt) -eq 4
+          grep '^BENCH' DSMA.Rcheck/tests/unbalanced.Rout >> inference.txt
+          tar -xOf DSMA_2.9.0.tar.gz DSMA/DESCRIPTION | grep '^Version: 2.9.0$'
+          gh run download 52103087331 -n validation
+          test "$(gh run view 52103087227 --json headSha,conclusion --jq '.headSha + ":" + .conclusion')" = "$REV:success"
+          gh run download 52103087331 -n cran -D cran
+          cp cran/DSMA_2.9.0.tar.gz .
+          tar -xOf DSMA_2.9.0.tar.gz DSMA/DESCRIPTION | grep '^Version: 2.9.0$'
+          cp "$(find cran -name DSMA-manual.pdf -print -quit)" .
+          cp "$(find cran -name 00check.log -print -quit)" cran-check.txt
+          cp "$(find cran -name preflight.txt -print -quit)" .
+          gh api "repos/$GH_REPO/contents/design/software-paper.md?ref=$REV" --jq .content | base64 -d > software-paper.md
+          gh api "repos/$GH_REPO/contents/design/cran-comments.md?ref=$REV" --jq .content | base64 -d > cran-comments.md
+          gh run download 52103087331 -n check-Windows-devel -D win
+          cp win/incoming/DSMA.Rcheck/00check.log windows-incoming.txt
+          grep -q '^Status: 1 NOTE' windows-incoming.txt
+          grep -q '^New submission' cran-check.txt
+          pandoc -f gfm -t docx software-paper.md -o software-paper.docx
+          unzip -tq software-paper.docx
+          for task in grid 1 2 3 4; do
+            gh run download 52103087331 -n study26-$task
+            unzip -tq study26-$task.zip
+          done
+          test "$(gh run view 52102910233 --json headSha,conclusion --jq '.headSha + ":" + .conclusion')" = "950caca97cbaa268ceb28a9e501f8590ed9006f7:success"
+          gh run download 52102910233 -n validation29
+          unzip -tq validation29.zip
+          unzip -p validation29.zip findings.txt | grep '^CHECK29'
+          mkdir source
+          gh api "repos/$GH_REPO/tarball/$REV" | tar -xz --strip-components=1 -C source
+          cp source/design/{protocol29,papers29}.md .
+          (cd source && for f in code-{1..12}.txt field-code.txt python-source.txt; do unzip -p ../validation29.zip "$f" | sha256sum --quiet -c -; done)
+          unzip -tq cf28.zip
+          unzip -p cf28.zip cf28.txt | grep "^CHECK28 "
+          unzip -tq audit27.zip
+          for f in DSMA-manual.pdf cran-check.txt software-paper.md parity.csv crossed.csv validation29.zip selection.csv intervals.csv protocol29.md papers29.md cf28.zip beyond-cf.html beyond-cf.pdf audit27.zip study26-grid.zip study26-1.zip study26-2.zip study26-3.zip study26-4.zip validation25.csv fixture25.csv interval25.csv draws25.csv.gz validation25.txt software-paper.docx cran-comments.md windows-incoming.txt validation24.csv draws24.csv.gz matrix24.csv interval24.csv performance24.csv applications24.csv CO224.csv Oxboys24.csv validation24.txt preflight.txt benchmark23.zip r-benchmarks.csv benchmarks.txt empirical-native.csv empirical-fixture.csv population-fixture.csv population-native.csv stress22.csv auto21.zip auto-fixture.csv auto-folds.csv auto-cross.csv auto-native.csv misspecification.csv decision20.zip decision-fixture.csv decision-folds.csv decision-native.csv example19.zip synthesis-fixture.csv synthesis-native.csv workflow-fixture.csv workflow-native.csv planning-rate.txt diagnostic-fixture.csv diagnostic-native.csv python.csv python.txt fixture.csv native.csv unbalanced.csv boundary.csv unbalanced.txt membership.csv inference.csv inference.txt parity.txt; do test -s "$f"; done
+          test -s study.txt && test -s coverage.csv || exit 1
+          sha256sum DSMA_2.9.0.tar.gz calibration.csv coverage.csv study.txt crossed.csv validation29.zip selection.csv intervals.csv protocol29.md papers29.md cf28.zip beyond-cf.html beyond-cf.pdf audit27.zip study26-grid.zip study26-1.zip study26-2.zip study26-3.zip study26-4.zip validation25.csv fixture25.csv interval25.csv draws25.csv.gz validation25.txt software-paper.docx cran-comments.md windows-incoming.txt validation24.csv draws24.csv.gz matrix24.csv interval24.csv performance24.csv applications24.csv CO224.csv Oxboys24.csv validation24.txt preflight.txt benchmark23.zip r-benchmarks.csv benchmarks.txt empirical-native.csv empirical-fixture.csv population-fixture.csv population-native.csv stress22.csv auto21.zip auto-fixture.csv auto-folds.csv auto-cross.csv auto-native.csv misspecification.csv decision20.zip decision-fixture.csv decision-folds.csv decision-native.csv example19.zip synthesis-fixture.csv synthesis-native.csv workflow-fixture.csv workflow-native.csv planning-rate.txt diagnostic-fixture.csv diagnostic-native.csv python.csv python.txt fixture.csv native.csv unbalanced.csv boundary.csv unbalanced.txt membership.csv inference.csv inference.txt parity.csv parity.txt DSMA-manual.pdf cran-check.txt software-paper.md > SHA256SUMS
+          cat > notes.md <<'END'
+          ## DSMA 2.9.0
+
+          Comparative scientific validation of Beyond Cullen–Frey. The public R API and statistical defaults are unchanged. Compare the trade-off between selecting a single family and keeping several in 4,800 simulated samples. A separate 4,800 experiments evaluate mean contrasts and resampling. Read the protocol before generalizing the results.
+
+          [Study results](https://stefanosbalaskas.github.io/DSMA/articles/comparison29.html) · [Interactive gallery](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html#compare29) · [Verification](https://github.com/stefanosbalaskas/DSMA/actions/runs/52102910233)
+
+          validation29.zip contains the trial records, paired summaries, estimates of Monte Carlo error, empirical examples, timings, verification fixtures and software versions. The diagram comparator is a defined nearest-locus rule. The screens have no universal error guarantee. See papers29.md for the manuscript plan.
+
+          Install with `remotes::install_github("stefanosbalaskas/DSMA@v2.9.0")` or download the checked R source tarball below.
+
+          [Native checks on Linux, Windows and macOS](https://github.com/stefanosbalaskas/DSMA/actions/runs/52103087331) include R-devel, a separate CRAN-style check and independent numerical comparisons. Measured line coverage was 100%. The CRAN-style check returned only the new-submission note. Attached results include the current and earlier simulation studies, software versions and coverage.
+          END
+          if gh release view v2.9.0 >/dev/null 2>&1; then
+            test "$(gh release view v2.9.0 --json targetCommitish --jq .targetCommitish)" = "$REV"
+            gh release upload v2.9.0 DSMA_2.9.0.tar.gz calibration.csv coverage.csv study.txt crossed.csv validation29.zip selection.csv intervals.csv protocol29.md papers29.md cf28.zip beyond-cf.html beyond-cf.pdf audit27.zip study26-grid.zip study26-1.zip study26-2.zip study26-3.zip study26-4.zip validation25.csv fixture25.csv interval25.csv draws25.csv.gz validation25.txt software-paper.docx cran-comments.md windows-incoming.txt validation24.csv draws24.csv.gz matrix24.csv interval24.csv performance24.csv applications24.csv CO224.csv Oxboys24.csv validation24.txt preflight.txt benchmark23.zip r-benchmarks.csv benchmarks.txt empirical-native.csv empirical-fixture.csv population-fixture.csv population-native.csv stress22.csv auto21.zip auto-fixture.csv auto-folds.csv auto-cross.csv auto-native.csv misspecification.csv decision20.zip decision-fixture.csv decision-folds.csv decision-native.csv example19.zip synthesis-fixture.csv synthesis-native.csv workflow-fixture.csv workflow-native.csv planning-rate.txt diagnostic-fixture.csv diagnostic-native.csv python.csv python.txt fixture.csv native.csv unbalanced.csv boundary.csv unbalanced.txt membership.csv inference.csv inference.txt parity.csv parity.txt DSMA-manual.pdf cran-check.txt software-paper.md SHA256SUMS --clobber
+            gh release edit v2.9.0 --draft=false
+          else
+            gh release create v2.9.0 DSMA_2.9.0.tar.gz calibration.csv coverage.csv study.txt crossed.csv validation29.zip selection.csv intervals.csv protocol29.md papers29.md cf28.zip beyond-cf.html beyond-cf.pdf audit27.zip study26-grid.zip study26-1.zip study26-2.zip study26-3.zip study26-4.zip validation25.csv fixture25.csv interval25.csv draws25.csv.gz validation25.txt software-paper.docx cran-comments.md windows-incoming.txt validation24.csv draws24.csv.gz matrix24.csv interval24.csv performance24.csv applications24.csv CO224.csv Oxboys24.csv validation24.txt preflight.txt benchmark23.zip r-benchmarks.csv benchmarks.txt empirical-native.csv empirical-fixture.csv population-fixture.csv population-native.csv stress22.csv auto21.zip auto-fixture.csv auto-folds.csv auto-cross.csv auto-native.csv misspecification.csv decision20.zip decision-fixture.csv decision-folds.csv decision-native.csv example19.zip synthesis-fixture.csv synthesis-native.csv workflow-fixture.csv workflow-native.csv planning-rate.txt diagnostic-fixture.csv diagnostic-native.csv python.csv python.txt fixture.csv native.csv unbalanced.csv boundary.csv unbalanced.txt membership.csv inference.csv inference.txt parity.csv parity.txt DSMA-manual.pdf cran-check.txt software-paper.md SHA256SUMS --target "$REV" --title "DSMA v2.9.0" --notes-file notes.md
+          fi
+          test "$(gh api repos/$GH_REPO/git/ref/tags/v2.9.0 --jq .object.sha)" = "$REV"
+          gh release view v2.9.0 --json url,isDraft,assets
+          mkdir downloaded
+          gh release download v2.9.0 -D downloaded
+          cd downloaded
+          sha256sum -c SHA256SUMS
+          head -4 validation25.csv
+      - name: Verify the archived version and DOI resolution
+        continue-on-error: true
+        run: |
+          python3 -u - <<'PY'
+          import requests,time,concurrent.futures
+          def lookup(u):
+              try:
+                  r=requests.get(u,timeout=12)
+                  print('PUBLIC',r.status_code,r.url)
+                  if '/api/records' in u:
+                      return r.json()['hits']['hits']
+              except Exception as e: print('LOOKUP',str(e)[:110])
+              return []
+          urls=['https://doi.org/10.5281/zenodo.25654934','https://zenodo.org/api/records?q=title:%22Distributional%20Diagnostics%20and%20Shared%20Membership%20Audits%22&allversions=true','https://zenodo.org/api/records?q=%22stefanosbalaskas%2FDSMA%22&allversions=true']
+          for t in (8,20,40,60,90):
+              time.sleep(t)
+              with concurrent.futures.ThreadPoolExecutor(3) as pool:
+                  hits=sum(pool.map(lookup,urls),[])
+              for h in hits:
+                  m=h['metadata']
+                  print('RECORD',h.get('doi'),h.get('conceptdoi'),m.get('version'),m.get('title'),m.get('related_identifiers'))
+                  if str(m.get('version')).lstrip('v')!='2.9.0' or 'DSMA' not in m['title']: continue
+                  doi=h['doi']
+                  if h.get('conceptdoi')!='10.5281/zenodo.25654934': continue
+                  if doi!='10.5281/zenodo.'+str(h['id']): continue
+                  print('FILES',[x['key'] for x in h['files']])
+                  for url in ['https://doi.org/'+doi,'https://api.datacite.org/dois/'+doi]:
+                      try:
+                          r=requests.get(url,timeout=15)
+                          print('RESOLUTION',r.status_code,r.url)
+                          if 'datacite' in url: print('REGISTERED',r.json()['data']['attributes']['titles'])
+                      except Exception as e: print('LOOKUP',str(e)[:110])
+                  quit()
+          print('PENDING public Zenodo indexing')
+          PY
