@@ -96,6 +96,7 @@ articles:
   - articles/workflow-map
   - articles/manual
   - articles/fitted-audit
+  - articles/beyond-cf
   - articles/workflows
   - articles/gallery
 - title: End-to-end workflows
@@ -107,6 +108,7 @@ articles:
   - articles/decisions18
 - title: Distributions and model checks
   contents:
+  - articles/candidate-evidence
   - articles/shape
   - articles/automatic
   - articles/deletion
@@ -137,6 +139,7 @@ articles:
 - title: Inference and simulation evidence
   contents:
   - articles/inference26
+  - articles/shape-dependence
   - articles/masked
   - articles/stress
   - articles/calibration-study

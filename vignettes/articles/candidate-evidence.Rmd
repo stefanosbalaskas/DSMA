@@ -1,0 +1,48 @@
+---
+title: "When should several families survive a distribution screen?"
+output: rmarkdown::html_document
+---
+
+## Start with the measurement
+
+Old Faithful eruption durations are positive. Their two modes challenge simple unimodal models. Here we treat records as independent for demonstration. Serial dependence would require a time-aware validation plan.
+
+```{r}
+library(DSMA)
+x <- faithful$eruptions
+ev <- dsma_distribution_evidence(x,B=199,seed=2801)
+dsma_distribution_decision(ev)
+```
+
+Each row reports maximum-likelihood fit, empirical CDF discrepancy (KS), the larger error at the fifth and 95th percentiles in sample standard deviations, and average held-out negative log likelihood. Lower loss is better on identical measurement scales. The win share splits ties among draws in which all eligible candidates could be fitted. A frequently winning family may still fit poorly.
+
+## Four possible decisions
+
+The illustrative limits are 0.15 for KS, 0.5 for tail error and 0.05 for excess log loss per observation. Pass requires both shape checks on the sample and in at least half the usable draws. Loss is compared to the best passing family. If any eligible family has fewer than 19 attempts, fewer than 80% usable draws or incomplete evidence, the overall decision is insufficient. Report provisional rows separately.
+
+| Output | Interpretation |
+|---|---|
+| one | One family survived the specified rules |
+| multiple | Keep competing descriptions |
+| none | All evaluated families failed at least one required criterion |
+| insufficient | Numerical or resampling information is incomplete |
+
+These operating rules have no guaranteed error rate. Threshold changes require rerunning the stability screen. Check whether a substantive decision depends on them.
+
+```{r}
+grid <- list(strict=c(.08,.25,.02),base=c(.15,.5,.05),wide=c(.25,.8,.1))
+do.call(rbind,lapply(names(grid),function(k) {
+  e <- dsma_distribution_evidence(x,B=99,seed=28,limits=grid[[k]])
+  a <- dsma_distribution_decision(e)
+  data.frame(rule=k,state=a$state,kept=paste(a$retained,collapse=", "))
+}))
+```
+
+## Count outcomes
+
+```{r}
+counts <- dsma_beyond_cf(warpbreaks,"breaks",type="count",B=99,seed=2801)
+counts$tables$evidence
+```
+
+Probability masses and continuous densities answer different questions. Do not rank their scores together. A negative-binomial fit without interior dispersion remains unresolved. For structural zeros and separate positive processes use the [two-part workflow](zeros.html).

@@ -95,3 +95,13 @@ document.addEventListener("DOMContentLoaded",()=>{
  input.addEventListener("input",render);
  render();
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+  const unit = document.getElementById("unit28");
+  if (!unit) return;
+  const refresh = () => document.querySelectorAll(".cf28 .band28").forEach((el,i) => {
+    el.hidden = i !== unit.selectedIndex;
+  });
+  unit.addEventListener("change",refresh);
+  refresh();
+});

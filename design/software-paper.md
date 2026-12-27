@@ -2,7 +2,7 @@
 
 Stefanos Balaskas
 
-Software paper draft accompanying DSMA 2.7.0. This manuscript has not undergone peer review.
+Software paper draft accompanying DSMA 2.8.0. This manuscript has not undergone peer review.
 
 ## Summary
 
@@ -23,6 +23,12 @@ The analyst names the response, its measurement scale and the prediction populat
 For regression contrasts, the analyst changes a predictor across an empirical population while retaining the other covariates. The reported difference averages response predictions under each setting. In log-link models, integration over centered Gaussian effects with variance V multiplies the mean evaluated at zero effects by exp(V/2). With random slopes V varies by design row. For two-part Gamma models the positive mean is multiplied by the probability of a nonzero response under the assumption of independent component effects.
 
 Parametric bootstrap replicates simulate a new response at the observed design and repeat estimation and standardization. The case bootstrap resamples independent rows or whole groups, assigning fresh identities to duplicated groups. Case resampling is unavailable when both grouping dimensions are present. DSMA records each draw and withholds percentile endpoints if the original fit or a refit requires review. This conservative reporting rule can leave intervals unavailable for weakly identified data. It does not repair selection bias or establish nominal coverage.
+
+## Beyond Cullen–Frey in version 2.8.0
+
+A pooled skewness–kurtosis pair can reflect between-person differences, within-person variation or both. The workflow pairs those coordinates with signed skewness, quantile summaries, L-moment ratios and symmetrically trimmed L-moment ratios. A common sequence of draws preserves the relationship between diagnostics. With crossed factors the multiplicity of observation (i,j) is the product of independent bootstrap frequencies for i and j. Sparse intersections can yield unusable draws. Each interval reports its own denominator.
+
+The marginal screen checks support, empirical distribution discrepancies and tail quantiles before comparing held-out log scores. Its thresholds are configurable descriptive choices. A near tie can preserve several candidates. The frequency with which a family wins is sensitive to the candidate list and is not a posterior probability. Regression comparisons use a separate set of working mean models. For a difference, the target averages fitted means at the second exposure minus those at the first over a common covariate distribution. Lognormal fits use empirical retransformation. Holding out both identities in a crossed design leaves some observations outside each training and test pair. Report test counts with prediction errors.
 
 ## Worked example
 
@@ -226,7 +232,7 @@ Python solves the ordinary regression by least squares and the Poisson score equ
 
 ## Reproducibility and availability
 
-The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.7.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
+The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.8.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
 
 Reproduce the fixed-mask experiment with `Rscript design/validation25.R`. The release supplies validation25.csv, draws25.csv.gz, fixture25.csv and interval25.csv. Run the evidence job in .github/workflows/check.yaml for the full R and Python dependency sequence and empirical fixtures. The calibration design uses seeds 2501 through 2527. The software is available under GPL-3 and versioned archives are linked from the release.
 

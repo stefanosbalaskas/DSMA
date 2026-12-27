@@ -1,0 +1,39 @@
+---
+title: "How do shared people and items change shape uncertainty?"
+output: rmarkdown::html_document
+---
+
+## Two sampling axes
+
+The Penicillin experiment crosses plates and samples. Treating every measured diameter as independent may miss variation between plates or samples. The axis names below stand for generic crossed units.
+
+```{r}
+library(DSMA)
+d <- lme4::Penicillin
+x <- d$diameter
+row_fit <- dsma_shape_uncertainty(x,B=199,seed=28)
+plate <- dsma_shape_cluster(x,d$plate,B=199,seed=28)
+both <- dsma_shape_cluster(x,d$plate,d$sample,B=199,seed=28)
+do.call(rbind,lapply(list(rows=row_fit,plates=plate,crossed=both),
+                     function(a) a$summary[a$summary$measure %in% c("skew","kurtosis","tau3","tau4"),]))
+```
+
+The crossed calculation independently draws each axis and multiplies the multiplicities for each observed pair. This weights only observed combinations. Empty intersections and degenerate samples can leave undefined statistics. Product resampling can be conservative, especially with few groups. Compare the number of valid replicates before comparing widths.
+
+```{r,fig.width=10,fig.height=4}
+dsma_shape_map(x,both)
+dsma_conditional_shape(x,d$plate,d$sample)
+```
+
+## Look beyond moments
+
+```{r}
+dsma_tail_audit(x)
+g <- split(x,d$sample)
+dsma_quantile_compare(g[[1]],g[[2]])
+dsma_distribution_distance(g[[1]],g[[2]])
+```
+
+The empirical Wasserstein distance has the response units. The energy distance uses the square root of twice the integrated squared CDF gap. KS is the maximum vertical separation. These describe the samples and do not test independence. Two samples sharing plates still require a paired or design-aware uncertainty calculation.
+
+[Try switching the resampling unit in the gallery](gallery.html#resample-shape).

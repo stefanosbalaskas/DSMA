@@ -82,6 +82,11 @@ jobs:
           zip -qr benchmark23.zip benchmark23
           python3 -m pip install numpy scipy pillow openpyxl
           OPENBLAS_NUM_THREADS=1 python3 design/replicate.py | tee python.txt
+          Rscript design/cf28.R | tee cf28.txt
+          (cd cf28 && python3 ../design/cf28.py) | tee -a cf28.txt
+          zip -qr cf28.zip cf28 cf28.txt
+          cp cf28/report/audit.html beyond-cf.html
+          cp cf28/report/audit.pdf beyond-cf.pdf
           Rscript design/audit27.R | tee audit27.txt
           (cd audit27 && python3 ../design/audit27.py) | tee -a audit27.txt
           zip -qr audit27.zip audit27 audit27.txt
@@ -102,6 +107,9 @@ jobs:
             workflow-native.csv
             workflow-fixture.csv
             planning-rate.txt
+            cf28.zip
+            beyond-cf.html
+            beyond-cf.pdf
             audit27.zip
             example19.zip
             decision20.zip

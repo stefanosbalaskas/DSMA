@@ -79,6 +79,10 @@ Read [design](design.html), [missingness](missing.html), [prediction](predict.ht
 
 [Audit an existing model](fitted-audit.html) and [investigate influence](deletion.html) before comparing decisions.
 
+## Beyond Cullen–Frey
+
+[Run the complete audit](beyond-cf.html), [choose the resampling unit](shape-dependence.html) and [interpret candidate evidence](candidate-evidence.html). The same analysis records a pooled distribution screen and, when an effect is supplied, conditional response contrasts.
+
 ## Cite version 2.7.0
 
 Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 2.7.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25683524](https://doi.org/10.5281/zenodo.25683524)

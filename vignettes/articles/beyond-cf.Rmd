@@ -1,0 +1,58 @@
+---
+title: "Beyond Cullen–Frey in one workflow"
+output: rmarkdown::html_document
+---
+
+## What do we want to know?
+
+In the sleepstudy experiment, participants contributed repeated reaction times. We want the fitted mean difference in milliseconds between days zero and five. Three questions matter. How asymmetric are the pooled times? How accurately can we predict people we have never observed? Do plausible response models agree about the mean change?
+
+```{r}
+library(DSMA)
+d <- lme4::sleepstudy
+a <- dsma_beyond_cf(d, outcome="Reaction", effect="Days",
+  participant="Subject", from=0, to=5, estimand="mean_difference",
+  B=499, seed=2801)
+summary(a)
+```
+
+Set the measurement type from subject knowledge. Recorded durations may be rounded to integers. Use `type="count"` only for actual counts. Supply complete rows and specify how missing observations were handled. Use the [missingness workflow](missing.html) to assess sensitivity.
+
+## Read the shape map
+
+```{r, fig.width=10, fig.height=4}
+dsma_shape_map(d$Reaction,a$cloud)
+a$tables$shape
+```
+
+The orange point is the observed sample. The teal cloud resamples people with replacement. A cross marks the normal reference and a triangle marks the exponential reference. The dashed curve is the Gamma moment relationship and the dotted line is the moment lower bound. Squared skewness discards direction, so check the signed rows in the table. The other panels use L-moment ratios and quantiles. The cloud is descriptive and its pointwise limits can have different valid counts.
+
+## Separate pooled shape from prediction
+
+```{r}
+a$tables$conditional[,c("source","n","skew","kurtosis","tau3","tau4")]
+a$tables$holdouts
+a$tables$evidence
+```
+
+Within-person values subtract each person's own mean. Between-person values give equal weight to person means. The residual rows use held-out response predictions. Residual shape reflects both the mean specification and the errors. Centering alone does not identify a conditional distribution.
+
+## Compare the same scientific quantity
+
+```{r, fig.width=9, fig.height=4}
+a$tables$effects
+par(mar=c(4,11,2,1))
+dsma_conclusion_map(a$tables$effects,"Mean change in ms",margin=50,plot=TRUE)
+```
+
+The 50 ms margin is illustrative. Set a defensible threshold before interpreting results. Compare the direction and spread of estimates, the validity counts, and held-out root mean squared errors. The model list for the mean contrast is deliberately separate from the pooled density candidates. These regressions have fixed main effects and use participant resampling. For explicit random slopes see [mixed-model inference](inference26.html).
+
+## Save and reproduce
+
+```{r,eval=FALSE}
+plot(a)
+dsma_report(a)
+dsma_distribution_report(a,"sleep-audit",formats=c("html","pdf","json"))
+```
+
+[Example PDF](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.8.0/beyond-cf.pdf) · [Verification data](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.8.0/cf28.zip) · [Understand the screening rule](candidate-evidence.html)

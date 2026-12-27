@@ -86,3 +86,8 @@ main .ds-guide-topic[hidden],main li[hidden],main a[hidden]{display:none!importa
 .track27 b{width:3px;height:1.35rem;top:-.37rem;background:#9c380e}
 .test27 em{font-size:.9rem}
 @media(max-width:500px){.test27 span{display:block;float:none}}
+
+.cf28 {border:1px solid #90bdb9;border-radius:12px;padding:1rem;margin:1rem 0}
+.cf28 select {padding:.35rem .7rem;border-radius:.4rem;margin-bottom:.75rem}
+.cf28 svg {display:block;width:100%;max-width:38rem}
+@media print {.cf28 .band28[hidden]{display:block!important}.cf28 select,.cf28 label{display:none}}

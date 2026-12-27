@@ -455,3 +455,32 @@ cat('</div>\n')
 ```
 
 Choose the threshold from the scientific question. Moving this control is a sensitivity exercise. [Compare population slopes](deletion.html).
+
+## What changes when we resample both factors? {#resample-shape}
+
+Each of 24 plates in the Penicillin experiment contributes six measurements. Switch the sampling unit below. The orange dot is the observed L-skewness. The teal segment spans the central 95% of valid draws on a common scale.
+
+```{r cf28gallery, results='asis'}
+d28 <- lme4::Penicillin
+x28 <- d28$diameter
+g28 <- list(Rows=DSMA::dsma_shape_uncertainty(x28,B=199,seed=28),
+  Plates=DSMA::dsma_shape_cluster(x28,d28$plate,B=199,seed=28),
+  Crossed=DSMA::dsma_shape_cluster(x28,d28$plate,d28$sample,B=199,seed=28))
+t28 <- do.call(rbind,lapply(g28,function(z) subset(z$summary,measure=="tau3")))
+r28 <- range(t28$low,t28$high,t28$estimate,0)
+px28 <- function(z) 15+370*(z-r28[1])/diff(r28)
+cat('<div class="cf28"><label for="unit28">Resample </label> <select id="unit28"><option>Rows</option><option>Plates</option><option>Crossed</option></select><div aria-live="polite">')
+for(k in 1:3) {
+  a28 <- t28[k,]
+  cat(sprintf('<div class="band28"><strong>%s</strong> · %.3f to %.3f (%d/199 valid)<svg aria-hidden="true" viewBox="0 0 400 48"><path d="M15 24 H385" stroke="#9eacb4"/><path d="M%.2f 6 v36" stroke="#506070"/><path d="M%.2f 24 H%.2f" stroke="#007776" stroke-width="8"/><circle cx="%.2f" cy="24" r="7" stroke="white" fill="#c45314"/></svg></div>',names(g28)[k],a28$low,a28$high,a28$valid,px28(0),px28(a28$low),px28(a28$high),px28(a28$estimate)))
+}
+cat('</div></div>\n\n')
+```
+
+The vertical mark indicates zero. Crossed draws independently resample plates and samples and multiply the two frequencies for each observation. With only six samples these intervals illustrate sensitivity to the sampling design. They have no guaranteed coverage.
+
+```{r cf28map, fig.width=10, fig.height=4}
+DSMA::dsma_shape_map(x28,g28$Crossed)
+```
+
+[Reproduce the comparison](shape-dependence.html) · [Run the complete workflow](beyond-cf.html)

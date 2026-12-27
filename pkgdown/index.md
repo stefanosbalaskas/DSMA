@@ -31,6 +31,7 @@
 <a href="articles/workflow-map.html">Workflow finder</a>
 <a href="articles/index.html">All guides by topic</a>
 <a href="articles/fitted-audit.html">Audit a fitted model</a>
+<a href="articles/beyond-cf.html">Beyond Cullen–Frey</a>
 <a href="articles/inference26.html">Small samples</a>
 <a href="articles/masked.html">Incomplete designs</a>
 <a href="articles/stress.html">Simulation evidence</a>
@@ -39,7 +40,7 @@
 ## Choose a research question
 
 <div class="ds-grid">
-<a href="articles/shape.html"><b>What shape is my data?</b><span>Inspect skewness, tails and candidate stability.</span></a>
+<a href="articles/beyond-cf.html"><b>What shape is my data?</b><span>Inspect skewness, tails and candidate stability.</span></a>
 <a href="articles/automatic.html"><b>Which models qualify?</b><span>Compare fit diagnostics on common validation folds.</span></a>
 <a href="articles/population.html"><b>Will it generalize?</b><span>Predict for new people with different trajectories.</span></a>
 <a href="articles/decision.html"><b>Does the effect hold?</b><span>Check practical thresholds and missing outcomes.</span></a>
