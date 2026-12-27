@@ -1,6 +1,6 @@
 # Inference evidence from DSMA versions 2.4–2.7
 
-Technical archive for the proposed incomplete-design paper. The historical examples below use different targets and simulation budgets. Their denominators must be kept separate.
+Technical archive of incomplete-design experiments. The historical examples below use different targets and simulation budgets. Their denominators must be kept separate.
 
 ## Incomplete crossing and variance boundaries
 

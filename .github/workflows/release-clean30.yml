@@ -1,0 +1,46 @@
+name: Remove superseded manuscript downloads
+on:
+  push:
+    paths: ['.github/workflows/release-clean30.yml']
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: stefanosbalaskas/DSMA
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,subprocess,re
+          def gh(*args): return subprocess.check_output(["gh",*args],text=True)
+          def releases(): return json.loads(gh("api","repos/stefanosbalaskas/DSMA/releases?per_page=100"))
+          names={"software-paper.md","software-paper.docx","papers29.md"}
+          count=0
+          for r in releases():
+              tag=r["tag_name"]
+              if r["draft"]:
+                  print("UNPUBLISHED",tag)
+                  continue
+              if not re.fullmatch(r'v[12]\.\d\.0',tag): continue
+              deleted=[]
+              for a in r["assets"]:
+                  name=a["name"]
+                  if name=="cran-comments.md":
+                      data=gh("api","-H","Accept: application/octet-stream",a["url"])
+                      if "draft" not in data.lower(): continue
+                  elif name not in names: continue
+                  gh("api","-X","DELETE",a["url"])
+                  deleted.append(name)
+              if deleted:
+                  body=r.get("body") or ""
+                  body="\n".join(l for l in body.splitlines() if not re.search("papers29|software-paper|manuscript plan",l,re.I))
+                  body+="\n\nManuscript and preliminary editorial attachments were withdrawn. Original checksum lists describe the files as first published. The software tag is unchanged."
+                  gh("release","edit",tag,"--notes",body)
+                  print("REMOVED",tag,deleted)
+                  count+=len(deleted)
+          assert not any(a["name"] in names for r in releases() for a in r["assets"])
+          print("CHECK30 withdrawn",count)
+          PY

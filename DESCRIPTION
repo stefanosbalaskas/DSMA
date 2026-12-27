@@ -1,6 +1,6 @@
 Package: DSMA
 Title: Distributional Diagnostics and Shared Membership Audits
-Version: 2.9.0
+Version: 3.0.0
 Authors@R: person("Stefanos", "Balaskas", email="s.balaskas@ac.upatras.gr", role=c("aut","cre"))
 Description: Describes empirical shape and compares paired scores with
     participant and shared item memberships under explicit weighting targets.

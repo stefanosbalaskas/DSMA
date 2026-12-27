@@ -2,7 +2,7 @@
 
 ## DSMA 2.9.0
 
-[Comparative validation](https://stefanosbalaskas.github.io/DSMA/articles/comparison29.html) · [Study design](design/protocol29.md) · [Manuscript plan](design/papers29.md)
+[Comparative validation](https://stefanosbalaskas.github.io/DSMA/articles/comparison29.html) · [Study design](design/protocol29.md)
 
 [Explore Beyond Cullen–Frey](https://stefanosbalaskas.github.io/DSMA/reference/dsma_beyond_cf.html)
 
@@ -10,7 +10,7 @@
 
 [Compare small-sample inference](https://stefanosbalaskas.github.io/DSMA/articles/inference26.html)
 
-[Small samples and incomplete designs](https://stefanosbalaskas.github.io/DSMA/articles/masked.html) · [Software paper](design/software-paper.md)
+[Small samples and incomplete designs](https://stefanosbalaskas.github.io/DSMA/articles/masked.html)
 
 [Start your first analysis](https://stefanosbalaskas.github.io/DSMA/articles/first-steps.html) · [Choose a workflow](https://stefanosbalaskas.github.io/DSMA/articles/workflow-map.html) · [Inspect simulation evidence](https://stefanosbalaskas.github.io/DSMA/articles/stress.html)
 
