@@ -323,3 +323,34 @@ with open("auto-native.csv") as src,open("python.csv","a") as dst:
         print("PYTHON",row["metric"],diff)
         csv.writer(dst).writerow([row["metric"],row["R"],value,diff,tol])
         assert diff<tol
+
+from scipy.integrate import quad
+g,trial,x,y,fold=np.loadtxt("population-fixture.csv",delimiter=",",skiprows=1).T
+A=np.c_[np.ones(len(x)),x]
+def fractional(X,Y):
+    sol=optimize.root(lambda b:X.T@(Y-expit(X@b)),[0.,0.])
+    assert sol.success
+    return sol.x
+beta=fractional(A,y)
+mu=expit(A@beta)
+bread=np.linalg.inv(A.T@(A*(mu*(1-mu))[:,None]))
+S=np.array([A[g==j].T@(y-mu)[g==j] for j in np.unique(g)])
+se=np.sqrt(np.diag(bread@S.T@S@bread)*(len(y)-1)/(len(y)-2)*len(S)/(len(S)-1))
+oof=np.zeros(len(y))
+for j in np.unique(fold):
+    mask=fold!=j
+    oof[~mask]=expit(A[~mask]@fractional(A[mask],y[mask]))
+errs=y-oof
+ref=[]
+for inverse in [expit,np.exp,lambda z:z]:
+    for loc,var in zip([-3,-.4,0,.7,2],[0,.1,.7,1.8,4]):
+        ref.append(quad(lambda z:inverse(loc+np.sqrt(var)*z)*stats.norm.pdf(z),-14,14,epsabs=1e-12)[0])
+ref.extend([*beta,*se,np.sqrt(np.mean(errs**2)),np.mean(abs(errs)),np.mean(errs)])
+with open("population-native.csv") as src,open("python.csv","a") as dst:
+    rows=list(csv.DictReader(src))
+    assert len(rows)==len(ref)==22
+    for row,expected in zip(rows,ref):
+        diff=abs(float(row["R"])-expected)
+        print("PYTHON",row["metric"],diff,row["R"],expected)
+        csv.writer(dst).writerow([row["metric"],row["R"],expected,diff,1e-7])
+        assert diff<1e-7

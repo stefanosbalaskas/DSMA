@@ -136,3 +136,25 @@ write.csv(data.frame(metric=paste0("auto",1:15),R=as.vector(t(as.matrix(out[,2:4
   "auto-native.csv",row.names=FALSE)
 write.csv(dsma_misspecification(n=200,reps=500,seed=210),"misspecification.csv",row.names=FALSE)
 dsma_export(dsma_publication(fit,"Qualification example"),"auto21")
+
+set.seed(220)
+f <- expand.grid(subject=1:36,trial=1:10)
+f$x <- rnorm(nrow(f))
+f$y <- plogis(-.3+.6*f$x+rnorm(36)[f$subject]+rnorm(nrow(f)))
+frac <- dsma_fractional(f,"y","x","subject")
+cv <- dsma_auto(f,"y",list(base="x"),"fraction","subject",grouped_fraction=TRUE,B=19)
+eta <- c(-3,-.4,0,.7,2)
+var22 <- c(0,.1,.7,1.8,4)
+
+f$fold <- cv$tables$predictions$fold
+write.csv(f,"population-fixture.csv",row.names=FALSE)
+r22 <- c(dsma_marginal(eta,var22),dsma_marginal(eta,var22,"log"),
+  dsma_marginal(eta,var22,"identity"),frac$estimate,frac$se,
+  cv$tables$scores$RMSE,cv$tables$scores$MAE,cv$tables$scores$bias)
+write.csv(data.frame(metric=paste0("population",seq_along(r22)),R=r22),"population-native.csv",row.names=FALSE)
+write.csv(do.call(rbind,lapply(c("normal","heavy_tail","heterogeneous","interaction"),
+  function(s) {
+    tab <- dsma_misspecification(n=200,reps=500,seed=220,scenario=s)
+    names(tab)[c(5,8)] <- c("expanded","expanded_wins")
+    tab
+  })),"stress22.csv",row.names=FALSE)

@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 2.1.0
+## DSMA 2.2.0
+
+[Predict for new groups](https://stefanosbalaskas.github.io/DSMA/articles/population.html) with random slopes, integrated means and fractional response models.
 
 [Qualify candidate models](https://stefanosbalaskas.github.io/DSMA/articles/automatic.html) across measurement types and predictor sets. Review failed fits, shared validation folds and simulation residuals before ranking predictions.
 
@@ -21,10 +23,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.1.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.2.0")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25671105.svg)](https://doi.org/10.5281/zenodo.25671105)
 

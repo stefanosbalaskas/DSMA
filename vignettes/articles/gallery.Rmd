@@ -5,6 +5,30 @@ output: rmarkdown::html_document
 
 Each plot answers a different question. Run the code to reproduce it, then follow the linked analysis for interpretation.
 
+<div class="ds-filter">
+<label for="ds-search">Find a gallery question</label>
+<input id="ds-search" type="search" placeholder="Try prediction, prior or precision">
+<output id="ds-count" aria-live="polite"></output>
+<div id="ds-links"></div>
+</div>
+
+## How does group variance change a population mean?
+
+For a log link with a fixed linear predictor of zero, the response at a zero random effect is one. Move the variance slider to average over a normal random intercept. [See how this works for random slopes](population.html).
+
+<div class="ds-filter">
+<label for="ds-var">Random intercept variance</label>
+<input id="ds-var" type="range" min="0" max="20" value="10" step="1">
+Zero-effect mean 1.000
+<span class="ds-meter"><i style="width:36.788%"></i></span>
+<output id="ds-read" aria-live="polite"></output>
+<span class="ds-meter"><i id="ds-pop"></i></span>
+</div>
+
+```{r population22}
+DSMA::dsma_marginal(c(0,0,0),c(0,1,2),"log")
+```
+
 ## Which response models qualify?
 
 For simulated skin conductance amplitudes, compare occurrence and magnitude models with and without a baseline predictor. The panels show screening status, held-out error, conditional simulation ranks and remaining prediction errors. [Explore the qualification workflow](automatic.html).

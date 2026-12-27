@@ -1,3 +1,10 @@
+# DSMA 2.2.0
+
+* Add correlated random slopes and integrated predictions for unseen groups in dsma_auto().
+* Estimate fractional means with one-way or crossed robust covariance and grouped validation.
+* Stress-test models under heterogeneous noise, heavy tails and omitted interactions.
+* Find worked examples through the new homepage and filter the gallery by research question.
+
 # DSMA 2.1.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25671105)

@@ -50,7 +50,7 @@ A crossed split excludes both the test viewers and test trials from training. Pr
 
 The default comparison assumes the same response mean, scale, population and conditioning. Supply a targets table in model order to document differences. Incompatible labels suppress rankings. Inspect the notes even when estimates exist. Failed candidates remain in the table. Reserve a fresh sample or nested validation for the final model.
 
-Use explicit measurement types for rounded positive durations, counts and binary outcomes. Censored times need event-time methods. Grouped fractional logit is unsupported. Models use random intercepts for grouping columns. For slopes see the [hierarchy guide](hierarchy.html).
+Use explicit measurement types for rounded positive durations, counts and binary outcomes. Censored times need event-time methods. [Grouped fractional logit and random slopes](population.html) are available by explicit request. Models default to random intercepts. For slopes see the [hierarchy guide](hierarchy.html).
 
 ## Benchmark omitted curvature
 

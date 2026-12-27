@@ -49,7 +49,7 @@ v <- scale(1:10)[grid$item]
 grid$amp <- rbinom(nrow(grid),1,plogis(.4+.3*grid$x+u+v))*
   rgamma(nrow(grid),shape=5,scale=exp(.2*grid$x+.4*u-.3*v)/5)
 for(person in list(NULL,"person")) {
-  result <- dsma_auto(grid,"amp",spec[1],"nonnegative",person,"item",folds=2,B=9,seed=211)
+  result <- dsma_auto(grid,"amp",spec[1],"nonnegative",person,"item",folds=2,B=9,seed=211,marginal=is.null(person))
   mode <- if(is.null(person)) "item" else "crossed"
   blocks <- dsma_design(grid$person,grid$item,mode,2,211)$splits
   stopifnot(result$tables$qualification$holdout==mode,

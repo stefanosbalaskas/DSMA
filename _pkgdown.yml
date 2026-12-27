@@ -9,6 +9,7 @@ template:
 reference:
 - title: Workflows and planning
   contents:
+  - dsma_marginal
   - dsma_auto
   - dsma_decision
   - dsma_export
@@ -67,9 +68,12 @@ reference:
   - dsma_simultaneous
 navbar:
   structure:
-    left: [reference, articles, gallery, news]
+    left: [start, reference, articles, gallery, news]
     right: [search, github]
   components:
+    start:
+      text: Get started
+      href: articles/workflows.html
     gallery:
       text: Gallery
       href: articles/gallery.html
@@ -77,6 +81,7 @@ articles:
 - title: Methods and applications
   navbar: Methods
   contents:
+  - articles/population
   - articles/automatic
   - articles/decision
   - articles/manual

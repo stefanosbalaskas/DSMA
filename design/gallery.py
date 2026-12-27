@@ -64,3 +64,24 @@ with webdriver.Chrome(options=options) as browser:
     field.send_keys(Keys.ESCAPE)
     browser.find_element(By.CSS_SELECTOR,"section:not([hidden]) th:nth-child(2) button").click()
     print("Dashboard selection, filtering and sorting verified")
+
+    browser.execute_cdp_cmd("Emulation.setDeviceMetricsOverride",dict(width=320,height=820,deviceScaleFactor=1,mobile=True))
+    browser.get("http://localhost:8383/index.html")
+    cards=browser.find_elements(By.CSS_SELECTOR,".ds-grid a")
+    assert len(cards)==6
+    assert browser.execute_script("return document.documentElement.scrollWidth <= 321")
+    assert browser.execute_script("return getComputedStyle(document.querySelector('.ds-grid')).display")=="grid"
+    browser.get("http://localhost:8383/articles/gallery.html")
+    box=browser.find_element(By.ID,"ds-search")
+    assert len(browser.find_elements(By.CSS_SELECTOR,"#ds-links a"))>=17
+    box.send_keys("population mean")
+    assert browser.find_element(By.ID,"ds-count").text=="1 matching question"
+    box.send_keys(Keys.ENTER)
+    WebDriverWait(browser,5).until(lambda _: "#" in browser.current_url)
+    control=browser.find_element(By.ID,"ds-var")
+    control.send_keys(Keys.END)
+    assert "2.718" in browser.find_element(By.ID,"ds-read").text
+    control.send_keys(Keys.HOME)
+    assert "1.000" in browser.find_element(By.ID,"ds-read").text
+    assert browser.execute_script("return document.getElementById('ds-search').getBoundingClientRect().right<=320")
+    print("Mobile homepage, keyboard gallery search and population means verified")

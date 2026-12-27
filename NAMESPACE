@@ -122,3 +122,6 @@ export(dsma_bounds)
 
 export(dsma_auto)
 export(dsma_misspecification)
+
+export(dsma_fractional)
+export(dsma_marginal)

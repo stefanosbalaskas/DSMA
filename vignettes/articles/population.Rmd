@@ -1,0 +1,55 @@
+---
+title: "Predict for a new participant"
+output: rmarkdown::html_document
+---
+
+## Which mean do you want?
+
+A participant with a random intercept of zero and a participant drawn at random from the population can have different expected responses. For a log link, averaging over a normal intercept with variance one multiplies the expected outcome by about 1.65. For a logit link, compare probabilities directly.
+
+```{r}
+library(DSMA)
+eta <- c(-2,0,2)
+data.frame(eta, typical=plogis(eta), population=dsma_marginal(eta,1))
+```
+
+## Allow individual trajectories to differ
+
+The sleep deprivation data follow 18 people over ten days. The random intercept and day slope may covary. Each validation fold holds out complete people. The identity link gives the same mean after integration, while the slope model can change the fitted fixed effects.
+
+```{r}
+s <- dsma_auto(lme4::sleepstudy,"Reaction",list(days="Days"),"continuous",
+               participant="Subject",slopes=list(Subject="Days"),marginal=TRUE)
+s$tables$qualification
+s$tables$scores
+```
+
+For nonlinear models the workflow computes a separate variance for each test row, including intercept-slope covariance. For hurdle models it multiplies integrated component means under independent random effects. Residual simulations still condition on fitted effects.
+
+## Predict a fraction with repeated observations
+
+Use the proportion of daylight hours with recorded sunshine in a simulated repeated-measure design. Values at either boundary are allowed. Fit a population mean with clustered standard errors and validate on unseen stations.
+
+```{r}
+set.seed(22)
+weather <- expand.grid(station=1:40,day=1:12)
+weather$cloud <- runif(nrow(weather))
+weather$sun <- with(weather,rbinom(length(cloud),12,
+  plogis(2-4*cloud+rnorm(40)[station]))/12)
+dsma_fractional(weather,"sun","cloud","station")
+m <- dsma_auto(weather,"sun",list(cloud="cloud"),"fraction","station",
+               grouped_fraction=TRUE)
+m$tables$scores
+```
+
+The coefficient is on the logit scale. This is a fixed mean model with grouped validation. Quasi likelihood supplies no simulation law, so inspect prediction errors and expect a review flag. Use both grouping names for crossed covariance when both axes represent independent sampling dimensions.
+
+## Stress-test the model
+
+```{r}
+dsma_misspecification(reps=200,scenario="heavy_tail")
+dsma_misspecification(reps=200,scenario="heterogeneous")
+dsma_misspecification(reps=200,scenario="interaction")
+```
+
+Positive differences favor the expanded model on independent test rows. Compare the difference with its Monte Carlo error. The experiments isolate individual mechanisms. Real data may combine them.

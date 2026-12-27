@@ -87,6 +87,9 @@ jobs:
             example19.zip
             decision20.zip
             auto21.zip
+            population-fixture.csv
+            population-native.csv
+            stress22.csv
             auto-fixture.csv
             auto-folds.csv
             auto-cross.csv

@@ -88,6 +88,11 @@ dsma_ranks <- function(observed,simulations,method=c("randomized","empirical")) 
 
 dsma_qualify <- function(data,outcome,predictors=character(),person=NULL,
                          item=NULL,type="auto",holdout=NULL,folds=3L,B=99L,seed=1L) {
+  qualify_engine(data,outcome,predictors,person,item,type,holdout,folds,B,seed,list(),FALSE,FALSE)
+}
+
+qualify_engine <- function(data,outcome,predictors,person,item,type,holdout,folds,B,seed,
+                           slopes,marginal,grouped_fraction) {
   restore <- design_seed(seed,B)
   on.exit(restore())
   g <- c(person,item)
@@ -99,7 +104,7 @@ dsma_qualify <- function(data,outcome,predictors=character(),person=NULL,
   y <- data[[outcome]]
   plan <- dsma_measure(y,type)
   if(any(plan$candidate=="two_part") ||
-     (length(g)&&any(plan$candidate=="fractional_logit")))
+     (length(g)&&!grouped_fraction&&any(plan$candidate=="fractional_logit")))
     stop("Specify separate occurrence and magnitude models or a bounded mixed model")
   if(is.null(holdout)) holdout <- if(length(g)==2) "crossed" else if(!is.null(item))
     "item" else if(!is.null(person)) "person" else "row"
@@ -111,7 +116,8 @@ dsma_qualify <- function(data,outcome,predictors=character(),person=NULL,
   cv <- dsma_design(if(is.null(person)) id else data[[person]],
     if(is.null(item)) id else data[[item]],if(holdout=="row") "person" else holdout,
     folds,seed)
-  terms <- c("1",predictors,if(length(g)) paste0("(1|",g,")"))
+  groups <- if(plan$candidate[1]=="fractional_logit") NULL else g
+  terms <- c("1",predictors,random_terms(groups,slopes))
   f <- stats::as.formula(paste(outcome,"~",paste(terms,collapse="+")))
   fits <- residuals <- predictions <- list()
   rows <- list()
@@ -121,7 +127,7 @@ dsma_qualify <- function(data,outcome,predictors=character(),person=NULL,
       identified=NA,rmse=NA_real_,pit_mean=NA_real_,pit_tail=NA_real_,
       status="review",notes="")
     tryCatch(withCallingHandlers({
-      m <- qual_fit(data,f,g,k)
+      m <- qual_fit(data,f,groups,k)
       fits[[k]] <- m
       flags <- qual_checks(m)
       row[names(flags)] <- flags
@@ -141,11 +147,11 @@ dsma_qualify <- function(data,outcome,predictors=character(),person=NULL,
         block <- cv$splits[[i]]
         train <- data[block$train,,drop=FALSE]
         test <- data[block$test,,drop=FALSE]
-        fit <- qual_fit(train,f,g,k)
+        fit <- qual_fit(train,f,groups,k)
         a <- qual_checks(fit)
         if(!a$converged||a$singular||!a$identified)
           notes <- c(notes,paste("Review split",i))
-        p[block$test] <- if(length(g))
+        p[block$test] <- if(marginal&&length(groups)) population_predict(fit,test) else if(length(groups))
           stats::predict(fit,newdata=test,type="response",allow.new.levels=TRUE) else
           stats::predict(fit,newdata=test,type="response")
       }
