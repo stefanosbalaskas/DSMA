@@ -1,0 +1,45 @@
+name: Outer calibration 30
+on:
+  push:
+    paths: ['.github/workflows/release-outer30.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git grep -inE 'draft|software-paper|papers29|manuscript plan' -- ':!.github/*' | cut -c1-160 || true
+          gh api --paginate 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[] | [.tag_name,.draft,.immutable, (.assets | map(select(.name|test("draft|paper|manuscript";"i"))|.name) | join(","))] | @tsv'
+          ls R
+          grep -A42 '^dsma_boot_test <-' R/*.R
+  simulation:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+      - shell: bash
+        run: |
+          R CMD INSTALL .
+          task=${{ matrix.task }}
+          Rscript design/outer30.R "$task" | tee session-$task.txt
+          sha256sum R/*.R design/outer30.R > out/source-$task.txt
+          mv session-$task.txt out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outer-${{ matrix.task }}
+          path: out/
