@@ -17,7 +17,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    panel.className="ds-filter";
    panel.innerHTML='<label for="guide-search">Find a guide by title or topic</label><input id="guide-search" type="search" placeholder="Try prediction or missing"><output aria-live="polite"></output>';
    const input=panel.querySelector("input");
-   const headings=Array.from(main.querySelectorAll("h2"));
+   const titles=new Set(["Start here","End-to-end workflows","Distributions and model checks","Prediction and validation","Repeated measurements and study design","Missing data and event times","Inference and simulation evidence"]);
+   const headings=Array.from(main.querySelectorAll("*")).filter(el=>
+     titles.has(el.textContent.trim()) && !Array.from(el.children).some(c=>titles.has(c.textContent.trim())));
+   headings.forEach(h=>h.classList.add("ds-guide-topic"));
    const groups=headings.map(h=>({h,links:[]}));
    for(const a of entries){
      const group=groups.filter(g=>g.h.compareDocumentPosition(a)&4).pop();
@@ -32,13 +35,14 @@ document.addEventListener("DOMContentLoaded",()=>{
        let found=0;
        for(const a of g.links){
          const show=(a.textContent+" "+g.h.textContent).toLowerCase().includes(q);
-         (a.closest("li")||a).hidden=!show;
+         const item=a.closest("li");
+         (item && item.querySelectorAll("a").length===1 ? item : a).hidden=!show;
          if(show)found++;
        }
        g.h.hidden=!found;
        count+=found;
      }
-     panel.querySelector("output").textContent=count?count+" matching guides":"No matches. Try another topic.";
+     panel.querySelector("output").textContent=count?count+(count===1?" matching guide":" matching guides"):"No matches. Try another topic.";
    }
    input.addEventListener("input",searchGuides);
    searchGuides();
