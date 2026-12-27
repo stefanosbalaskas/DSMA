@@ -51,7 +51,7 @@
 ## Install in R
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.8.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.9.0")
 library(DSMA)
 audit <- dsma_beyond_cf(lme4::sleepstudy, "Reaction", effect="Days",
                         participant="Subject", from=0, to=5, B=499, seed=2801)
@@ -59,8 +59,8 @@ summary(audit)
 plot(audit)
 ```
 
-[Empirical benchmarks](articles/benchmark.html) · [Browse the manual](articles/manual.html) · [All functions](reference/index.html) · [Interactive report](dashboard.html)
+[Compare distribution screens](articles/comparison29.html) · [Empirical benchmarks](articles/benchmark.html) · [Browse the manual](articles/manual.html) · [All functions](reference/index.html) · [Interactive report](dashboard.html)
 
 ## Cite DSMA
 
-[DSMA 2.8.0 on Zenodo](https://doi.org/10.5281/zenodo.25684558) · [All versions](https://doi.org/10.5281/zenodo.25654934)
+[Previous release 2.8.0 on Zenodo](https://doi.org/10.5281/zenodo.25684558) · [All versions](https://doi.org/10.5281/zenodo.25654934)

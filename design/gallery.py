@@ -41,7 +41,7 @@ with webdriver.Chrome(options=options) as browser:
     finder=browser.find_element(By.ID,"guide-search")
     print("Guide index",browser.find_element(By.CSS_SELECTOR,"main").text[:750])
     assert len(browser.find_elements(By.CSS_SELECTOR,"main .ds-guide-topic"))==7
-    assert "44 matching guides" in browser.find_element(By.CSS_SELECTOR,"main").text
+    assert "45 matching guides" in browser.find_element(By.CSS_SELECTOR,"main").text
     finder.send_keys("first analysis")
     assert browser.find_element(By.CSS_SELECTOR,'main a[href$="first-steps.html"]').is_displayed()
     assert not browser.find_element(By.CSS_SELECTOR,'main a[href$="stress.html"]').is_displayed()
@@ -153,3 +153,10 @@ with webdriver.Chrome(options=options) as browser:
         unit.send_keys(Keys.ENTER)
         assert [x.text.split()[0] for x in browser.find_elements(By.CSS_SELECTOR,".band28") if x.is_displayed()]==[name]
     print("Resampling gallery verified")
+
+    menu=browser.find_element(By.ID,"metric29")
+    for key,value in [(Keys.END,"3.83%"),(Keys.HOME,"93.36%")]:
+        menu.send_keys(key)
+        menu.send_keys(Keys.ENTER)
+        assert browser.find_elements(By.CSS_SELECTOR,"#bars29 b")[-1].text==value
+    print("Comparative gallery verified")

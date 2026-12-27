@@ -484,3 +484,23 @@ DSMA::dsma_shape_map(x28,g28$Crossed)
 ```
 
 [Reproduce the comparison](shape-dependence.html) · [Run the complete workflow](beyond-cf.html)
+
+## Can a shortlist outperform a single choice? {#compare29}
+
+Switch the criterion for the same 3,600 trials. Each bar uses all trials where the generating family was available. Wrong singletons and correct singletons exclude multi-family decisions.
+
+<div class="compare29">
+<label for="metric29">Criterion</label>
+<select id="metric29"><option>Includes truth</option><option>Correct singleton</option><option>Wrong singleton</option></select>
+<div id="bars29" aria-live="polite">
+<div data-rates="49.67,49.67,50.33"><span>Diagram proxy</span><b>49.67%</b><progress max="100" value="49.67" aria-label="Diagram proxy"></progress></div>
+<div data-rates="78.03,78.03,21.97"><span>AIC</span><b>78.03%</b><progress max="100" value="78.03" aria-label="AIC"></progress></div>
+<div data-rates="73.28,73.28,26.72"><span>Minimum CV</span><b>73.28%</b><progress max="100" value="73.28" aria-label="Minimum CV"></progress></div>
+<div data-rates="97.83,9.19,1.56"><span>CV shortlist</span><b>97.83%</b><progress max="100" value="97.83" aria-label="CV shortlist"></progress></div>
+<div data-rates="93.36,14.78,3.83"><span>DSMA</span><b>93.36%</b><progress max="100" value="93.36" aria-label="DSMA"></progress></div>
+</div>
+</div>
+
+DSMA kept 2.09 families on average and the CV shortlist kept 2.24. If the goal is a single correct answer, AIC leads this comparison. For inclusion, the CV shortlist leads. For the separate severe mixture, DSMA returned no family in every trial.
+
+[Read the design, trade-offs and coverage results](comparison29.html)

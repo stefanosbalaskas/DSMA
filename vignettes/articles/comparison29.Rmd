@@ -1,0 +1,68 @@
+---
+title: "When does retaining several families help?"
+output: rmarkdown::html_document
+---
+
+## Which mistake matters?
+
+A narrow shortlist is useful if one needs a working density. A wrong single choice can hide sensitivity to alternatives. Retaining every model makes inclusion trivial. Read recovery, list size, abstention and independent prediction loss together.
+
+## Family comparison
+
+The experiment varies the marginal family, sampling design and sample size. Each cell has 200 trials. The 3,600 in-list trials use normal, lognormal or Gamma margins. Another 1,200 use a separated mixture of uniforms. Each rule sees the same three candidates. The diagram comparator picks the nearest point in squared skewness and Pearson kurtosis on specified grids. This is a reproducible proxy for a visual choice. It does not evaluate human readers.
+
+| Rule | Includes truth | Correct singleton | Wrong singleton | Mean size |
+|---|---:|---:|---:|---:|
+| Diagram proxy | 49.67% | 49.67% | 50.33% | 1.00 |
+| AIC | 78.03% | 78.03% | 21.97% | 1.00 |
+| Minimum CV loss | 73.28% | 73.28% | 26.72% | 1.00 |
+| CV within 0.05 | 97.83% | 9.19% | 1.56% | 2.24 |
+| DSMA | 93.36% | 14.78% | 3.83% | 2.09 |
+
+The denominator for each percentage is all 3,600 in-list trials. DSMA retained several families in 79.28% and none in 2.11%. It included the truth in 98.33% of normal trials, 88.83% of lognormal trials and 92.92% of Gamma trials. AIC had the highest exact recovery. Compared with the CV shortlist, DSMA reduced inclusion by 4.47 percentage points (paired Monte Carlo SE 0.33 points). Simply allowing a list accounts for much of the apparent gain over single choices.
+
+The DSMA screen returned an empty set on all 1,200 separated mixtures. The CV shortlist always kept a family by construction. The separation is severe. The result cannot establish sensitivity to subtle misspecification.
+
+## Which component matters?
+
+Removing the stability pass requirement raised inclusion from 93.36% to 95.86% and reduced empty sets from 2.11% to 0.56%. It also rejected every separated mixture. Replacing design-aware draws and folds with row sampling raised inclusion to 96.50%. These findings give no general inclusion advantage to the additional checks.
+
+With a zero loss allowance, inclusion fell to 71.47%. At 0.10 it rose to 94.44% and mean size reached 2.29. Changing from 39 to 199 draws altered 12 of 360 in-list decisions checked and none of 120 mixture decisions. These are nested draws.
+
+On the 3,524 common nonempty in-list trials, DSMA had greater mean predictive regret than AIC by 0.00805 natural log units per observation (paired Monte Carlo SE 0.00039). Its difference from the CV shortlist was −0.00008 (SE 0.00025). These contrasts give the 18 design-by-size-by-family cells equal weight.
+
+Independent loss is evaluated on 2,048 new observations per trial. For a nonempty set we average the losses of its members and subtract the lowest test loss of the three fitted candidates. An empty set supplies no prediction. Compare common trials using the paired download when abstention differs.
+
+## Does the choice of sampling unit matter?
+
+| Null trials | Row bootstrap coverage | Design bootstrap coverage | Welch coverage |
+|---|---:|---:|---:|
+| Independent | 92.38% | 92.38% | 94.00% |
+| Clustered | 59.50% | 89.75% | 61.88% |
+| Crossed | 51.38% | 93.88% | 53.88% |
+
+Each row pools 800 null trials across the two sizes. Resampling the sampling units improved coverage under dependence, but the clustered result remained well below 95%. For a true shift of 0.5, the design intervals excluded zero in 77.75%, 34.63% and 23.75% of independent, clustered and crossed trials respectively. The higher rejection rates of naive intervals under dependence came with high false-positive rates.
+
+This separate experiment compares two group means with complete observations, a shift of zero or half a unit, and 199 percentile draws. It uses independent, clustered and crossed Gaussian data. The crossed item term changes sign between arms. No model selection occurs here. The intervals are evaluated for this design only.
+
+## Three data examples
+
+| Data | Diagram proxy | AIC | Group-aware CV where applicable | DSMA |
+|---|---|---|---|---|
+| Old Faithful | Normal | Normal | Normal | Empty |
+| Sleepstudy | Gamma | Lognormal | Lognormal | All three |
+| Penicillin | Normal | Normal | Normal | Empty |
+
+For an empty screen, investigate support, subgroups, omitted predictors and additional families. For several plausible families, compare the scientific target across models. A shift in the answer is itself a result.
+
+```{r}
+library(DSMA)
+d <- lme4::sleepstudy
+ev <- dsma_distribution_evidence(d$Reaction, families=c("norm","lnorm","gamma"),
+  participant=d$Subject, B=499, seed=2801)
+dsma_distribution_decision(ev)$table
+```
+
+[Explore the gallery](gallery.html#compare29) · [Study design and reproduction](https://github.com/stefanosbalaskas/DSMA/blob/v2.9.0/design/protocol29.md) · [Download all trial-level evidence](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.9.0/validation29.zip) · [Interpret the rules](candidate-evidence.html)
+
+The archived tables include cell-specific Monte Carlo standard errors and paired differences. These experiments do not establish a general error guarantee. Incomplete assignments, informative dropout and other candidate lists require separate evidence.

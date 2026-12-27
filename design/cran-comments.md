@@ -1,4 +1,4 @@
-# DSMA 2.8.0 | Initial submission draft
+# DSMA 2.9.0 | Initial submission draft
 
 DSMA provides distributional diagnostics and sensitivity analyses for studies with repeated participants and shared items. The package compares prediction targets and records uncertainty when data are incomplete.
 

@@ -91,3 +91,8 @@ main .ds-guide-topic[hidden],main li[hidden],main a[hidden]{display:none!importa
 .cf28 select {padding:.35rem .7rem;border-radius:.4rem;margin-bottom:.75rem}
 .cf28 svg {display:block;width:100%;max-width:38rem}
 @media print {.cf28 .band28[hidden]{display:block!important}.cf28 select,.cf28 label{display:none}}
+.compare29{border:1px solid #90bdb9;border-radius:12px;padding:1rem;margin:1rem 0}
+#metric29{max-width:100%;padding:.4rem}
+#bars29>div{display:grid;grid-template-columns:1fr auto;margin-top:.7rem}
+#bars29 progress{grid-column:1/-1;width:100%;accent-color:#00756e}
+#bars29 b{font-variant-numeric:tabular-nums}

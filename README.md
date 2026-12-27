@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 2.8.0
+## DSMA 2.9.0
+
+[Comparative validation](https://stefanosbalaskas.github.io/DSMA/articles/comparison29.html) · [Study design](design/protocol29.md) · [Manuscript plan](design/papers29.md)
 
 [Explore Beyond Cullen–Frey](https://stefanosbalaskas.github.io/DSMA/reference/dsma_beyond_cf.html)
 
@@ -35,10 +37,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.8.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.9.0")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25684558.svg)](https://doi.org/10.5281/zenodo.25684558)
 

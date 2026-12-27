@@ -105,3 +105,14 @@ document.addEventListener("DOMContentLoaded", function () {
   unit.addEventListener("change",refresh);
   refresh();
 });
+document.addEventListener("DOMContentLoaded", function () {
+  const menu = document.getElementById("metric29");
+  if (!menu) return;
+  const draw = () => document.querySelectorAll("#bars29 [data-rates]").forEach(row => {
+    const v = Number(row.dataset.rates.split(",")[menu.selectedIndex]);
+    row.querySelector("b").textContent = v.toFixed(2) + "%";
+    row.querySelector("progress").value = v;
+  });
+  menu.addEventListener("change",draw);
+  draw();
+});

@@ -138,6 +138,7 @@ articles:
   - articles/events
 - title: Inference and simulation evidence
   contents:
+  - articles/comparison29
   - articles/inference26
   - articles/shape-dependence
   - articles/masked
