@@ -31,6 +31,12 @@ dsma_panel(byChick,c("benchmark_gain","benchmark_deletion"),layout=c(1,2))
 
 The dot marks the full-sample gain. The line spans gains after removing one chick at a time from scoring. A positive lower endpoint means every single omission preserved the advantage. Predictions stay fixed. The range gives no sampling confidence level and does not address informative dropout.
 
+## Which model wins depends on the loss
+
+With equal weight per chick, adding diet to the curve yields the lowest RMSE (35.87 g), compared with 38.92 g for the straight line. The gain remains positive after each deletion (2.67 to 3.55 g). Yet the curve alone has the lowest mean absolute error (24.40 g versus 24.69 g with diet). RMSE gives large misses greater influence. Choose the loss according to the consequences of prediction errors before comparing models.
+
+[Download the empirical scores](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.3.0/empirical-native.csv) · [Inspect all 50 R comparisons](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.3.0/r-benchmarks.csv)
+
 ## External reference checks
 
 The [executable comparison script](https://github.com/stefanosbalaskas/DSMA/blob/v2.3.0/design/benchmark.R) runs alongside native checks. Each comparison records the package version, matched values, absolute error and prespecified absolute tolerance.

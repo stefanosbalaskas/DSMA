@@ -1,5 +1,7 @@
 # DSMA 2.3.0
 
+[Archived software and DOI](https://doi.org/10.5281/zenodo.25672197)
+
 * Compare aligned held-out predictions with row or equal-group weighting. Inspect how removing each scoring unit changes RMSE gains.
 * Match numerical results by metric name using explicit absolute and relative tolerances.
 * Expand empirical checks against e1071, psych, metafor, nlme and yardstick. Independently refit held-out growth models in Python.
