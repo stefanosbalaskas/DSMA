@@ -1,0 +1,42 @@
+---
+title: "Small samples with missing person and item pairs"
+output: rmarkdown::html_document
+---
+
+## Which observations belong together?
+
+Imagine eight participants assigned different subsets of six pictures. Each observed pair contributes one response. Start with the assignment matrix. A missing pair is different from a zero response.
+
+```{r}
+library(DSMA)
+mask <- outer(1:8,1:6,function(i,j) j<=2+i%%5)
+set.seed(25)
+x <- outer(rnorm(8),rnorm(6),"+") + matrix(rnorm(48),8)
+x[!mask] <- NA
+audit <- dsma_mask_interval(x)
+audit$components
+audit$intervals
+audit$matched
+```
+
+All three rules target a common population mean under independent, exchangeable person and item effects and independent errors. The two full-data rules weight observed cells equally. People with more assignments contribute more. If tracking loss depends on the response, this example cannot establish the population mean.
+
+## What happens at a variance boundary?
+
+```{r}
+dsma_mask_interval(matrix(c(-1,1,1,-1),2))
+```
+
+The raw moment calculation can yield a negative variance. Keep that failure in the report. The projected rule sets negative person or item components to zero before recombining them. Its normal interval can still miss the nominal target. The matched rule greedily retains pairs sharing neither identity and applies a Student t interval. Under the assumed Gaussian model these scores are independent with a common distribution. The price is fewer observations. Fix the order before inspecting outcomes.
+
+## Simulate your assignment
+
+```{r}
+res <- dsma_mask_stress(mask, sd=c(.1,.1,1), law="heavy_tail",
+                        B=10000, seed=2514)
+res$summary
+```
+
+Read the invalid count first. Coverage and power use only valid intervals. Compare the power at a prespecified shift with the false positive rate. Repeat with plausible variance components and error laws before choosing a rule. The dense implementation requires positive residual degrees of freedom and at most 1,000 observed pairs.
+
+[Study data](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.5.0/validation25.csv) · [Study code](https://github.com/stefanosbalaskas/DSMA/blob/v2.5.0/design/validation25.R) · [Complete design comparison](stress.html)

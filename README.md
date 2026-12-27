@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 2.4.0
+## DSMA 2.5.0
+
+[Small samples and incomplete designs](https://stefanosbalaskas.github.io/DSMA/articles/masked.html) · [Software paper](design/software-paper.md)
 
 [Start your first analysis](https://stefanosbalaskas.github.io/DSMA/articles/first-steps.html) · [Choose a workflow](https://stefanosbalaskas.github.io/DSMA/articles/workflow-map.html) · [Inspect simulation evidence](https://stefanosbalaskas.github.io/DSMA/articles/stress.html)
 
@@ -27,10 +29,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.4.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.5.0")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25672942.svg)](https://doi.org/10.5281/zenodo.25672942)
 

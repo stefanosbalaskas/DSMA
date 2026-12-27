@@ -457,3 +457,58 @@ with open("python.csv","a") as dst24:
             for key,val in dict(RMSE=np.sqrt(avg(err**2)),MAE=avg(abs(err)),bias=avg(err)).items():
                 verify24("application_"+name+"_"+label+"_"+key,row[key],val)
     print("APPLICATIONS",total,"held-out predictions")
+
+# Independent least-squares projections and deterministic matching.
+with open("fixture25.csv") as f:
+    fixtures25=list(csv.DictReader(f))
+with open("interval25.csv") as f:
+    ints25=list(csv.DictReader(f))
+with open("python.csv","a") as dst24:
+    for design in ["full","uneven","sparse"]:
+        rows=[r for r in fixtures25 if r["design"]==design]
+        i,j,y=np.array([[float(r[k]) for k in ("i","j","y")] for r in rows]).T
+        n=len(i)
+        A=(i[:,None]==np.unique(i)).astype(float)
+        D=(j[:,None]==np.unique(j)).astype(float)
+        pick=[]
+        for k in sorted(range(n),key=lambda q:(sum(i==i[q])+sum(j==j[q]),i[q],j[q])):
+            if i[k] not in i[pick] and j[k] not in j[pick]: pick.append(k)
+        assert sorted(pick)==[k for k,r in enumerate(rows) if r["matched"]=="TRUE"]
+        def mse25(X):
+            beta,_,rank,_=np.linalg.lstsq(X,y,rcond=None)
+            return np.linalg.norm(y-X@beta)**2/(n-rank)
+        e=mse25(np.c_[A,D])
+        u,w=mse25(D)-e,mse25(A)-e
+        for r in [r for r in ints25 if r["design"]==design]:
+            method=r["method"]
+            if method=="matched":
+                mu=y[pick].mean()
+                v=y[pick].var(ddof=1)/len(pick)
+                crit=stats.t.ppf(.975,len(pick)-1)
+            else:
+                a,b=(u,w) if method=="moment" else (max(0,u),max(0,w))
+                v=(a*A@A.T+b*D@D.T+e*np.eye(n)).mean()
+                mu=y.mean()
+                crit=stats.norm.ppf(.975)
+            assert (r["valid"]=="TRUE")==bool(v>0)
+            vals=dict(estimate=mu,variance=v)
+            if v>0: vals.update(low=mu-crit*np.sqrt(v),high=mu+crit*np.sqrt(v))
+            for key,val in vals.items(): verify24("mask_"+design+"_"+method+"_"+key,r[key],val)
+    data25=np.loadtxt("draws25.csv.gz",delimiter=",",skiprows=1)
+    assert data25.shape==(270000,6)
+    with open("validation25.csv") as f:
+        summary25=list(csv.DictReader(f))
+    assert len(summary25)==81
+    for r in summary25:
+        x=data25[data25[:,0]==int(r["cell"])]
+        assert len(x)==10000
+        j=["moment","projected","matched"].index(r["method"])
+        ok=x[:,3+j]>0
+        mu=x[ok,2 if j==2 else 1]
+        q=stats.t.ppf(.975,int(r["used"])-1) if j==2 else stats.norm.ppf(.975)
+        half=q*np.sqrt(x[ok,3+j])
+        c=np.mean(abs(mu)<=half)
+        p=np.mean(abs(mu+.5)>half)
+        for key,val in dict(valid=ok.sum(),invalid=(~ok).sum(),coverage=c,type1=1-c,power=p,width=2*half.mean(),coverage_mcse=np.sqrt(c*(1-c)/len(mu)),power_mcse=np.sqrt(p*(1-p)/len(mu))).items():
+            verify24("mask_"+r["cell"]+"_"+r["method"]+"_"+key,r[key],val)
+    print("MASK25 81 summaries verified")

@@ -131,3 +131,6 @@ export(dsma_agreement)
 
 export(dsma_cross_interval)
 export(dsma_stress)
+
+export(dsma_mask_interval)
+export(dsma_mask_stress)

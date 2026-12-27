@@ -30,6 +30,7 @@
 <a href="articles/first-steps.html">First analysis</a>
 <a href="articles/workflow-map.html">Workflow finder</a>
 <a href="articles/index.html">All guides by topic</a>
+<a href="articles/masked.html">Incomplete designs</a>
 <a href="articles/stress.html">Simulation evidence</a>
 </div>
 
@@ -47,7 +48,7 @@
 ## Install in R
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.4.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.5.0")
 library(DSMA)
 fit <- dsma_auto(mtcars, "mpg", list(base="wt", adjusted=c("wt","hp")),
                  type="continuous")
@@ -58,4 +59,4 @@ fit$tables$qualification
 
 ## Cite DSMA
 
-[DSMA 2.4.0 on Zenodo](https://doi.org/10.5281/zenodo.25672942) · [All versions](https://doi.org/10.5281/zenodo.25654934)
+[Previous release 2.4.0 on Zenodo](https://doi.org/10.5281/zenodo.25672942) · [All versions](https://doi.org/10.5281/zenodo.25654934)

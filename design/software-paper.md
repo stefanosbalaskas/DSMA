@@ -2,7 +2,7 @@
 
 Stefanos Balaskas
 
-Software paper draft accompanying DSMA 1.5.0. This manuscript has not undergone peer review.
+Software paper draft accompanying DSMA 2.5.0. This manuscript has not undergone peer review.
 
 ## Summary
 
@@ -97,9 +97,44 @@ We generated 10,000 complete arrays of 30 people and 20 stimuli using seed 706. 
 
 No variance estimate was nonpositive. The Monte Carlo standard error of crossed coverage was 0.00233. The 0.0075 shortfall from nominal coverage indicates residual finite-sample error. The apparently high power of the independent-row procedure comes at an unacceptable false-positive rate. Null rejection and coverage are complementary here. The balanced experiment does not validate nonlinear mixed-model bootstrap intervals, arbitrary missingness, or unbalanced multiple memberships.
 
+## Mean inference with incomplete assignment
+
+Consider a fixed observed set of n person and item pairs. The goal is the common marginal mean under the additive model above. If person i has count dᵢ and item j has count fⱼ, independence of the random effects gives the variance of the observed cell mean as
+
+    a sum_i (d_i/n)^2 + b sum_j (f_j/n)^2 + c/n.
+
+An intercept shared by several cells enters the mean once with the total weight of those cells. This explains why the effective information depends on the count distribution. The within-item residual mean square averages variation among distinct people at a fixed item. Its expectation is a + c. The corresponding within-person expectation is b + c. Subtracting the residual mean square from the two-factor additive fit gives unbiased component estimates under fixed, exogenous assignment. The calculations require positive residual degrees of freedom. On a complete grid the resulting mean variance reduces to the crossed formula above.
+
+The raw interval uses a normal critical value when the estimated variance is positive. We retain negative estimates and mark missing endpoints. An alternative projects each negative intercept component to zero. This change can increase the estimated variance and introduces bias. Neither normal approximation accounts fully for component uncertainty.
+
+A third calculation sorts observed pairs by increasing sum of the two marginal counts, using row and column indices to break ties. It keeps a pair only if neither identity has been selected. The selected scores use mutually disjoint sets of independent effects. Under Gaussian sampling with positive total variance they are independent normal observations with equal variance. Studentizing their mean by the subset sample standard deviation divided by the square root of the subset size therefore gives a t pivot with one fewer degree of freedom than selected pairs. This argument requires a fixed ordering independent of responses. The greedy subset can be small and is not guaranteed to have maximum size. Under heavy tails and skewness the t comparison is approximate.
+
+### Calibration and model choice
+
+The earlier balanced study exposed a failure mode. With eight participants, six items, intercept standard deviations of 0.1 and residual standard deviation one, the raw variance was nonpositive in 877 of 10,000 Gaussian runs. Conditional coverage was 87.94%. Conditioning on success alone would obscure a practical cost of the procedure.
+
+For version 2.5.0 we crossed three assignment patterns with three common intercept standard deviations (0, 0.1 and 1) and three effect laws (Gaussian, standardized Student t with five degrees of freedom and centered exponential). Residual standard deviation was one. Each cell uses 10,000 draws and compares all three methods on the same scores. We report invalid counts, conditional 95% coverage, mean width and power at a shift of 0.5. The simulation standard errors use the valid count for each method. Comparisons across patterns combine changes in sample size and allocation.
+
+```r
+mask <- outer(1:8, 1:6, function(i, j) j <= 2 + i %% 5)
+dsma_mask_stress(mask, sd = c(.1,.1,1), B = 10000, seed = 2513)$summary
+```
+
+Python independently constructs the matching, solves fixture regressions by least squares and averages the fitted covariance matrix. It also recomputes operating characteristics from the saved R draws. This second check shares the random inputs. It cannot detect every possible error in their generation.
+
+### Empirical consequences
+
+In the CO2 experiment, holding out plants by identity reduced the risk of testing on familiar plants. Adding log concentration to a linear model lowered grouped root mean squared error from 10.128 to 9.179. For Oxboys growth measurements the addition of squared age reduced the same loss from 8.122 to 8.118 while mean absolute error rose from 6.231 to 6.233. The latter ranking depends on the loss and both differences are small. These examples use four grouped folds with seed 240 and establish performance only for these particular splits. The contrast illustrates why a report should retain both the prediction target and loss function.
+
+### Limitations and software scope
+
+The dense fixed-mask routine accepts up to 1,000 observed pairs. It does not address repeated trials in one cell, informative assignment, correlated random slopes or arbitrary heterogeneity. Researchers should prespecify variance scenarios and avoid selecting the interval after seeing which excludes zero. The contribution of this implementation is a common audit of competing rules, their failure frequencies and sensitivity to design. The component identities and Student pivot use established statistical arguments.
+
 ## Reproducibility and availability
 
-The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v1.5.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
+The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.5.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
+
+Reproduce the fixed-mask experiment with `Rscript design/validation25.R`. The release supplies validation25.csv, draws25.csv.gz, fixture25.csv and interval25.csv. Run the evidence job in .github/workflows/check.yaml for the full R and Python dependency sequence and empirical fixtures. The calibration design uses seeds 2501 through 2527. The software is available under GPL-3 and versioned archives are linked from the release.
 
 ## Selected methods and software references
 

@@ -41,7 +41,7 @@ with webdriver.Chrome(options=options) as browser:
     finder=browser.find_element(By.ID,"guide-search")
     print("Guide index",browser.find_element(By.CSS_SELECTOR,"main").text[:750])
     assert len(browser.find_elements(By.CSS_SELECTOR,"main .ds-guide-topic"))==7
-    assert "37 matching guides" in browser.find_element(By.CSS_SELECTOR,"main").text
+    assert "38 matching guides" in browser.find_element(By.CSS_SELECTOR,"main").text
     finder.send_keys("first analysis")
     assert browser.find_element(By.CSS_SELECTOR,'main a[href$="first-steps.html"]').is_displayed()
     assert not browser.find_element(By.CSS_SELECTOR,'main a[href$="stress.html"]').is_displayed()

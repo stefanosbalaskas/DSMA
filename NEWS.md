@@ -1,3 +1,8 @@
+# DSMA 2.5.0
+
+* Compare raw moment, projected and disjoint matched mean intervals with `dsma_mask_interval()`.
+* Study nonpositive variance estimates and conditional calibration on fixed incomplete designs with `dsma_mask_stress()`.
+
 # DSMA 2.4.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25672942)

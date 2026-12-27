@@ -73,6 +73,8 @@ Use dsma_simultaneous for several means from independent clusters. Apply dsma_ti
 Read [design](design.html), [missingness](missing.html), [prediction](predict.html), [robustness](robustness.html) and [reporting](audit.html). Compare the [gallery](gallery.html) with the [calibration study](calibration-study.html).
 
 
+[Compare small-sample intervals](masked.html) when each participant sees a subset of the available items.
+
 ## Cite version 2.4.0
 
 Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 2.4.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25672942](https://doi.org/10.5281/zenodo.25672942)

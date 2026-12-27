@@ -76,6 +76,7 @@ jobs:
         run: |
           R CMD INSTALL .
           Rscript design/python.R
+          OPENBLAS_NUM_THREADS=1 Rscript design/validation25.R | tee validation25.txt
           Rscript design/validation24.R | tee validation24.txt
           Rscript design/benchmark.R | tee benchmarks.txt
           zip -qr benchmark23.zip benchmark23
@@ -106,6 +107,11 @@ jobs:
             empirical-native.csv
             empirical-fixture.csv
             benchmark23.zip
+            validation25.csv
+            interval25.csv
+            fixture25.csv
+            draws25.csv.gz
+            validation25.txt
             validation24.csv
             draws24.csv.gz
             matrix24.csv
