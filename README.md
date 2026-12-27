@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 2.2.0
+## DSMA 2.3.0
+
+[Benchmark predictions on unseen groups](https://stefanosbalaskas.github.io/DSMA/articles/benchmark.html) and inspect comparisons with established R packages.
 
 [Predict for new groups](https://stefanosbalaskas.github.io/DSMA/articles/population.html) with random slopes, integrated means and fractional response models.
 
@@ -23,10 +25,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.2.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.3.0")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25671731.svg)](https://doi.org/10.5281/zenodo.25671731)
 

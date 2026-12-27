@@ -57,7 +57,7 @@ jobs:
       - uses: r-lib/actions/setup-pandoc@v2
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::covr, any::emmeans, any::marginaleffects, any::DHARMa
+          extra-packages: any::covr, any::emmeans, any::marginaleffects, any::DHARMa, any::metafor, any::metadat, any::e1071, any::psych, any::yardstick
       - name: Check release metadata against DESCRIPTION
         run: |
           Rscript -e 'v <- read.dcf("DESCRIPTION")[1,"Version"]; x <- readLines("CITATION.cff"); stopifnot("cff-version: 1.2.0" %in% x,paste("version:",v) %in% x,jsonlite::read_json(".zenodo.json")$version==v)'
@@ -65,6 +65,8 @@ jobs:
         run: |
           R CMD INSTALL .
           Rscript design/python.R
+          Rscript design/benchmark.R | tee benchmarks.txt
+          zip -qr benchmark23.zip benchmark23
           python3 -m pip install numpy scipy pillow openpyxl
           OPENBLAS_NUM_THREADS=1 python3 design/replicate.py | tee python.txt
           zip -qr example19.zip example19
@@ -87,6 +89,11 @@ jobs:
             example19.zip
             decision20.zip
             auto21.zip
+            r-benchmarks.csv
+            benchmarks.txt
+            empirical-native.csv
+            empirical-fixture.csv
+            benchmark23.zip
             population-fixture.csv
             population-native.csv
             stress22.csv

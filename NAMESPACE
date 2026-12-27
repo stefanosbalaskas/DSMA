@@ -125,3 +125,6 @@ export(dsma_misspecification)
 
 export(dsma_fractional)
 export(dsma_marginal)
+
+export(dsma_benchmark)
+export(dsma_agreement)

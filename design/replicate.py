@@ -354,3 +354,43 @@ with open("population-native.csv") as src,open("python.csv","a") as dst:
         print("PYTHON",row["metric"],diff,row["R"],expected)
         csv.writer(dst).writerow([row["metric"],row["R"],expected,diff,1e-7])
         assert diff<1e-7
+
+# Refit all three held-out growth models using SVD, then delete units directly.
+fixture=np.loadtxt("empirical-fixture.csv",delimiter=",",skiprows=1)
+unit,day,treatment,y,fold=fixture[:,:5].T
+X=np.c_[np.ones(len(day)),day,day**2,np.eye(4)[treatment.astype(int)-1,1:]]
+out=np.zeros((len(y),3))
+for j in np.unique(fold):
+    test=fold==j
+    assert not set(unit[test]).intersection(unit[~test])
+    for k,m in enumerate([2,3,6]):
+        coef=np.linalg.lstsq(X[~test,:m],y[~test],rcond=None)[0]
+        out[test,k]=X[test,:m]@coef
+np.testing.assert_allclose(out,fixture[:,5:],atol=1e-8,rtol=0)
+print("EMPIRICAL",out.size,"predictions",len(np.unique(unit)),"held-out identities")
+res=y[:,None]-out
+def empirical_score(mask,mode):
+    err=res[mask]
+    if mode=="group":
+        groups=unit[mask]
+        w=np.array([1/np.count_nonzero(groups==g) for g in groups])
+    else:
+        w=np.ones(len(err))
+    mean=lambda a:np.average(a,weights=w,axis=0)
+    rmse=np.sqrt(mean(err**2))
+    return np.c_[rmse,mean(abs(err)),mean(err),rmse[0]-rmse]
+with open("empirical-native.csv") as f,open("python.csv","a") as dst:
+    rows=list(csv.DictReader(f))
+    assert len(rows)==6
+    for mode in ["row","group"]:
+        scores=empirical_score(np.ones(len(y),bool),mode)
+        loo=np.array([empirical_score(unit!=g,mode)[:,3] for g in np.unique(unit)])
+        values=np.c_[scores,loo.min(axis=0),loo.max(axis=0)]
+        for j,model in enumerate(["linear","curve","diet"]):
+            row,=[r for r in rows if r["weighting"]==mode and r["model"]==model]
+            for metric,ref in zip(["RMSE","MAE","bias","gain","lowest","highest"],values[j]):
+                name="growth_"+mode+"_"+model+"_"+metric
+                err=abs(float(row[metric])-ref)
+                print("PYTHON",name,err)
+                csv.writer(dst).writerow([name,row[metric],ref,err,1e-8])
+                assert err<1e-8

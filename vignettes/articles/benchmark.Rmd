@@ -1,0 +1,59 @@
+---
+title: "How reliable is a prediction gain?"
+output: rmarkdown::html_document
+---
+
+## A new chick or a new weighing?
+
+The R ChickWeight data contain 578 weights from 50 chicks on four diets. Some chicks have fewer measurements. Holding out entire chicks addresses prediction for a new animal. Giving every weighing equal weight favors longer records. Giving each chick equal total weight answers a different question.
+
+```{r}
+library(DSMA)
+growth <- as.data.frame(ChickWeight)
+growth$time2 <- growth$Time^2
+rules <- list(linear="Time",curve=c("Time","time2"),
+              diet=c("Time","time2","Diet"))
+cv23 <- dsma_model_compare(growth,"weight",rules,participant="Chick",
+                           folds=5,seed=230)
+p23 <- cv23$tables$predictions
+wide23 <- as.data.frame(lapply(split(p23,p23$model),function(x) x$predicted))
+byChick <- dsma_benchmark(growth$weight,wide23,"linear",growth$Chick,"group")
+byRow <- dsma_benchmark(growth$weight,wide23,"linear",growth$Chick,"row")
+byRow$tables$scores
+byChick$tables$scores
+```
+
+Compare the straight line with a quadratic trajectory and a curve with diet-specific intercepts. Gain is the baseline RMSE minus candidate RMSE in grams. The group score averages each animal's mean squared error before taking the square root. Positive bias indicates underprediction. These observations cannot establish a causal effect of diet from predictive performance.
+
+```{r, fig.width=10, fig.height=5}
+dsma_panel(byChick,c("benchmark_gain","benchmark_deletion"),layout=c(1,2))
+```
+
+The dot marks the full-sample gain. The line spans gains after removing one chick at a time from scoring. A positive lower endpoint means every single omission preserved the advantage. Predictions stay fixed. The range gives no sampling confidence level and does not address informative dropout.
+
+## External reference checks
+
+The [executable comparison script](https://github.com/stefanosbalaskas/DSMA/blob/v2.3.0/design/benchmark.R) runs alongside native checks. Each comparison records the package version, matched values, absolute error and prespecified absolute tolerance.
+
+| Reference | Empirical data | Quantity | Absolute tolerance |
+|---|---|---|---|
+| e1071 | faithful, airquality, ChickWeight, CO2 | Type 1 skewness and excess kurtosis plus three | 1e-8 |
+| psych | Holzinger and Swineford 1939 | Raw and standardized alpha, item-rest and deleted-item alpha in three blocks | 1e-8 |
+| metafor | 13 BCG trials | Fixed and REML log risk ratios, standard errors, heterogeneity variance and Q | 1e-6 |
+| nlme | Orthodont, sleepstudy | Maximum held-out prediction discrepancy and RMSE for ML random intercepts | 1e-5 |
+| yardstick | ChickWeight | Row-weighted RMSE and MAE for three models | 1e-8 |
+
+The BCG comparison starts from the same trial effects and variances. It checks pooling. The mixed model comparison uses level-zero predictions on the same participant folds. The metric comparison supplies identical predictions to both implementations. The [Python script](https://github.com/stefanosbalaskas/DSMA/blob/v2.3.0/design/replicate.py) separately refits the growth regressions and recomputes deletion ranges directly.
+
+## Audit a result by name
+
+```{r}
+z <- byRow$tables$scores
+measured <- setNames(z$RMSE,z$model)
+reference <- vapply(wide23,function(p) sqrt(mean((growth$weight-p)^2)),numeric(1))
+dsma_agreement(measured,rev(reference),atol=1e-8,rtol=0)
+```
+
+Set tolerances before inspecting discrepancies. Numerical agreement supports the implementation under matched assumptions. Model validity, sampling uncertainty and generalization to other studies require separate evidence.
+
+[Release evidence](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.3.0) includes the comparison tables, software versions and data used for replication.

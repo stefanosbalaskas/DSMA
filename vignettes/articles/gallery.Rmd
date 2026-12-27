@@ -12,6 +12,28 @@ Each plot answers a different question. Run the code to reproduce it, then follo
 <div id="ds-links"></div>
 </div>
 
+## Does one animal drive the prediction gain?
+
+Compare equal weight per observation (left) with equal weight per chick (right). Points show reductions in prediction error relative to a linear trajectory. Lines span the results after excluding each chick in turn from scoring. [Inspect the benchmark and external checks](benchmark.html).
+
+```{r growth23, fig.width=10, fig.height=5}
+library(DSMA)
+growth <- as.data.frame(ChickWeight)
+growth$time2 <- growth$Time^2
+rules <- list(linear="Time",curve=c("Time","time2"),
+              diet=c("Time","time2","Diet"))
+cv23 <- dsma_model_compare(growth,"weight",rules,participant="Chick",
+                           folds=5,seed=230)
+p23 <- cv23$tables$predictions
+wide23 <- as.data.frame(lapply(split(p23,p23$model),function(x) x$predicted))
+byChick <- dsma_benchmark(growth$weight,wide23,"linear",growth$Chick,"group")
+byRow <- dsma_benchmark(growth$weight,wide23,"linear",growth$Chick,"row")
+old23 <- par(mfrow=c(1,2))
+plot(byRow,type="benchmark_gain")
+plot(byChick,type="benchmark_gain")
+par(old23)
+```
+
 ## How does group variance change a population mean?
 
 For a log link with a fixed linear predictor of zero, the response at a zero random effect is one. Move the variance slider to average over a normal random intercept. [See how this works for random slopes](population.html).

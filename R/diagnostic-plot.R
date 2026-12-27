@@ -18,6 +18,24 @@ diagnostic_plot <- function(x,type,col) {
     graphics::points(z$estimate,j,pch=19,col=col)
   }
   switch(type,
+    benchmark_gain={
+      z <- t$scores
+      j <- seq_len(nrow(z))
+      graphics::plot(z$gain,j,xlim=range(0,z$lowest,z$highest,z$gain),yaxt="n",
+        xlab="RMSE gain relative to baseline",ylab="",type="n")
+      graphics::axis(2,j,labels=z$model,las=1,cex.axis=.75)
+      graphics::abline(v=0,lty=2)
+      graphics::segments(z$lowest,j,z$highest,j,col=col,lwd=2)
+      graphics::points(z$gain,j,pch=19,col="#A9481A")
+    },
+    benchmark_deletion={
+      z <- t$influence
+      v <- matrix(z$gain_without,nrow=t$design$units)
+      colors <- grDevices::hcl.colors(ncol(v),"Dark 3")
+      graphics::matplot(seq_len(nrow(v)),v,type="b",lty=1,pch=16,cex=.5,col=colors,
+        xlab="Omitted unit",ylab="RMSE gain")
+      graphics::legend("topright",t$scores$model,col=colors,lty=1,cex=.7,bty="n")
+    },
     qualification={
       v <- t$qualification
       j <- rev(seq_len(nrow(v)))

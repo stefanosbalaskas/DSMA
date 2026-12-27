@@ -5,6 +5,8 @@ output: rmarkdown::html_document
 
 ## Start with the decision
 
+[Benchmark predictions](benchmark.html) compares row and group weighting, deletion sensitivity and independent software implementations.
+
 [Predict for new groups](population.html) covers random slopes, marginal means, grouped fractional outcomes and model stress tests.
 
 [Automated model qualification](automatic.html) covers measurement choices, crossed prediction, two-part responses and misspecification experiments.
