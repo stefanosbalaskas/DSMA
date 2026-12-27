@@ -7,7 +7,36 @@ options = webdriver.ChromeOptions()
 options.add_argument("--headless")
 options.add_argument("--no-sandbox")
 with webdriver.Chrome(options=options) as browser:
-    browser.get("http://localhost:8383/articles/gallery.html")
+    import re
+    def contrast():
+        nav=browser.find_element(By.CSS_SELECTOR,"nav.navbar")
+        def luminance(rgb):
+            r,g,b=[int(x)/255 for x in re.findall(r"\d+",rgb)[:3]]
+            return sum(w*(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4)
+                       for w,x in zip((.2126,.7152,.0722),(r,g,b)))
+        bg=luminance(nav.value_of_css_property("background-color"))
+        visible=[el for el in nav.find_elements(By.CSS_SELECTOR,".navbar-brand,.nav-link,.nav-text") if el.is_displayed()]
+        assert len(visible)>=7,len(visible)
+        ratios=[(luminance(el.value_of_css_property("color"))+.05)/(bg+.05) for el in visible]
+        print("Header contrast",browser.current_url,round(min(ratios),2),[el.text for el in visible])
+        assert min(ratios)>=4.5
+    for width in (1440,1024):
+        browser.set_window_size(width,900)
+        browser.get("http://localhost:8383/index.html")
+        contrast()
+        print("Header / intro dimensions",browser.find_element(By.CSS_SELECTOR,"nav.navbar").rect,browser.find_element(By.CSS_SELECTOR,".ds-hero").rect)
+        assert browser.execute_script("const r=document.querySelector('.ds-hero').getBoundingClientRect();return r.top>=document.querySelector('nav.navbar').getBoundingClientRect().bottom && r.top<120 && r.width>innerWidth*.8")
+        browser.find_element(By.CSS_SELECTOR,'[data-score="MAE"]').click()
+        assert [x.text for x in browser.find_elements(By.CSS_SELECTOR,".ds-bar b")]==["1.27","0.98"]
+        browser.find_element(By.CSS_SELECTOR,'[data-score="RMSE"]').click()
+        assert [x.text for x in browser.find_elements(By.CSS_SELECTOR,".ds-bar b")]==["0.48","3.06"]
+        browser.execute_script("window.scrollTo(0,document.documentElement.scrollHeight)")
+        WebDriverWait(browser,4).until(lambda b:b.execute_script("return scrollY>100"))
+        assert browser.execute_script("return document.querySelector('nav.navbar').getBoundingClientRect().top>=0")
+    browser.set_window_size(1366,900)
+    for page in ("reference/index.html","articles/gallery.html"):
+        browser.get("http://localhost:8383/"+page)
+        contrast()
     note = browser.find_element(By.ID,"se-note")
     WebDriverWait(browser,10).until(lambda _: "600 rows" in note.text)
     for key, expected in [("people",620),("stimuli",651)]:
@@ -69,6 +98,13 @@ with webdriver.Chrome(options=options) as browser:
     browser.get("http://localhost:8383/index.html")
     cards=browser.find_elements(By.CSS_SELECTOR,".ds-grid a")
     assert len(cards)==6
+    toggle=browser.find_element(By.CSS_SELECTOR,".navbar-toggler")
+    toggle.click()
+    WebDriverWait(browser,5).until(lambda b:b.find_elements(By.CSS_SELECTOR,"#navbar.show"))
+    contrast()
+    toggle.click()
+    WebDriverWait(browser,5).until(lambda b:not b.find_element(By.ID,"navbar").is_displayed())
+    print("Mobile navigation verified")
     assert browser.execute_script("return document.documentElement.scrollWidth <= 321")
     assert browser.execute_script("return getComputedStyle(document.querySelector('.ds-grid')).display")=="grid"
     browser.get("http://localhost:8383/articles/gallery.html")

@@ -1,11 +1,29 @@
 # DSMA
 
 <div class="ds-hero">
+<div class="ds-intro">
 <span class="ds-kicker">Distributional Diagnostics and Shared Membership Audits</span>
 <p class="ds-head">Does your conclusion survive a different model?</p>
-<p>Compare assumptions, account for repeated observations and check predictions on unseen people and items in R.</p>
-<a class="ds-action" href="articles/workflows.html">Run a first analysis →</a>
+<p>Use DSMA in R to compare models, account for repeated observations and test predictions on new people and items.</p>
+<div class="ds-actions">
+<a class="ds-action" href="articles/workflows.html">Get started →</a>
 <a class="ds-more" href="articles/gallery.html">Explore the gallery</a>
+</div>
+</div>
+<div class="ds-example" aria-label="Prediction benchmark" role="region">
+<div class="ds-caption">ChickWeight · 50 animals</div>
+<strong>Which model predicts better?</strong>
+<div class="ds-choice" role="group" aria-label="Prediction error metric">
+<button type="button" aria-pressed="true" data-score="RMSE">RMSE</button>
+<button type="button" aria-pressed="false" data-score="MAE">MAE</button>
+</div>
+<div class="ds-result" aria-live="polite">
+<span id="ds-unit">Reduction in RMSE vs. a straight line (g)</span>
+<div class="ds-bar"><span>Curve</span><b>0.48</b><div><i style="width:13.85%"></i></div></div>
+<div class="ds-bar"><span>Curve + diet</span><b>3.06</b><div><i style="width:87.32%"></i></div></div>
+</div>
+<a href="articles/benchmark.html">How the models were tested →</a>
+</div>
 </div>
 
 ## Choose a research question
@@ -19,10 +37,6 @@
 <a href="articles/publication.html"><b>How do I share results?</b><span>Export tables, figures and an offline dashboard.</span></a>
 </div>
 
-## Check the evidence
-
-[Compare predictions for unseen groups](articles/benchmark.html) and review numerical checks against five established R packages.
-
 ## Install in R
 
 ```r
@@ -33,7 +47,7 @@ fit <- dsma_auto(mtcars, "mpg", list(base="wt", adjusted=c("wt","hp")),
 fit$tables$qualification
 ```
 
-[Browse the manual](articles/manual.html) · [All functions](reference/index.html) · [Interactive report](dashboard.html)
+[Empirical benchmarks](articles/benchmark.html) · [Browse the manual](articles/manual.html) · [All functions](reference/index.html) · [Interactive report](dashboard.html)
 
 ## Cite DSMA
 
