@@ -24,7 +24,7 @@ jobs:
         with:
           r-version: ${{ matrix.r }}
           use-public-rspm: true
-      - run: Rscript -e "install.packages(c('robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich','nnls','lpSolve','posterior','lmtest','lavaan','writexl','svglite','ragg'))"
+      - run: Rscript -e "install.packages(c('lmerTest','pbkrtest','robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich','nnls','lpSolve','posterior','lmtest','lavaan','writexl','svglite','ragg'))"
       - uses: r-lib/actions/setup-pandoc@v2
       - shell: bash
         run: |

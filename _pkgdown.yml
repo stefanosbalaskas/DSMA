@@ -7,6 +7,7 @@ template:
 reference:
 - title: Workflows and planning
   contents:
+  - dsma_inference_compare
   - dsma_mask_interval
   - dsma_stress
   - dsma_benchmark
@@ -131,6 +132,7 @@ articles:
   - articles/events
 - title: Inference and simulation evidence
   contents:
+  - articles/inference26
   - articles/masked
   - articles/stress
   - articles/calibration-study

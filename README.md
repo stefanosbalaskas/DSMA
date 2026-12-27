@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 2.5.0
+## DSMA 2.6.0
+
+[Compare small-sample inference](https://stefanosbalaskas.github.io/DSMA/articles/inference26.html)
 
 [Small samples and incomplete designs](https://stefanosbalaskas.github.io/DSMA/articles/masked.html) · [Software paper](design/software-paper.md)
 
@@ -29,10 +31,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.5.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.6.0")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25680449.svg)](https://doi.org/10.5281/zenodo.25680449)
 

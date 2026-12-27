@@ -410,3 +410,14 @@ r[,c("method","used","invalid","coverage","power")]
 ```
 
 [Inspect failures and assumptions](masked.html).
+
+## How does the uncertainty around a slope change?
+
+```{r compare26, fig.width=8, fig.height=4}
+fit26 <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+a26 <- DSMA::dsma_inference_compare(fit26,"Days",B=99,seed=26,rhs=8)
+par(mar=c(4,9,1,1))
+DSMA::dsma_inference_plot(a26)
+```
+
+Points represent the same change in reaction time per day. The vertical line marks an illustrative eight-millisecond reference. The bootstrap uses only 99 refits for this illustration. [Inspect assumptions and precision](inference26.html).

@@ -75,6 +75,8 @@ Read [design](design.html), [missingness](missing.html), [prediction](predict.ht
 
 [Compare small-sample intervals](masked.html) when each participant sees a subset of the available items.
 
+[Compare mixed-model inference](inference26.html) for a fixed contrast under Gaussian sampling.
+
 ## Cite version 2.5.0
 
 Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 2.5.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25680449](https://doi.org/10.5281/zenodo.25680449)

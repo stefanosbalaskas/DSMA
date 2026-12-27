@@ -1,3 +1,8 @@
+# DSMA 2.6.0
+
+* Compare maximum, weighted and greedy disjoint matching. Explore sensitivity across alternative assignments.
+* Audit Gaussian REML contrasts using Wald, Satterthwaite, Kenward-Roger and studentized parametric bootstrap inference. Track precision, singular fits and refit failures.
+
 # DSMA 2.5.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25680449)

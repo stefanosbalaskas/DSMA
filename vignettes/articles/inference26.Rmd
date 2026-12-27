@@ -1,0 +1,51 @@
+---
+title: "How sensitive is a mixed-model contrast to the inference method?"
+output: rmarkdown::html_document
+---
+
+## Start with the scientific target
+
+In the sleepstudy experiment, estimate the average change in reaction time per day, in milliseconds. Each participant contributes repeated measurements. Allow both baseline reaction time and change to vary by participant.
+
+```{r}
+library(DSMA)
+fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+dsma_failure_audit(fit)
+dsma_df_diagnostics(fit,"Days")
+dsma_fixed_tests(fit,"Days")
+```
+
+All three rows refer to the same slope. Wald uses the normal reference. Satterthwaite changes the degrees of freedom. Kenward-Roger also adjusts the estimated covariance. The latter two procedures use lmerTest and pbkrtest. These comparisons concern Gaussian REML models with a full-rank fixed design.
+
+## Inspect simulation error
+
+```{r, fig.width=8, fig.height=4}
+a <- dsma_inference_compare(fit,"Days",B=99,seed=26)
+par(mar=c(4,9,1,1))
+dsma_inference_plot(a)
+dsma_inference_report(a)
+```
+
+This short run illustrates the interface. Use a prespecified larger run for reporting. The bootstrap tests a fixed null value using newly simulated participants and errors with fitted variances. It retains converged singular refits and counts invalid draws separately. Read the binomial Monte Carlo limits before interpreting a p-value. In particular, zero exceedances do not establish a zero probability.
+
+```{r, eval=FALSE}
+cal <- dsma_boot_calibrate(fit,"Days",stages=c(499,1999,9999),seed=26)
+cal$history
+```
+
+The staged calculation adjusts for the number of planned looks. Choose the reporting method in advance. Agreement between procedures cannot diagnose a shared model error.
+
+## Assess alternative assignments
+
+```{r}
+mask <- matrix(c(TRUE,FALSE,TRUE,TRUE, FALSE,TRUE,TRUE,FALSE,
+                 TRUE,TRUE,FALSE,FALSE, TRUE,FALSE,FALSE,FALSE),4,byrow=TRUE)
+dsma_matching_compare(mask)
+dsma_matching(mask)
+```
+
+Matching answers a separate question about a common mean in crossed data. Here an optimal assignment keeps four observations where the greedy rule retains three. It can still discard substantial information. A randomized sensitivity analysis should use design weights independent of outcomes. Overlapping matches cannot be pooled as independent samples. See the [fixed assignment example](masked.html) for the assumptions.
+
+## Reproduce the checks
+
+Use the [release evidence](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.6.0) to inspect simulation settings, benchmark fits and numerical comparisons.
