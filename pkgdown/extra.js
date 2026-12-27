@@ -76,3 +76,22 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  range.addEventListener("input",update);update();
 });
+document.addEventListener("DOMContentLoaded",()=>{
+ const input=document.getElementById("limit27");
+ if(!input)return;
+ function render(){
+   const v=Number(input.value);
+   let count=0;
+   const rows=document.querySelectorAll(".test27");
+   rows.forEach(el=>{
+     const low=Number(el.dataset.low), high=Number(el.dataset.high);
+     const state=low>v?"Above margin":high<=v?"Inside margin":"Uncertain";
+     el.querySelector("em").textContent=state;
+     el.querySelector("b").style.left=(100*v/15)+"%";
+     if(low>v)count++;
+   });
+   document.getElementById("out27").textContent=v.toFixed(1)+" ms/day · "+count+" of "+rows.length+" intervals above margin";
+ }
+ input.addEventListener("input",render);
+ render();
+});

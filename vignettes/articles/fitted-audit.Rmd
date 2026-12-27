@@ -1,0 +1,53 @@
+---
+title: "Audit a model you have already fitted"
+output: rmarkdown::html_document
+---
+
+## Start with one coefficient
+
+The mtcars data describe fuel economy, weight and horsepower for 32 cars. At a fixed horsepower, how much does the fitted mean miles per gallon change for an additional 1,000 pounds of weight?
+
+```{r, fig.width=8, fig.height=6}
+library(DSMA)
+fit <- lm(mpg ~ wt + hp, data=mtcars)
+a <- dsma_check(fit, term="wt")
+summary(a)
+plot(a)
+```
+
+Look for a systematic curve and for changes in spread. The lower right panel measures the change in the weight coefficient when one car is left out. A large change warrants checking the car's recorded values and the population it represents. It does not justify removing that observation. These observational comparisons cannot establish a causal effect of weight.
+
+## Choose a diagnostic for the model
+
+| Fit | Quantity displayed | Further check |
+|---|---|---|
+| lm | Response residual | Curvature and changing spread |
+| glm, mgcv gam | Pearson residual | Link, dispersion and smooth complexity |
+| lmer, glmer, nlme lme, glmmTMB | Pearson residual | Group patterns and covariance assumptions |
+| coxph | Martingale residual | Inspect proportional hazards separately |
+| Single-group lavaan | Covariance discrepancy | Latent identification and residual dependence |
+
+A missing health indicator means the diagnostic was unavailable. A clean summary does not certify the model. Start with `dsma_check(fit)` for a descriptive audit. Add a coefficient for ordinary lm or glm deletion. For mixed models, supply a [refitting function](deletion.html).
+
+## Counts require their own scale
+
+```{r}
+f <- glm(breaks ~ wool + tension, family=poisson(), data=warpbreaks)
+b <- dsma_check(f,term="woolB")
+summary(b)
+exp(range(b$influence$rows$estimate))
+```
+
+Exponentiation expresses the deletion range as a rate ratio at fixed tension. This range describes sensitivity to individual looms. It is not a confidence interval. Examine overdispersion before interpreting model-based uncertainty.
+
+## Translate intervals into a scientific decision
+
+```{r}
+m <- lme4::lmer(Reaction ~ Days + (Days | Subject),lme4::sleepstudy)
+rows <- dsma_fixed_tests(m,"Days")
+dsma_conclusion_map(rows,"Milliseconds per day",margin=7.3)$rows
+```
+
+The illustrative margin is 7.3 milliseconds per day in either direction. Specify a scientifically meaningful value before seeing estimates. Compare intervals only for the same population, outcome scale, direction, confidence level and target. An interval crossing a boundary gives an uncertain decision. A missing interval gives no decision.
+
+Try changing the margin in the [interactive gallery](gallery.html#practical-margin).

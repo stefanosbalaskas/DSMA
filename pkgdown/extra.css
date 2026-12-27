@@ -76,3 +76,13 @@ nav.navbar .navbar-brand:focus-visible,nav.navbar .nav-link:focus-visible{outlin
 .ds-guide-topic{color:#103d48;font-size:1.25rem;font-weight:650}
 main .ds-guide-topic[hidden],main li[hidden],main a[hidden]{display:none!important}
 @media(min-width:992px) and (max-width:1199.98px){nav.navbar .navbar-nav .nav-link{padding-inline:.32rem;font-size:.88rem}nav.navbar input[type=search]{width:8rem}}
+
+.margin27{background:#f1f8f6;padding:1.2rem;border:1px solid #a6cac4;border-radius:.9rem;color:#123740;margin:1rem 0}
+.margin27 input,.margin27 output{display:block;width:100%;margin:.6rem 0;accent-color:#00665f}
+.margin27 input:focus-visible{outline:3px solid #914421}
+.test27{padding-top:.85rem}.test27 span{float:right;font-variant-numeric:tabular-nums}
+.track27{position:relative;background:#d1e4e0;height:.6rem;margin:.5rem 0}
+.track27 i,.track27 b{position:absolute;background:#00665f;height:100%}
+.track27 b{width:3px;height:1.35rem;top:-.37rem;background:#9c380e}
+.test27 em{font-size:.9rem}
+@media(max-width:500px){.test27 span{display:block;float:none}}

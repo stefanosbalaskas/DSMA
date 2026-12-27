@@ -1,0 +1,41 @@
+---
+title: "Which participants change a repeated-measures result?"
+output: rmarkdown::html_document
+---
+
+## Keep the unit of analysis intact
+
+Each participant in sleepstudy contributes a trajectory. To ask how much one participant contributes to the estimated daily increase in reaction time, leave out every observation for that participant together.
+
+```{r, fig.width=8, fig.height=6}
+library(DSMA)
+d <- lme4::sleepstudy
+refit <- function(keep) {
+  lme4::lmer(Reaction ~ Days + (1 | Subject),data=d[keep,])
+}
+fit <- refit(seq_len(nrow(d)))
+a <- dsma_check(fit,"Days",cluster=d$Subject,refit=refit)
+plot(a)
+head(a$influence$rows[order(-abs(a$influence$rows$change)),])
+```
+
+The callback receives indices to keep. Use the same complete rows in their original fitted order. DSMA first checks the full-data coefficient. It keeps a record of failed or flagged deletion fits. Inspect failures before summarizing a range.
+
+## Compare assumptions about individual change
+
+```{r, fig.width=8, fig.height=4}
+vary <- lme4::lmer(Reaction ~ Days + (Days | Subject),d)
+a1 <- dsma_satterthwaite(fit,"Days")
+a2 <- dsma_satterthwaite(vary,"Days")
+both <- rbind(a1,a2)
+both$method <- c("Common slope","Varying slope")
+par(mar=c(4,12,2,1))
+map <- dsma_conclusion_map(both,"Milliseconds per day",margin=8,plot=TRUE)
+map$rows
+```
+
+Both fits target an average daily change. In this balanced example their estimates coincide, but slope variation widens the interval. The illustrative eight-millisecond threshold exposes that distinction. A deletion result measures dependence on particular participants. It cannot resolve which random-effects structure is scientifically defensible.
+
+## Practical checks
+
+Use a callback to repeat any data-dependent preprocessing for each fit. For a crossed experiment, repeat the audit separately by participant and by stimulus. Do not count those two sets of deletions as independent samples. Report the full coefficient, range, failed refits and any reversals together.

@@ -77,6 +77,8 @@ Read [design](design.html), [missingness](missing.html), [prediction](predict.ht
 
 [Compare mixed-model inference](inference26.html) for a fixed contrast under Gaussian sampling.
 
+[Audit an existing model](fitted-audit.html) and [investigate influence](deletion.html) before comparing decisions.
+
 ## Cite version 2.6.0
 
 Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 2.6.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25681109](https://doi.org/10.5281/zenodo.25681109)
