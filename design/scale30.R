@@ -17,7 +17,11 @@ for(n in c(144,576,2304)) for(B in c(39,199)) {
   for(k in 1:3) {
     gc(reset=TRUE)
     sec <- system.time(a <- run())[["elapsed"]]
-    peak <- sum(gc()[,6])
+    mem <- gc()
+    col <- match("max used",colnames(mem))+1L
+    stopifnot(!is.na(col),colnames(mem)[col]=="(Mb)")
+    peak <- sum(mem[,col])
+    stopifnot(peak>0,peak<8192)
     res[[length(res)+1]] <- data.frame(host,n,B,k,sec,peak_MiB=peak,object_bytes=as.numeric(object.size(a)))
   }
   cat("RESULT30",host,n,B,median(tail(do.call(rbind,res)$sec,3)),peak,"\n")
