@@ -1,0 +1,42 @@
+name: Complete comparative study
+on:
+  push:
+    paths: ['.github/workflows/release-retry29.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+      - shell: bash
+        run: |
+          python3 -m pip install pandas scipy numpy
+          R CMD INSTALL .
+          test "$(gh run view 52101742389 --json headSha --jq .headSha)" = "e43fb63b3c593b8ea24686bd18da0ced2eee8e6a"
+          gh run download 52101742389 --pattern 'comparative-*' --dir study29 --merge
+          OPENBLAS_NUM_THREADS=1 Rscript design/compare29.R 8 | tee study29/study-8.txt
+          sha256sum R/*.R design/compare29.R > study29/code-8.txt
+          for i in {1..12}; do sha256sum --quiet -c study29/code-$i.txt; done
+          sha256sum design/verify29.py > study29/python-source.txt
+          gh run download 52101931503 -n field29 -D study29
+          sha256sum --quiet -c study29/field-code.txt
+          cd study29
+          python3 ../design/verify29.py | tee findings.txt
+          zip -q ../validation29.zip *
+          cp selection.csv intervals.csv ..
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation29
+          path: |
+            validation29.zip
+            selection.csv
+            intervals.csv
