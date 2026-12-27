@@ -38,6 +38,16 @@ jobs:
           grep '^DECISION' DSMA.Rcheck/tests/decisions.Rout
           grep '^DSMA1' DSMA.Rcheck/tests/stable.Rout
           grep -q '^Status: OK' DSMA.Rcheck/00check.log
+      - name: Additional incoming checks on Windows R-devel
+        if: matrix.r == 'devel'
+        shell: bash
+        run: |
+          mkdir incoming
+          cp DSMA_*.tar.gz incoming/
+          cd incoming
+          R CMD check --as-cran --no-manual DSMA_*.tar.gz
+          grep '^Status:' DSMA.Rcheck/00check.log
+          ! grep -Eq '^Status: .*(WARNING|ERROR)' DSMA.Rcheck/00check.log || exit 1
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -45,6 +55,7 @@ jobs:
           path: |
             DSMA.Rcheck/00check.log
             DSMA.Rcheck/tests/*.Rout*
+            incoming/DSMA.Rcheck/00check.log
             DSMA_*.tar.gz
 
   evidence:
@@ -65,6 +76,7 @@ jobs:
         run: |
           R CMD INSTALL .
           Rscript design/python.R
+          Rscript design/validation24.R | tee validation24.txt
           Rscript design/benchmark.R | tee benchmarks.txt
           zip -qr benchmark23.zip benchmark23
           python3 -m pip install numpy scipy pillow openpyxl
@@ -94,6 +106,15 @@ jobs:
             empirical-native.csv
             empirical-fixture.csv
             benchmark23.zip
+            validation24.csv
+            draws24.csv.gz
+            matrix24.csv
+            interval24.csv
+            performance24.csv
+            applications24.csv
+            CO224.csv
+            Oxboys24.csv
+            validation24.txt
             population-fixture.csv
             population-native.csv
             stress22.csv
@@ -137,6 +158,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-plain-generic texlive-latex-recommended texlive-font-utils lmodern qpdf texlive-fonts-extra tidy
           R CMD build .
+          Rscript design/preflight.R | tee preflight.txt
           R CMD check --as-cran DSMA_*.tar.gz
           test -s DSMA.Rcheck/DSMA-manual.pdf
           ! grep -Eq "^Status: .*([0-9]+ WARNING|[0-9]+ ERROR)" DSMA.Rcheck/00check.log || exit 1
@@ -148,3 +170,4 @@ jobs:
             DSMA.Rcheck/00check.log
             DSMA.Rcheck/DSMA-manual.pdf
             DSMA.Rcheck/Rdlatex.log
+            preflight.txt

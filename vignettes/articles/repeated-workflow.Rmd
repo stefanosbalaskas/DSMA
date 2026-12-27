@@ -1,0 +1,42 @@
+---
+title: "From repeated measurements to a held-out comparison"
+output: rmarkdown::html_document
+---
+
+## Decide what will be new
+
+Do you need predictions for an unseen person or a later measurement from someone already observed? This example targets an unseen person. The sleepstudy data contain reaction times for 18 people. A random split of rows could put the same person in training and testing.
+
+```{r}
+library(DSMA)
+d <- lme4::sleepstudy
+dsma_dependence(d,"Subject")
+d$day2 <- d$Days^2
+rules <- list(linear="Days",curve=c("Days","day2"))
+fit <- dsma_model_compare(d,"Reaction",rules,participant="Subject",folds=3,seed=240)
+fit$tables$folds
+```
+
+## Verify the split
+
+```{r}
+p <- fit$tables$predictions
+first <- p[p$model=="linear",]
+stopifnot(all(vapply(split(first$fold,d$Subject),function(x)
+  length(unique(x))==1,logical(1))))
+wide <- as.data.frame(lapply(split(p,p$model),function(v) v$predicted))
+scores <- dsma_benchmark(d$Reaction,wide,"linear",d$Subject,"group")
+scores$tables$scores
+```
+
+## Review sensitivity
+
+```{r, fig.width=9, fig.height=4}
+dsma_panel(scores,c("benchmark_gain","benchmark_deletion"),layout=c(1,2))
+```
+
+Positive gain means lower prediction error for the curve. Each deletion removes one person's rows from scoring while holding predictions fixed. The range describes sensitivity. It cannot provide a confidence interval. For both new people and new items, supply both participant and stimulus. To model individual slopes see [population prediction](population.html).
+
+```{r, eval=FALSE}
+dsma_export(dsma_publication(scores,"New participants"),"held-out",c("html","xlsx"))
+```

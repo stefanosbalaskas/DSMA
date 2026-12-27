@@ -68,3 +68,12 @@ nav.navbar .navbar-brand:focus-visible,nav.navbar .nav-link:focus-visible{outlin
 /* Pandoc can wrap adjacent inline links in a paragraph. */
 .ds-grid>p,.ds-actions>p,.ds-choice>p{display:contents}
 .ds-example>p{margin-bottom:0}
+
+.ds-paths{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
+.ds-paths>p{display:contents}
+.ds-paths a{padding:.52rem .9rem;border:1px solid #a1c9c4;border-radius:2rem;color:#095a55;text-decoration:none;font-size:.95rem;font-weight:600}
+.ds-paths a:hover{background:#e2f5ef}
+.ds-topic{border-top:1px solid #cfe2e4;padding:.5rem 0}
+.ds-topic h2{color:#103d48;font-size:1.35rem}
+.ds-topic a{line-height:1.9}
+@media(min-width:992px) and (max-width:1199.98px){nav.navbar .navbar-nav .nav-link{padding-inline:.32rem;font-size:.88rem}nav.navbar input[type=search]{width:8rem}}

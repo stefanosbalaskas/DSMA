@@ -1,0 +1,43 @@
+---
+title: "Choose a workflow for your study"
+output: rmarkdown::html_document
+---
+
+## What do you need to decide?
+
+| Research task | Start with | Inspect before reporting |
+|---|---|---|
+| Understand the distribution | [Explore shape](workflows.html) | Zeros, support, quantile plots |
+| Compare plausible response families | [Qualify candidates](automatic.html) | Convergence, warnings, common validation rows |
+| Estimate a practical association | [Audit decisions](decision.html) | Coefficient units, common target, margin |
+| Predict for new people | [Grouped workflow](repeated-workflow.html) | Identity separation, group weights |
+| Study real zeros in dwell time | [Two-part models](zeros.html) | Distinguish absence from missing readings |
+| Handle incomplete measurements | [Missing outcomes](missing.html) | Dropout mechanism and sensitivity |
+| Plan a crossed study | [Check calibration](stress.html) | Group counts, invalid intervals, power |
+| Share reproducible results | [Export reports](publication.html) | Identifiers, uncertainty and model limitations |
+
+## Use your own data
+
+```{r, eval=FALSE}
+d <- read.csv("observations.csv")
+str(d)
+colSums(is.na(d))
+dsma_dependence(d,"participant","stimulus")
+```
+
+A participant column should identify the same person consistently across trials. Use the same stimulus identifier for every viewer who saw a given item. If either column is absent, omit that grouping argument. Avoid replacing a missing measurement with zero.
+
+## From model comparison to a plot
+
+```{r, fig.width=9, fig.height=4}
+library(DSMA)
+models <- list(weight="wt",full=c("wt","hp"))
+result <- dsma_auto(mtcars,"mpg",models,"continuous",B=49,seed=24)
+result$tables$qualification
+dsma_plots(result)
+dsma_panel(result,c("model_rmse","heldout_errors"),layout=c(1,2))
+```
+
+Review warnings before ranking. A lower prediction error does not decide which coefficient answers your scientific question. If you choose a model on these folds, assess the final choice on independent data or use [nested validation](gaze.html).
+
+[New to R and DSMA?](first-steps.html) · [Browse articles by topic](index.html) · [Open the gallery](gallery.html)

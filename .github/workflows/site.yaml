@@ -26,6 +26,19 @@ jobs:
       - run: test -s docs/index.html && test -s docs/articles/gain.html && test -s docs/articles/shape.html
       - run: test $(grep -o '<img ' docs/articles/gallery.html | wc -l) -ge 4
       - run: Rscript -e 'library(DSMA); dsma_dashboard(dsma_publication(dsma_meta(c(.1,.45,-.5,.9,.55,.3),c(.14,.16,.13,.21,.17,.12)),"Illustrative synthesis"),"docs/dashboard.html")'
+      - name: Defer offscreen article images
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for p in Path("docs/articles").glob("*.html"):
+              text=p.read_text()
+              images=list(re.finditer(r'<img\b[^>]*>',text))
+              for m in reversed(images[1:]):
+                  if 'loading=' not in m.group():
+                      text=text[:m.start()]+'<img loading="lazy" decoding="async"'+text[m.start()+4:]
+              p.write_text(text)
+          PY
       - name: Test gallery controls in Chrome
         run: |
           python3 -m http.server 8383 -d docs >/tmp/pages.log 2>&1 &
@@ -50,8 +63,8 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Verify published documentation
         run: |
-          VERSION=2.3.0
-          for page in index.html reference/index.html reference/dsma_shape.html reference/dsma_gain.html reference/dsma_screen.html reference/dsma_fit.html reference/dsma_robust.html articles/qualification.html articles/shape.html articles/gain.html reference/dsma_design.html articles/design.html reference/dsma_missing.html reference/dsma_interval.html articles/missing.html reference/dsma_conformal.html articles/predict.html reference/dsma_robustness.html articles/robustness.html reference/dsma_audit.html articles/audit.html reference/dsma_qualify.html articles/qualification-models.html reference/dsma_hierarchical.html reference/dsma_calibrate.html articles/manual.html articles/hierarchy.html articles/zeros.html articles/calibration-study.html articles/gallery.html articles/records.html articles/refitting.html articles/applications.html reference/dsma_evidence.html reference/dsma_uncertainty.html reference/dsma_decisions.html articles/decisions.html reference/dsma_components.html reference/dsma_surface.html articles/membership.html articles/policies.html articles/gaze.html reference/dsma_small.html reference/dsma_simultaneous.html articles/precision.html articles/events.html articles/incomplete.html reference/dsma_unbalanced.html articles/workflows.html reference/dsma_workflow.html reference/dsma_sparse.html articles/diagnostics.html reference/dsma_assumptions.html reference/dsma_missingness.html articles/decisions18.html reference/dsma_compare.html reference/dsma_validation.html reference/dsma_reliability.html articles/benchmark.html reference/dsma_benchmark.html articles/population.html reference/dsma_marginal.html articles/automatic.html reference/dsma_auto.html articles/decision.html reference/dsma_decision.html articles/publication.html reference/dsma_export.html reference/dsma_meta.html reference/dsma_omega.html news/index.html; do
+          VERSION=2.4.0
+          for page in index.html reference/index.html reference/dsma_shape.html reference/dsma_gain.html reference/dsma_screen.html reference/dsma_fit.html reference/dsma_robust.html articles/qualification.html articles/shape.html articles/gain.html reference/dsma_design.html articles/design.html reference/dsma_missing.html reference/dsma_interval.html articles/missing.html reference/dsma_conformal.html articles/predict.html reference/dsma_robustness.html articles/robustness.html reference/dsma_audit.html articles/audit.html reference/dsma_qualify.html articles/qualification-models.html reference/dsma_hierarchical.html reference/dsma_calibrate.html articles/manual.html articles/hierarchy.html articles/zeros.html articles/calibration-study.html articles/gallery.html articles/records.html articles/refitting.html articles/applications.html reference/dsma_evidence.html reference/dsma_uncertainty.html reference/dsma_decisions.html articles/decisions.html reference/dsma_components.html reference/dsma_surface.html articles/membership.html articles/policies.html articles/gaze.html reference/dsma_small.html reference/dsma_simultaneous.html articles/precision.html articles/events.html articles/incomplete.html reference/dsma_unbalanced.html articles/workflows.html reference/dsma_workflow.html reference/dsma_sparse.html articles/diagnostics.html reference/dsma_assumptions.html reference/dsma_missingness.html articles/decisions18.html reference/dsma_compare.html reference/dsma_validation.html reference/dsma_reliability.html articles/index.html articles/first-steps.html articles/workflow-map.html articles/repeated-workflow.html articles/stress.html articles/field-validation.html reference/dsma_stress.html articles/benchmark.html reference/dsma_benchmark.html articles/population.html reference/dsma_marginal.html articles/automatic.html reference/dsma_auto.html articles/decision.html reference/dsma_decision.html articles/publication.html reference/dsma_export.html reference/dsma_meta.html reference/dsma_omega.html news/index.html; do
             for attempt in {1..12}; do
               rm -f /tmp/page
               if curl -fsSL "https://stefanosbalaskas.github.io/DSMA/$page?rev=$GITHUB_SHA" -o /tmp/page && grep -Fq "$VERSION" /tmp/page && grep -q '<title>' /tmp/page; then

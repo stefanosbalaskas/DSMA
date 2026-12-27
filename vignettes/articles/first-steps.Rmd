@@ -1,0 +1,53 @@
+---
+title: "Your first analysis in DSMA"
+output: rmarkdown::html_document
+---
+
+## Install once
+
+Open an R console. Use R 4.1 or later. These installation lines require internet access. Check the version after installation.
+
+```{r, eval=FALSE}
+install.packages("remotes")
+remotes::install_github("stefanosbalaskas/DSMA@v2.4.0")
+```
+
+## Run an example with data included in R
+
+Does fuel economy change with car weight? A row of mtcars describes one car model. The response mpg is miles per gallon. Weight wt is recorded in thousands of pounds. Run each block in order.
+
+```{r}
+library(DSMA)
+packageVersion("DSMA")
+head(mtcars[c("mpg","wt","hp")])
+stopifnot(!anyNA(mtcars[c("mpg","wt","hp")]))
+```
+
+## Look at the outcome
+
+```{r, fig.width=8, fig.height=4}
+view <- dsma_workflow(mtcars,"mpg",families=c("norm","lnorm"),bootstrap=99)
+dsma_panel(view,c("histogram","qq"),layout=c(1,2))
+```
+
+Look for unusual observations and departures in the tails. A marginal outcome plot cannot determine the regression error distribution.
+
+## Compare two questions
+
+```{r}
+spec <- list(weight="wt",adjusted=c("wt","hp"))
+audit <- dsma_decision(mtcars,"mpg","wt",spec,margin=1,folds=3,B=49,seed=24)
+audit$tables$intervals
+audit$tables$assessment
+```
+
+Read the estimate as the change in miles per gallon per additional 1,000 pounds. The second model holds horsepower fixed. The illustrative margin is one mile per gallon. A negative interval entirely below minus one supports a decrease larger than that margin for the given specification. This observational comparison does not establish a causal effect.
+
+## Save a report
+
+```{r, eval=FALSE}
+getwd()
+dsma_export(dsma_publication(audit,"Fuel economy"),"first-report",c("html","csv"))
+```
+
+Open first-report/dashboard.html in a browser. Use a new folder for each export. If the package cannot be found, restart R and check the installation messages. If a column is missing, compare its spelling with names(mydata). For repeated people or items, follow the [grouped workflow](repeated-workflow.html). For another question, [choose a workflow](workflow-map.html).

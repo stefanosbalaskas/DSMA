@@ -1,0 +1,46 @@
+---
+title: "Do crossed intervals achieve their nominal coverage?"
+output: rmarkdown::html_document
+---
+
+## Design
+
+Each simulated matrix has one score for every person and item pair. Independent person, item and residual terms contribute to each score. The target is the population mean. The null mean is zero, the alternative is 0.5 and nominal coverage is 95 percent. Each of 12 cells uses 10,000 independent matrices. The three rules see the same draws within each cell.
+
+```{r}
+library(DSMA)
+design <- data.frame(people=c(8,24,48),items=c(6,12,24),group_sd=c(.1,1,1))
+laws <- c("normal","heavy_tail","skewed","heterogeneous")
+cells <- list()
+for(j in 1:3) for(law in laws) {
+  k <- length(cells)+1
+  d <- design[j,]
+  cells[[k]] <- dsma_stress(d$people,d$items,c(d$group_sd,d$group_sd,1),
+    law=law,B=10000,seed=2400+k)$summary
+}
+results <- do.call(rbind,cells)
+results[results$law=="normal",c("persons","items","method","invalid","coverage","type1","power")]
+```
+
+The smallest design deliberately has weak group effects. Differences across designs combine sample size and variance changes. Heavy tails use a standardized t distribution with five degrees of freedom. Skew uses centered exponential draws. Heterogeneous errors have different residual scales across people with the same average variance.
+
+## Inspect calibration and failures together
+
+```{r, fig.width=8, fig.height=5}
+colors <- c("#00665f","#a54b1a","#375c96")
+plot(NA,xlim=c(1,12),ylim=c(0,1),xlab="Scenario in simulation order",
+     ylab="Coverage among valid intervals",xaxt="n")
+axis(1,1:12)
+abline(h=.95,lty=2)
+for(j in 1:3) lines(1:12,results$coverage[seq(j,36,3)],type="b",col=colors[j],pch=15+j)
+legend("bottomright",unique(results$method),col=colors,lty=1,pch=16:18,bty="n")
+results[results$method=="crossed",c("persons","items","law","invalid","coverage","type1_mcse")]
+```
+
+The independent rule treats all cells as unrelated. The crossed rule removes the residual contribution counted twice by the two group terms. The additive t rule retains both terms and uses the smaller group count minus one as degrees of freedom. It is a heuristic. Nonpositive variance estimates produce no interval. Report their frequency alongside conditional error rates. Monte Carlo error measures the precision of the simulation estimate.
+
+## Reproduce the release experiment
+
+[Summary CSV](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.4.0/validation24.csv) · [Compressed replicate results](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.4.0/draws24.csv.gz) · [R experiment](https://github.com/stefanosbalaskas/DSMA/blob/v2.4.0/design/validation24.R)
+
+The [performance table](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.4.0/performance24.csv) measures scoring and deletion sensitivity for three prediction rules. Each timing uses three calls, repeated seven times after warm-up. Input generation and file output are excluded. Object size measures returned results, not peak memory. Timing varies by machine.

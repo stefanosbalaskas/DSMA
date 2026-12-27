@@ -1,11 +1,13 @@
 Package: DSMA
 Title: Distributional Diagnostics and Shared Membership Audits
-Version: 2.3.0
+Version: 2.4.0
 Authors@R: person("Stefanos", "Balaskas", email="s.balaskas@ac.upatras.gr", role=c("aut","cre"))
 Description: Describes empirical shape and compares paired scores with
     participant and shared item memberships under explicit weighting targets.
     Fits hierarchical and zero-inflated models, standardizes contrasts,
     assesses calibration and generates reproducible statistical reports.
+    Clustered covariance estimation follows Zeileis, Koell and Graham
+    (2020) <doi:10.18637/jss.v095.i01>.
 License: GPL-3
 Encoding: UTF-8
 Depends: R (>= 4.1.0)

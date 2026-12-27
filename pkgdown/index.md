@@ -6,7 +6,7 @@
 <p class="ds-head">Does your conclusion survive a different model?</p>
 <p>Use DSMA in R to compare models, account for repeated observations and test predictions on new people and items.</p>
 <div class="ds-actions">
-<a class="ds-action" href="articles/workflows.html">Get started →</a>
+<a class="ds-action" href="articles/first-steps.html">Get started →</a>
 <a class="ds-more" href="articles/gallery.html">Explore the gallery</a>
 </div>
 </div>
@@ -26,6 +26,13 @@
 </div>
 </div>
 
+<div class="ds-paths">
+<a href="articles/first-steps.html">First analysis</a>
+<a href="articles/workflow-map.html">Workflow finder</a>
+<a href="articles/index.html">All guides by topic</a>
+<a href="articles/stress.html">Simulation evidence</a>
+</div>
+
 ## Choose a research question
 
 <div class="ds-grid">
@@ -40,7 +47,7 @@
 ## Install in R
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.3.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.4.0")
 library(DSMA)
 fit <- dsma_auto(mtcars, "mpg", list(base="wt", adjusted=c("wt","hp")),
                  type="continuous")
@@ -51,4 +58,4 @@ fit$tables$qualification
 
 ## Cite DSMA
 
-[DSMA 2.3.0 on Zenodo](https://doi.org/10.5281/zenodo.25672197) · [All versions](https://doi.org/10.5281/zenodo.25654934)
+[Previous release 2.3.0 on Zenodo](https://doi.org/10.5281/zenodo.25672197) · [All versions](https://doi.org/10.5281/zenodo.25654934)

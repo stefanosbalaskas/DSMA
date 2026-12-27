@@ -5,6 +5,8 @@ output: rmarkdown::html_document
 
 ## Start with the decision
 
+[First time using DSMA?](first-steps.html) Run a complete example, then [choose a workflow](workflow-map.html) or [browse all topics](index.html).
+
 [Benchmark predictions](benchmark.html) compares row and group weighting, deletion sensitivity and independent software implementations.
 
 [Predict for new groups](population.html) covers random slopes, marginal means, grouped fractional outcomes and model stress tests.

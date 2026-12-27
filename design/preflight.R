@@ -1,0 +1,16 @@
+tarball <- Sys.glob("DSMA_*.tar.gz")
+stopifnot(length(tarball)==1,file.size(tarball)<10000000)
+paths <- untar(tarball,list=TRUE)
+stopifnot(!any(grepl("^DSMA/(design|docs|pkgdown|[.]github)/",paths)),
+          all(c("DSMA/DESCRIPTION","DSMA/NAMESPACE")%in%paths))
+desc <- read.dcf("DESCRIPTION")
+stopifnot(desc[1,"License"]=="GPL-3",grepl("cre",desc[1,"Authors@R"]),
+  grepl("https://",desc[1,"BugReports"]))
+cat("SOURCE",tarball,file.size(tarball),"bytes\n")
+cat("FILES",length(paths),"manual pages",sum(grepl("[.]Rd$",paths)),"\n")
+cat("EXPORTS",sum(grepl("^export[(]",readLines("NAMESPACE"))),"\n")
+catalog <- available.packages(repos="https://cloud.r-project.org",type="source",filters=list())
+stopifnot(nrow(catalog)>1000)
+cat("CRAN active case-insensitive matches:",sum(tolower(rownames(catalog))=="dsma"),"\n")
+cat("Checked",format(Sys.time(),tz="UTC"),"UTC\n")
+print(sessionInfo())

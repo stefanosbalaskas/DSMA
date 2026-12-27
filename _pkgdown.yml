@@ -7,6 +7,7 @@ template:
 reference:
 - title: Workflows and planning
   contents:
+  - dsma_stress
   - dsma_benchmark
   - dsma_marginal
   - dsma_auto
@@ -69,51 +70,70 @@ navbar:
   bg: dark
   type: dark
   structure:
-    left: [start, reference, articles, gallery, news]
+    left: [start, workflows24, reference, guides24, gallery, news]
     right: [search, github]
   components:
     start:
       text: Get started
-      href: articles/workflows.html
+      href: articles/first-steps.html
+    workflows24:
+      text: Workflows
+      href: articles/workflow-map.html
+    guides24:
+      text: Articles
+      href: articles/index.html
     gallery:
       text: Gallery
       href: articles/gallery.html
 articles:
-- title: Methods and applications
-  navbar: Methods
+- title: Start here
   contents:
-  - articles/benchmark
-  - articles/population
-  - articles/automatic
-  - articles/decision
+  - articles/first-steps
+  - articles/workflow-map
   - articles/manual
-  - articles/hierarchy
-  - articles/zeros
-  - articles/calibration-study
+  - articles/workflows
   - articles/gallery
-  - articles/records
-  - articles/decisions
-  - articles/membership
-  - articles/policies
-  - articles/gaze
+- title: End-to-end workflows
+  contents:
+  - articles/repeated-workflow
+  - articles/decision
+  - articles/audit
   - articles/publication
   - articles/decisions18
-  - articles/diagnostics
-  - articles/workflows
-  - articles/incomplete
-  - articles/precision
-  - articles/events
-  - articles/refitting
-  - articles/applications
-- title: Worked examples
-  navbar: Worked examples
+- title: Distributions and model checks
   contents:
   - articles/shape
-  - articles/gain
-  - articles/qualification
-  - articles/design
-  - articles/missing
-  - articles/predict
-  - articles/robustness
-  - articles/audit
+  - articles/automatic
+  - articles/diagnostics
   - articles/qualification-models
+  - articles/hierarchy
+  - articles/zeros
+- title: Prediction and validation
+  contents:
+  - articles/field-validation
+  - articles/benchmark
+  - articles/predict
+  - articles/gain
+  - articles/population
+  - articles/refitting
+- title: Repeated measurements and study design
+  contents:
+  - articles/design
+  - articles/membership
+  - articles/precision
+  - articles/records
+  - articles/gaze
+- title: Missing data and event times
+  contents:
+  - articles/missing
+  - articles/incomplete
+  - articles/events
+- title: Inference and simulation evidence
+  contents:
+  - articles/stress
+  - articles/calibration-study
+  - articles/qualification
+  - articles/robustness
+  - articles/decisions
+  - articles/policies
+  - articles/applications

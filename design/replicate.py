@@ -394,3 +394,66 @@ with open("empirical-native.csv") as f,open("python.csv","a") as dst:
                 print("PYTHON",name,err)
                 csv.writer(dst).writerow([name,row[metric],ref,err,1e-8])
                 assert err<1e-8
+
+# Recompute the crossed variances with explicit centering matrices.
+M=np.loadtxt('matrix24.csv',delimiter=',',skiprows=1)
+nr,nc=M.shape
+center=lambda n:np.eye(n)-np.ones((n,n))/n
+E=center(nr)@M@center(nc)
+add=M.mean(axis=1).var(ddof=1)/nr+M.mean(axis=0).var(ddof=1)/nc
+variances=[M.var(ddof=1)/M.size,add-(E*E).sum()/((nr-1)*(nc-1)*M.size),add]
+def verify24(name,rval,expected,tol=1e-8):
+    err=abs(float(rval)-expected)
+    csv.writer(dst24).writerow([name,rval,expected,err,tol])
+    assert np.isfinite(err) and err<tol,(name,rval,expected)
+    print("PYTHON",name,err)
+with open("python.csv","a") as dst24:
+    with open("interval24.csv") as f:
+        for j,row in enumerate(csv.DictReader(f)):
+            crit=stats.norm.ppf(.975) if j<2 else stats.t.ppf(.975,min(nr,nc)-1)
+            key="matrix24_"+row["method"]
+            verify24(key+"_variance",row["variance"],variances[j])
+            verify24(key+"_low",row["low"],M.mean()-crit*np.sqrt(variances[j]))
+            verify24(key+"_high",row["high"],M.mean()+crit*np.sqrt(variances[j]))
+    data24=np.loadtxt("draws24.csv.gz",delimiter=",",skiprows=1)
+    assert data24.shape==(120000,5)
+    with open("validation24.csv") as f:
+        summary24=list(csv.DictReader(f))
+    assert len(summary24)==36
+    for row in summary24:
+        sim=data24[data24[:,0]==int(row["cell"])]
+        assert len(sim)==10000
+        method=row["method"]
+        v=sim[:,{"iid":2,"crossed":3,"additive_t":4}[method]]
+        valid=v>0
+        assert int(valid.sum())==int(row["valid"])
+        crit=stats.t.ppf(.975,min(int(row["persons"]),int(row["items"]))-1) if method=="additive_t" else stats.norm.ppf(.975)
+        half=crit*np.sqrt(v[valid])
+        mu=sim[valid,1]
+        alpha=np.mean(abs(mu)>half)
+        power=np.mean(abs(mu+.5)>half)
+        for key,value in dict(type1=alpha,coverage=np.mean(abs(mu)<=half),power=power,width=2*half.mean(),
+          type1_mcse=np.sqrt(alpha*(1-alpha)/len(mu)),power_mcse=np.sqrt(power*(1-power)/len(mu))).items():
+            verify24("stress_"+row["cell"]+"_"+method+"_"+key,row[key],value)
+    with open("applications24.csv") as f:
+        app=list(csv.DictReader(f))
+    total=0
+    for name in ["CO2","Oxboys"]:
+        ident,x,y,extra,fold,linear,expanded=np.loadtxt(name+"24.csv",delimiter=",",skiprows=1).T
+        np.testing.assert_allclose(extra,np.log(x) if name=="CO2" else x*x)
+        for label,target in [("linear",linear),("expanded",expanded)]:
+            X=np.c_[np.ones(len(x)),x,extra][:,:2 if label=="linear" else 3]
+            pred=np.zeros(len(y))
+            for j in np.unique(fold):
+                test=fold==j
+                assert not set(ident[test]).intersection(ident[~test])
+                pred[test]=X[test]@np.linalg.lstsq(X[~test],y[~test],rcond=None)[0]
+            np.testing.assert_allclose(pred,target,atol=1e-8,rtol=0)
+            total+=len(y)
+            err=y-pred
+            weight=np.array([1/sum(ident==i) for i in ident])
+            avg=lambda v:np.average(v,weights=weight)
+            row,=[r for r in app if r["dataset"]==name and r["model"]==label]
+            for key,val in dict(RMSE=np.sqrt(avg(err**2)),MAE=avg(abs(err)),bias=avg(err)).items():
+                verify24("application_"+name+"_"+label+"_"+key,row[key],val)
+    print("APPLICATIONS",total,"held-out predictions")

@@ -10,6 +10,39 @@ document.addEventListener("DOMContentLoaded",()=>{
      row.querySelector("i").style.width=(values[key][i]/3.5*100)+"%";
    });
  }));
+ if(/\/articles\/(index\.html)?$/.test(location.pathname)){
+   const main=document.querySelector("main");
+   const entries=Array.from(main.querySelectorAll("a[href]")).filter(a=>/\.html$/.test(a.getAttribute("href"))&&a.textContent.trim());
+   const panel=document.createElement("div");
+   panel.className="ds-filter";
+   panel.innerHTML='<label for="guide-search">Find a guide by title or topic</label><input id="guide-search" type="search" placeholder="Try prediction or missing"><output aria-live="polite"></output>';
+   const input=panel.querySelector("input");
+   const headings=Array.from(main.querySelectorAll("h2"));
+   const groups=headings.map(h=>({h,links:[]}));
+   for(const a of entries){
+     const group=groups.filter(g=>g.h.compareDocumentPosition(a)&4).pop();
+     if(group) group.links.push(a);
+   }
+   main.querySelector("h1").parentElement.after(panel);
+   function searchGuides(){
+     const q=input.value.toLowerCase().trim();
+     let count=0;
+     for(const g of groups){
+       if(!g.links.length)continue;
+       let found=0;
+       for(const a of g.links){
+         const show=(a.textContent+" "+g.h.textContent).toLowerCase().includes(q);
+         (a.closest("li")||a).hidden=!show;
+         if(show)found++;
+       }
+       g.h.hidden=!found;
+       count+=found;
+     }
+     panel.querySelector("output").textContent=count?count+" matching guides":"No matches. Try another topic.";
+   }
+   input.addEventListener("input",searchGuides);
+   searchGuides();
+ }
  const q=document.getElementById("ds-search");
  if(!q)return;
  const list=document.getElementById("ds-links");

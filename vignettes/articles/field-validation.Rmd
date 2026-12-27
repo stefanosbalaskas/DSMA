@@ -1,0 +1,36 @@
+---
+title: "Validation on plant uptake and longitudinal growth"
+output: rmarkdown::html_document
+---
+
+## Predict uptake for an unseen plant
+
+The CO2 experiment measures uptake repeatedly for each plant at several carbon dioxide concentrations. Compare a linear trend with a model that also allows a logarithmic term. Use identical folds for both rules.
+
+```{r}
+library(DSMA)
+evaluate <- function(id,x,y,extra) {
+  d <- data.frame(id,x,y,extra)
+  rules <- list(linear="x",expanded=c("x","extra"))
+  cv <- dsma_model_compare(d,"y",rules,participant="id",folds=4,seed=240)
+  p <- cv$tables$predictions
+  wide <- as.data.frame(lapply(split(p,p$model),function(v) v$predicted))
+  dsma_benchmark(y,wide,"linear",id,"group")
+}
+plant <- as.data.frame(CO2)
+uptake <- evaluate(as.integer(plant$Plant),plant$conc,plant$uptake,log(plant$conc))
+uptake$tables$scores
+```
+
+## Predict height for an unseen adolescent
+
+The Oxboys data from nlme measure height over standardized age. Here the expanded rule adds squared age. Each adolescent contributes equally to scoring.
+
+```{r, fig.width=9, fig.height=4}
+boys <- as.data.frame(nlme::Oxboys)
+height <- evaluate(as.integer(boys$Subject),boys$age,boys$height,boys$age^2)
+height$tables$scores
+dsma_panel(height,c("benchmark_gain","benchmark_deletion"),layout=c(1,2))
+```
+
+Compare gains within each application. The two outcomes have different units. Holding out entire subjects evaluates transfer to new subjects under these study conditions. It cannot establish transport to a new study site or an extrapolated age range. The release includes the exact fold assignments, independent Python refits and [empirical scores](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.4.0/applications24.csv).

@@ -37,6 +37,16 @@ with webdriver.Chrome(options=options) as browser:
         WebDriverWait(browser,4).until(lambda b:b.execute_script("return scrollY>100"))
         assert browser.execute_script("return document.querySelector('nav.navbar').getBoundingClientRect().top>=0")
     browser.set_window_size(1366,900)
+    browser.get("http://localhost:8383/articles/index.html")
+    finder=browser.find_element(By.ID,"guide-search")
+    print("Guide index",browser.find_element(By.CSS_SELECTOR,"main").text[:750])
+    assert len(browser.find_elements(By.CSS_SELECTOR,"main h2"))>=7
+    finder.send_keys("first analysis")
+    assert browser.find_element(By.CSS_SELECTOR,'main a[href$="first-steps.html"]').is_displayed()
+    assert not browser.find_element(By.CSS_SELECTOR,'main a[href$="stress.html"]').is_displayed()
+    finder.send_keys(Keys.ESCAPE)
+    assert browser.find_element(By.CSS_SELECTOR,'main a[href$="stress.html"]').is_displayed()
+    print("Guide filter verified")
     for page in ("reference/index.html","articles/gallery.html"):
         browser.get("http://localhost:8383/"+page)
         contrast()

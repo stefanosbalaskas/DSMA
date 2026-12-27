@@ -1,3 +1,9 @@
+# DSMA 2.4.0
+
+* Estimate uncertainty in a complete crossed matrix and investigate calibration across four error distributions.
+* Add 120,000 simulated datasets, timing and memory-size benchmarks, new held-out applications and independent Python checks to release validation.
+* Start with a first-use tutorial, a workflow finder and grouped prediction guides. Browse articles by research task.
+
 # DSMA 2.3.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25672197)
