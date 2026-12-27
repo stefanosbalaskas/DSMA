@@ -17,6 +17,16 @@ plot(a)
 
 Look for a systematic curve and for changes in spread. The lower right panel measures the change in the weight coefficient when one car is left out. A large change warrants checking the car's recorded values and the population it represents. It does not justify removing that observation. These observational comparisons cannot establish a causal effect of weight.
 
+## Compare a case with a whole category
+
+```{r}
+by_cyl <- dsma_check(fit,"wt",cluster=mtcars$cyl)
+range(a$influence$rows$estimate)
+by_cyl$influence$rows
+```
+
+The weight coefficient is -3.878. Individual exclusions move it between -4.420 and -3.563. Excluding a cylinder category moves it between -5.116 and -2.561. These categories are deliberate stress tests. Removing a category changes the range of engines represented.
+
 ## Choose a diagnostic for the model
 
 | Fit | Quantity displayed | Further check |

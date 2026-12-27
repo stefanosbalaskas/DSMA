@@ -138,6 +138,7 @@ with webdriver.Chrome(options=options) as browser:
 
     slider=browser.find_element(By.ID,"limit27")
     out=browser.find_element(By.ID,"out27")
+    assert [el.text for el in browser.find_elements(By.CSS_SELECTOR,".test27 strong")]==["Wald","Satterthwaite","Kenward-Roger"]
     assert "1 of 3" in out.text,out.text
     slider.send_keys(Keys.HOME)
     assert "3 of 3" in out.text

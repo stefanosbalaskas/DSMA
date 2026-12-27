@@ -450,7 +450,7 @@ For sleepstudy, compare intervals on the same daily change in reaction time. Mov
 f27 <- lme4::lmer(Reaction~Days+(Days|Subject),lme4::sleepstudy)
 t27 <- DSMA::dsma_fixed_tests(f27,"Days")
 cat('<div class="margin27"><label for="limit27">Practical margin in ms per day</label><input id="limit27" type="range" min="0" max="15" step="0.1" value="7.3"><output id="out27" aria-live="polite"></output>')
-for(j in seq_len(nrow(t27))) cat(sprintf('<div class="test27" data-low="%.10f" data-high="%.10f"><strong>%s</strong> <span>%.2f to %.2f</span><div class="track27"><i style="left:%.4f%%;width:%.4f%%"></i><b></b></div><em></em></div>',t27$low[j],t27$high[j],t27$method,t27$low[j],t27$high[j],t27$low[j]/.15,(t27$high[j]-t27$low[j])/.15))
+for(j in seq_len(nrow(t27))) cat(sprintf('<div class="test27" data-low="%.10f" data-high="%.10f"><strong>%s</strong> <span>%.2f to %.2f</span><div class="track27"><i style="left:%.4f%%;width:%.4f%%"></i><b></b></div><em></em></div>',t27$low[j],t27$high[j],t27$method[j],t27$low[j],t27$high[j],t27$low[j]/.15,(t27$high[j]-t27$low[j])/.15))
 cat('</div>\n')
 ```
 

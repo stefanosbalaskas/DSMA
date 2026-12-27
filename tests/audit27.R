@@ -38,3 +38,11 @@ if(requireNamespace("mgcv",quietly=TRUE)) {
 }
 f <- lme4::glmer(cbind(incidence,size-incidence)~period+(1|herd),lme4::cbpp,family=binomial())
 stopifnot(nrow(dsma_check(f)$residual$rows)==56)
+
+missing <- mtcars
+missing$wt[4] <- NA
+for(action in list(stats::na.omit,stats::na.exclude)) {
+  z <- dsma_check(lm(mpg~wt,missing,na.action=action))
+  stopifnot(z$residual$omitted==1,nrow(z$residual$rows)==31,
+    any(grepl("Reconcile",z$actions$action)))
+}

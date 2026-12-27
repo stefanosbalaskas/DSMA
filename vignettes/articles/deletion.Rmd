@@ -36,6 +36,10 @@ map$rows
 
 Both fits target an average daily change. In this balanced example their estimates coincide, but slope variation widens the interval. The illustrative eight-millisecond threshold exposes that distinction. A deletion result measures dependence on particular participants. It cannot resolve which random-effects structure is scientifically defensible.
 
+## What changed when each person was excluded?
+
+The full common slope is 10.467 milliseconds per day. Across 18 deletions the slope ranges from 9.803 to 11.252. All remain positive. The uncertainty interval can nevertheless change substantially when individual slopes are allowed. The two checks answer different questions.
+
 ## Practical checks
 
 Use a callback to repeat any data-dependent preprocessing for each fit. For a crossed experiment, repeat the audit separately by participant and by stimulus. Do not count those two sets of deletions as independent samples. Report the full coefficient, range, failed refits and any reversals together.

@@ -68,7 +68,10 @@ dsma_residual_audit <- function(model) {
   stopifnot(any(keep))
   d <- data.frame(id=id[keep],fitted=as.numeric(fit[keep]),residual=as.numeric(r[keep]))
   v <- d$residual
-  list(type=type,rows=d,omitted=sum(!keep),mean=mean(v),rmse=sqrt(mean(v^2)),
+  missing <- if(k%in%c("lm","glm","gam","coxph","lme")) length(model$na.action) else 0L
+  padded <- if(k%in%c("lm","glm","gam","lme")&&inherits(model$na.action,"exclude"))
+    min(missing,sum(!keep)) else 0L
+  list(type=type,rows=d,omitted=sum(!keep)+missing-padded,mean=mean(v),rmse=sqrt(mean(v^2)),
     mae=mean(abs(v)),max_abs=max(abs(v)))
 }
 

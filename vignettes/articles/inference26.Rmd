@@ -55,3 +55,16 @@ In sleepstudy, allowing participant-specific slopes increased the standard error
 ## Reproduce the checks
 
 Use the [release evidence](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.6.0) to inspect simulation settings, benchmark fits and numerical comparisons.
+
+## How often did the bootstrap interval cover?
+
+Version 2.7.0 expands the earlier check to 100 experiments per row and 499 refits per experiment with 12 participants and six items. The incomplete panels omit one third of the assignments. The alternative adds 0.5 to the slope.
+
+| Assignment and random effects | Coverage | Null rejection | Power | Invalid refits out of 49,900 |
+|---|---:|---:|---:|---:|
+| Complete, intercepts | 96% | 4% | 55% | 29 |
+| Incomplete, intercepts | 95% | 6% | 29% | 17 |
+| Complete, slopes | 97% | 2% | 32% | 854 |
+| Incomplete, slopes | 97% | 1% | 29% | 1,134 |
+
+Monte Carlo standard errors for coverage range from 1.71 to 2.18 percentage points. The incomplete slope cell had 59 singular original fits and two original convergence flags. All trials remain in the table. Read [the results](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.7.0/calibration27.csv) alongside the [refit records](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.7.0/calibration27.zip).

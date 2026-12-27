@@ -2,7 +2,7 @@
 
 Stefanos Balaskas
 
-Software paper draft accompanying DSMA 2.6.0. This manuscript has not undergone peer review.
+Software paper draft accompanying DSMA 2.7.0. This manuscript has not undergone peer review.
 
 ## Summary
 
@@ -185,13 +185,54 @@ In sleepstudy the estimated daily increase was 10.467 ms. A random intercept mod
 
 In Penicillin the crossed intercept estimate was 22.972 with a standard error of 0.809. Satterthwaite and Kenward-Roger both gave approximately 5.49 degrees of freedom. Against an illustrative reference of 22, the Wald probability was 0.2292, the adjusted values were about 0.2785 and the bootstrap estimate was 0.2626 (1,998 valid draws). The empirical comparisons illustrate sensitivity, not a population-wide ranking of procedures.
 
+## Auditing fitted analyses in version 2.7.0
+
+A researcher may have fitted a model before encountering DSMA. The function dsma_check() accepts a fitted object and separates numerical information from residual structure and sensitivity to deletion. A missing indicator means that the check was unavailable. A fit without flags may still have the wrong mean function, dependence structure or observation model. The action list associates each warning with a suggested check. It never automatically deletes observations.
+
+Ordinary linear regression uses response residuals. Generalized, additive and supported mixed models use Pearson residuals. For a Cox model the display relates martingale residuals to the linear predictor. It cannot establish proportional hazards. For single-group structural models it displays the lower triangle of the observed covariance matrix minus its fitted counterpart, including the diagonal. These are dependent matrix entries. Summaries of their magnitudes should not be interpreted as a sample of case residuals or compared directly to regression residual scales.
+
+### Influence and practical decisions
+
+For a fixed coefficient, deletion influence is the estimate after exclusion of a unit minus the original estimate. Units may be cases or entire groups. Ordinary linear and generalized linear refits reuse the fitted design columns, offset and weights. If preprocessing itself should vary on deletion, a user-supplied callback must repeat it. For mixed models the callback receives retained row indices and must reproduce the full estimate before the deletion loop. It is the analyst's responsibility to align the analysis population, row order and coding. Failed refits remain visible. A reversal prompts review of data quality and scientific scope, without implying that removing a unit is justified.
+
+```r
+fit <- lm(mpg ~ wt + hp, data = mtcars)
+cases <- dsma_check(fit, "wt")
+groups <- dsma_check(fit, "wt", cluster = mtcars$cyl)
+range(cases$influence$rows$estimate)
+range(groups$influence$rows$estimate)
+```
+
+Holding horsepower fixed, the estimated fuel economy difference for an additional 1,000 pounds was -3.878 miles per gallon. Individual car deletions gave estimates from -4.420 to -3.563. Excluding whole cylinder categories yielded a wider range from -5.116 to -2.561. These categories define deliberate sensitivity scenarios. The ranges are not sampling intervals. In a Poisson model of warpbreaks adjusted for tension, the estimated wool B log rate contrast was -0.206 and single-observation estimates ranged from -0.235 to -0.166. In the random-intercept sleepstudy model, removing each participant in turn gave estimated increases of 9.803 to 11.252 milliseconds per day.
+
+For compatible intervals, dsma_conclusion_map() compares each lower and upper endpoint with a symmetric practical region fixed by the researcher. An interval wholly above, below or inside the region receives that label. Overlap remains uncertain and missing limits prevent a claim of agreement. A threshold of 7.3 milliseconds per day in the random-slope example places the Wald lower endpoint above the margin, while the two corrected limits cross it. This retrospective illustration shows what changes when uncertainty is adjusted. It is neither a prespecified clinical threshold nor an equivalence test.
+
+### Expanded bootstrap calibration
+
+We retained the four generating mechanisms from the earlier 30-trial exploration. Each used 12 participants and six items, a balanced assignment of the two predictor values across observed cells, Gaussian intercept standard deviations of 0.5 and residual standard deviation one. Incomplete designs excluded pairs whose indices summed to a multiple of three. The slope standard deviation was 0.4 when present. Eight random streams supplied 50 experiments apiece, two streams per cell. Each original fit generated 499 studentized refits. Power for a half-unit shift reused the null pivots under fixed-shift equivariance.
+
+| Design | Null rejection | Coverage | Monte Carlo SE of coverage | Power | Invalid refits | Singular originals |
+|---|---:|---:|---:|---:|---:|---:|
+| Complete, intercepts | 4% | 96% | 1.96 pp | 55% | 29 | 8 |
+| Incomplete, intercepts | 6% | 95% | 2.18 pp | 29% | 17 | 23 |
+| Complete, slopes | 2% | 97% | 1.71 pp | 32% | 854 | 52 |
+| Incomplete, slopes | 1% | 97% | 1.71 pp | 29% | 1,134 | 59 |
+
+Each row summarizes 100 original experiments and 49,900 attempted refits. In total 2,034 of 199,600 refits were invalid. Two original incomplete slope fits had convergence flags. We retained their results in this operating assessment and recorded these flags in the trial tables. Singular fits are separately identified and may overlap with other flags. The large fraction of singular originals in the slope scenarios limits interpretation of apparent coverage. A one- or two-point departure from 95% coverage is within the scale of Monte Carlo uncertainty. Increasing the inner count reduces simulation noise for an individual test, whereas additional independent outer trials are needed for more precise calibration estimates.
+
+### Numerical verification and limits
+
+Python solves the ordinary regression by least squares and the Poisson score equations by numerical root finding. It independently computes fitted values, residuals and deletion contrasts. The balanced common time grid in sleepstudy permits a separate centered least-squares slope calculation after every participant deletion. These 476 comparisons cover specific examples. The calibration verifier recomputes 1,600 counts, probabilities and coverage indicators from saved R pivots. It shares the simulated outcomes and cannot independently verify every refit. The expanded run used the existing bootstrap engine before the audit interface was added. The release workflow checks its input file hashes against the tagged source.
+
 ## Reproducibility and availability
 
-The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.6.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
+The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.7.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
 
 Reproduce the fixed-mask experiment with `Rscript design/validation25.R`. The release supplies validation25.csv, draws25.csv.gz, fixture25.csv and interval25.csv. Run the evidence job in .github/workflows/check.yaml for the full R and Python dependency sequence and empirical fixtures. The calibration design uses seeds 2501 through 2527. The software is available under GPL-3 and versioned archives are linked from the release.
 
 The new evidence is in study26-grid.zip and study26-1.zip through study26-4.zip. From the repository root run `Rscript design/validation26.R` and `Rscript design/bootstrap26.R 1` through task 4 in separate working copies. The inference26 job in .github/workflows/check.yaml preserves the exact commands, software environment and Python verification. The scripts use data distributed with lme4.
+
+The version 2.7.0 release includes audit27.zip, calibration27.zip and calibration27.csv. Run design/audit27.R and then run design/audit27.py from the audit27 output directory. The release-calibration27 workflow runs design/bootstrap27.R in isolated working directories for shards one through eight and consolidates their results with design/aggregate27.py. Source hashes, simulation logs and trial-level results accompany the calibration tables.
 
 ## Selected methods and software references
 
