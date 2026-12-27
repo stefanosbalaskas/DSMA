@@ -1,5 +1,6 @@
 \name{dsma_inference_compare}
 \alias{dsma_matching}
+\alias{dsma_matching_plot}
 \alias{dsma_matching_compare}
 \alias{dsma_matching_sensitivity}
 \alias{dsma_satterthwaite}
@@ -20,6 +21,8 @@
 \description{Select disjoint observations or compare procedures for a fixed linear contrast in a Gaussian mixed model.}
 \usage{
 dsma_matching(mask,method=c("maximum" ,"greedy","weighted"),
+  weights=NULL)
+dsma_matching_plot(mask,method=c("maximum","greedy","weighted"),
   weights=NULL)
 dsma_matching_compare(mask,weights=NULL)
 dsma_matching_sensitivity(x,B=99L,level=.95,seed=1L)
@@ -68,7 +71,7 @@ Wald uses a normal reference. Satterthwaite uses lmerTest and Kenward-Roger uses
 The parametric bootstrap draws new random effects and errors using fitted variances. It shifts simulated fixed means onto the null, refits the same model and compares absolute studentized contrasts. This is a plug-in test. Equal-tailed bootstrap t limits use the empirical signed pivots. The two-sided absolute test and asymmetric interval can differ. The corrected p-value adds one to numerator and denominator. Exact binomial limits concern the exceedance probability among valid draws. Nonconverged refits and errors are excluded and counted. Singular converged refits are retained and flagged. At least two valid draws are required.
 Staged calibration repeats simulations at the specified sizes with the same seed. Bonferroni-adjusted limits allow stopping when the Monte Carlo interval excludes the test threshold. The precision guarantee concerns simulation error only. Use fixed sizes for interval estimation. Large simulations can require substantial memory.
 }
-\value{Matching returns indices, comparison counts or repeated subsets and intervals. Fixed tests return data frames. The fit audit reports singularity, convergence and dropped columns. Bootstrap tests return draws, failure counts, precision and endpoints. Calibration adds a history. Bootstrap helpers return a precision table, two endpoints or a count table. Inference comparison returns rows, fit and bootstrap information. Plotting returns rows invisibly. Reporting adds agreement and review flags.}
+\value{The matching plot invisibly returns selected indices. Matching returns indices, comparison counts or repeated subsets and intervals. Fixed tests return data frames. The fit audit reports singularity, convergence and dropped columns. Bootstrap tests return draws, failure counts, precision and endpoints. Calibration adds a history. Bootstrap helpers return a precision table, two endpoints or a count table. Inference comparison returns rows, fit and bootstrap information. Plotting returns rows invisibly. Reporting adds agreement and review flags.}
 \examples{
 dsma_matching_compare(matrix(TRUE, 4, 3))
 m <- lme4::lmer(Reaction ~ Days + (1 | Subject), lme4::sleepstudy)

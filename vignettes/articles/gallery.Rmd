@@ -421,3 +421,14 @@ DSMA::dsma_inference_plot(a26)
 ```
 
 Points represent the same change in reaction time per day. The vertical line marks an illustrative eight-millisecond reference. The bootstrap uses only 99 refits for this illustration. [Inspect assumptions and precision](inference26.html).
+
+## Can another assignment retain more pairs?
+
+```{r matching26, fig.width=8, fig.height=4}
+mask26 <- matrix(as.logical(c(1,0,1,1,0,1,1,0,1,1,0,0,1,0,0,0)),4,byrow=TRUE)
+par(mfrow=c(1,2),mar=c(4,4,3,1))
+DSMA::dsma_matching_plot(mask26,"greedy")
+DSMA::dsma_matching_plot(mask26,"maximum")
+```
+
+Teal diamonds mark retained pairs. All four people and items can be represented exactly once. The result depends on the assignment graph.

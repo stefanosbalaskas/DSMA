@@ -2,7 +2,7 @@
 
 Stefanos Balaskas
 
-Software paper draft accompanying DSMA 2.5.0. This manuscript has not undergone peer review.
+Software paper draft accompanying DSMA 2.6.0. This manuscript has not undergone peer review.
 
 ## Summary
 
@@ -144,13 +144,60 @@ In the CO2 experiment, holding out plants by identity reduced the risk of testin
 
 The dense fixed-mask routine accepts up to 1,000 observed pairs. It does not address repeated trials in one cell, informative assignment, correlated random slopes or arbitrary heterogeneity. Researchers should prespecify variance scenarios and avoid selecting the interval after seeing which excludes zero. The contribution of this implementation is a common audit of competing rules, their failure frequencies and sensitivity to design. The component identities and Student pivot use established statistical arguments.
 
+## From subset choice to inference on fixed contrasts
+
+### Maximum matching and the role of assignment
+
+For a fixed incidence graph, let each observed edge carry a decision variable between zero and one. Maximizing their sum subject to a capacity of one at every vertex solves the disjoint subset problem. Multiplying the item rows of the bipartite incidence matrix by minus one gives a directed incidence matrix. Total unimodularity and integer capacities imply integral vertices. DSMA uses lpSolve and checks integrality and absence of repeated identities. For secondary edge preferences, normalize weights to lie between minus one and one and add twice the smaller vertex count plus one to each objective coefficient. One additional edge dominates the largest possible secondary score difference. Users must prespecify weights independently of responses.
+
+For example, consider four people with respective item sets {1,3,4}, {2,3}, {1,2} and {1}. The degree-based greedy rule retains three pairs. Assigning items 4, 3, 2 and 1 in person order retains all four. Optimizing cardinality need not optimize power under heterogeneity. Different optima reuse observations, so their distribution describes sensitivity to subset choice. It does not provide independent repeated evidence.
+
+### Inference for a common linear contrast
+
+For Gaussian mixed models fitted by restricted likelihood, let the target be a fixed coefficient contrast L beta and the null value be h. The workflow retains one fitted model and one design matrix. Wald uses the estimated fixed-effect covariance with a normal reference. Satterthwaite inference uses lmerTest. Kenward-Roger inference uses the adjusted covariance and denominator degrees of freedom from pbkrtest. These are integrations of existing methods. Agreement with the corresponding package calls checks the interface. With several contrasts, DSMA reports Holm-adjusted probabilities separately within each procedure. Confidence limits remain pointwise.
+
+For parametric calibration, simulate new random effects and errors using the fitted variance parameters. Subtract X L' (L beta_hat - h)/(L L') from the simulated response. This enforces the null while retaining the fitted nuisance covariance. In a Gaussian linear model the studentized contrast is invariant to fixed shifts orthogonal to the target. For every refit compute the signed contrast relative to h divided by its estimated standard error. The two-sided estimate divides one plus the number of absolute statistics at least as large as observed by one plus the number of valid replicates. The equal-tailed interval reverses the signed pivot quantiles around the observed estimate. It need not agree exactly with the absolute test.
+
+This calculation differs from a nested likelihood-ratio bootstrap. We include a separate maximum-likelihood comparison of sleepstudy models using PBmodcomp. Converged singular fits remain in the studentized calculation, with their frequency displayed. Nonconverged refits and errors are recorded and excluded. Precision intervals condition on valid draws. With K prespecified looks, each exact binomial interval uses error probability alpha/K. The union bound protects the sequence of precision assessments without requiring independent looks. This controls Monte Carlo error in estimating the plug-in tail probability, without guaranteeing nominal sampling error in the original study.
+
+### Validation design
+
+The matching grid combines five participant counts (8, 12, 24, 48, 96), four item counts (4, 6, 12, 24), four assignment patterns, four common intercept standard deviations (0, 0.1, 0.5, 1), three standardized laws (normal, t with five degrees of freedom and centered exponential), two person slope settings and two assignment mechanisms. The target is the marginal mean at covariate value one. The independent random slope, when present, contributes a standard deviation of 0.4. The residual standard deviation is one. The grid evaluates the null and a shift of 0.5 on paired samples. It generates scores only on the union of selected edges.
+
+Each of the 3,840 scenarios has 1,000 replications. The two assignment policies reuse the latent draws. The informative stress condition allocates larger person effects to rows with larger counts when counts differ. Equal-count schedules serve as controls. This deliberately extreme selection violates the fixed-assignment assumption. Sparse blocks include a graph designed to challenge the greedy algorithm. Patterns need not contain every nominal item. Their relative frequency is a design choice and cannot estimate prevalence in practice.
+
+A separate series of 120 Gaussian-model fits varies the generating law, intercept variance, assignment and random slope. Implementation comparisons use lmerTest contrast tables. A second 120 experiments use 12 people and six items with complete or incomplete assignment, with or without random slopes. Each uses 99 inner bootstrap refits. With only 30 experiments per cell these are stress checks. Even at a true rejection rate of 5%, the standard error of a cell proportion is about four percentage points. The empirical bootstrap uses 1,999 refits per data set. Python independently solves maximum matching with SciPy and minimizes the profiled fixed-effect restricted likelihood by dense Cholesky factorization for the two reference fits. It checks simulated decisions from saved R pivots.
+
+### Results from the assignment and inference checks
+
+Maximum matching improved cardinality on seven of the 80 prespecified graphs. Six improvements occurred in sparse blocks and one in an uneven design. On the 24 by 24 sparse graph, the maximum was 24 versus 18 greedy pairs. On most graphs, both rules retained the same number. Assignment selection driven by latent responses can bias either subset. More pairs cannot remove selection bias. For the targeted mixed fits, one cyclic item per person augments the sparse graph to allow a random slope with residual degrees of freedom.
+
+| Bootstrap design | Null rejections | Intervals covering zero | Rejections at shift 0.5 | Invalid refits |
+|---|---:|---:|---:|---:|
+| Complete, intercepts | 2/30 | 25/30 | 7/30 | 5/2970 |
+| Incomplete, intercepts | 2/30 | 28/30 | 7/30 | 1/2970 |
+| Complete, random slopes | 2/30 | 26/30 | 11/30 | 7/2970 |
+| Incomplete, random slopes | 0/30 | 29/30 | 4/30 | 69/2970 |
+
+The 120 trials yielded 82 invalid refits among 11,880 attempts. The original model was singular in 44 trials. The table retains these trials. The absolute test uses a strict threshold below 0.05. Its rejection rate need not equal one minus the equal-tailed interval coverage. The observed 25/30 coverage in the first cell warrants further investigation before using small inner runs for inference.
+
+In sleepstudy the estimated daily increase was 10.467 ms. A random intercept model gave an estimated standard error of 0.804 ms and 161 denominator degrees of freedom for both corrections. Allowing subject-specific slopes increased the standard error to 1.546 ms and reduced the corrected degrees of freedom to approximately 17. Against an illustrative 8 ms null, the Wald probability was 0.1105, the two adjusted probabilities were 0.1289 and the bootstrap estimate was 0.1408 (1,988 valid draws). Changing the random structure altered precision more than switching between the two degrees-of-freedom corrections.
+
+In Penicillin the crossed intercept estimate was 22.972 with a standard error of 0.809. Satterthwaite and Kenward-Roger both gave approximately 5.49 degrees of freedom. Against an illustrative reference of 22, the Wald probability was 0.2292, the adjusted values were about 0.2785 and the bootstrap estimate was 0.2626 (1,998 valid draws). The empirical comparisons illustrate sensitivity, not a population-wide ranking of procedures.
+
 ## Reproducibility and availability
 
-The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.5.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
+The [repository](https://github.com/stefanosbalaskas/DSMA) provides source, tests and build instructions under GPL-3. The [release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.6.0) provides the checked source and machine-readable evidence. Run `dsma_crosscal(B = 10000, seed = 706)` to reproduce the crossed experiment. The [manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) describes further analyses and the limitations of individual procedures. Replay files may contain identifiable data and executable functions.
 
 Reproduce the fixed-mask experiment with `Rscript design/validation25.R`. The release supplies validation25.csv, draws25.csv.gz, fixture25.csv and interval25.csv. Run the evidence job in .github/workflows/check.yaml for the full R and Python dependency sequence and empirical fixtures. The calibration design uses seeds 2501 through 2527. The software is available under GPL-3 and versioned archives are linked from the release.
 
+The new evidence is in study26-grid.zip and study26-1.zip through study26-4.zip. From the repository root run `Rscript design/validation26.R` and `Rscript design/bootstrap26.R 1` through task 4 in separate working copies. The inference26 job in .github/workflows/check.yaml preserves the exact commands, software environment and Python verification. The scripts use data distributed with lme4.
+
 ## Selected methods and software references
+
+* Kuznetsova A, Brockhoff PB, Christensen RHB (2017). lmerTest Package: Tests in Linear Mixed Effects Models. Journal of Statistical Software. https://doi.org/10.18637/jss.v082.i13
+* Halekoh U, Højsgaard S (2014). A Kenward-Roger Approximation and Parametric Bootstrap Methods for Tests in Linear Mixed Models. Journal of Statistical Software. https://doi.org/10.18637/jss.v059.i09
+* Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods. https://doi.org/10.3758/s13428-016-0809-y
 
 * Bates D, Mächler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software. https://doi.org/10.18637/jss.v067.i01
 * Brooks ME et al. (2017). glmmTMB balances speed and flexibility among packages for zero-inflated generalized linear mixed modeling. The R Journal. https://doi.org/10.32614/RJ-2017-066

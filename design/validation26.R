@@ -12,7 +12,7 @@ pattern26 <- function(n,m,kind) {
   j <- col(grid)
   switch(kind,balanced=grid,uneven=(i+2*j)%%5!=0,
     sparse=((i-1)%/%4)%%ceiling(m/4)==(j-1)%/%4 &
-      matrix(trap[cbind((i-1)%%4+1,(j-1)%%4+1)]>0,n,m),
+      matrix(trap[cbind((as.vector(i)-1)%%4+1,(as.vector(j)-1)%%4+1)]>0,n,m),
     severe=i<=2 | j==1 | (i+j*3)%%17==0)
 }
 gr <- expand.grid(n=c(8,12,24,48,96),m=c(4,6,12,24),
@@ -24,8 +24,10 @@ for(g in seq_len(nrow(gr))) {
   m <- gr$m[g]
   mask <- pattern26(n,m,gr$pattern[g])
   pick <- lapply(c("greedy","maximum"),function(method) dsma_matching(mask,method))
-  edges[[g]] <- data.frame(id=g,n,m,i=row(mask)[mask],j=col(mask)[mask],
+  edges[[g]] <- data.frame(id=g,n,m,pattern=gr$pattern[g],i=row(mask)[mask],j=col(mask)[mask],
     greedy=nrow(pick[[1]]),maximum=nrow(pick[[2]]))
+  if(gr$pattern[g]=="sparse" && n==m)
+    stopifnot(nrow(pick[[2]])==n,nrow(pick[[1]])==3*n/4)
   stopifnot(nrow(pick[[2]])>=nrow(pick[[1]]),nrow(pick[[1]])>1)
   for(s in c(0,.1,.5,1)) for(law in c("normal","heavy","skew"))
     for(slope in c(FALSE,TRUE)) {
@@ -77,6 +79,7 @@ for(k in 1:120) {
   n <- 24
   m <- 12
   mask <- pattern26(n,m,pattern)
+  if(pattern=="sparse") mask <- mask | (row(mask)+col(mask))%%m==0
   d <- data.frame(person=factor(row(mask)[mask]),item=factor(col(mask)[mask]))
   d$x <- sample(rep(c(-.5,.5),length.out=nrow(d)))
   d$y <- s*draw(n,law)[as.integer(d$person)]+s*draw(m,law)[as.integer(d$item)]+
@@ -99,6 +102,8 @@ for(k in 1:120) {
 out <- do.call(rbind,fits)
 write.csv(out,"fits.csv",row.names=FALSE)
 print(table(out$error))
+cat("FITSTATUS26",sum(out$singular[out$method=="Wald"],na.rm=TRUE),
+    sum(out$convergence[out$method=="Wald"],na.rm=TRUE),"\n")
 cat("FITS26",sum(out$method=="Wald",na.rm=TRUE),"of 120\n")
 stopifnot(sum(out$method=="Wald",na.rm=TRUE)>=108,!any(grepl("not TRUE",out$error)))
 # The two empirical fixtures have different covariance structures.

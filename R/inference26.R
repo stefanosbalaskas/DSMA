@@ -230,3 +230,14 @@ dsma_df_diagnostics <- function(model,term) {
   data.frame(method=a$method,df=a$df,se_ratio=a$se/a$se[1],
     width_ratio=(a$high-a$low)/(a$high[1]-a$low[1]),singular=lme4::isSingular(model))
 }
+
+dsma_matching_plot <- function(mask,method=c("maximum","greedy","weighted"),weights=NULL) {
+  method <- match.arg(method)
+  z <- dsma_matching(mask,method,weights)
+  edge <- which(mask,arr.ind=TRUE)
+  graphics::plot(edge[,2],edge[,1],xlim=c(.5,ncol(mask)+.5),ylim=c(nrow(mask)+.5,.5),
+    pch=16,col="#B1C6CB",xlab="Item",ylab="Participant",
+    main=paste(method,"matching |",nrow(z),"of",sum(mask)))
+  graphics::points(z$item,z$person,pch=18,cex=1.5,col="#00665F")
+  invisible(z)
+}

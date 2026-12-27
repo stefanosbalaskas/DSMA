@@ -15,6 +15,13 @@ if sys.argv[1]=="grid":
         rows=[r for r in edges if int(r["id"])==g]
         a=np.zeros((int(rows[0]["n"]),int(rows[0]["m"])))
         for r in rows: a[int(r["i"])-1,int(r["j"])-1]=1
+        n,m=a.shape
+        i,j=np.indices((n,m))
+        block=np.array([[1,0,1,1],[0,1,1,0],[1,1,0,0],[1,0,0,0]])
+        expected={"balanced":np.ones_like(a),"uneven":(i+2*j+3)%5!=0,
+            "sparse":((i//4)%((m+3)//4)==j//4)*block[i%4,j%4],
+            "severe":(i<2)|(j==0)|((i+3*j+4)%17==0)}
+        np.testing.assert_array_equal(a,expected[rows[0]["pattern"]])
         size=sum(sparse.csgraph.maximum_bipartite_matching(sparse.csr_matrix(a))>=0)
         verify("max_"+str(g),rows[0]["maximum"],size,0)
         gain+=int(rows[0]["greedy"])<size

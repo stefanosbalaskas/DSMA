@@ -20,3 +20,11 @@ d <- dsma_contrast_inference(fit,rbind(c(0,1),c(1,5)))
 stopifnot(all(d$holm>=d$p),nrow(d)==6,
   nrow(dsma_boot_calibrate(fit,"Days",c(3,5),rhs=s$estimate)$history)==1,
   inherits(try(dsma_fixed_tests(fit,"bad"),silent=TRUE),"try-error"))
+stopifnot(nrow(dsma_matching_plot(mask))==4)
+for(code in 1:511) {
+  graph <- matrix(as.logical(intToBits(code)[1:9]),3)
+  a <- dsma_matching(graph)
+  full <- any(vapply(list(c(1,2,3),c(1,3,2),c(2,1,3),c(2,3,1),c(3,1,2),c(3,2,1)),
+    function(j) all(graph[cbind(1:3,j)]),logical(1)))
+  stopifnot((nrow(a)==3)==full)
+}

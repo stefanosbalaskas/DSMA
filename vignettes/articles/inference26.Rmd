@@ -46,6 +46,12 @@ dsma_matching(mask)
 
 Matching answers a separate question about a common mean in crossed data. Here an optimal assignment keeps four observations where the greedy rule retains three. It can still discard substantial information. A randomized sensitivity analysis should use design weights independent of outcomes. Overlapping matches cannot be pooled as independent samples. See the [fixed assignment example](masked.html) for the assumptions.
 
+## Read the release results
+
+On seven of 80 example graphs, maximizing cardinality kept more pairs. Six came from deliberately difficult sparse blocks. In the 24 by 24 sparse example, selection rose from 18 to 24 pairs. The match count cannot resolve informative assignment.
+
+In sleepstudy, allowing participant-specific slopes increased the standard error for Days from about 0.80 to 1.55 milliseconds per day. The Satterthwaite degrees of freedom fell from 161 to about 17. Examine the random structure before choosing a reference distribution.
+
 ## Reproduce the checks
 
 Use the [release evidence](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.6.0) to inspect simulation settings, benchmark fits and numerical comparisons.
