@@ -39,6 +39,12 @@ results[results$method=="crossed",c("persons","items","law","invalid","coverage"
 
 The independent rule treats all cells as unrelated. The crossed rule removes the residual contribution counted twice by the two group terms. The additive t rule retains both terms and uses the smaller group count minus one as degrees of freedom. It is a heuristic. Nonpositive variance estimates produce no interval. Report their frequency alongside conditional error rates. Monte Carlo error measures the precision of the simulation estimate.
 
+## What the simulations show
+
+With 48 people, 24 items and normal effects, treating all 1,152 scores as independent produced 29.62% coverage. The crossed rule reached 94.54% and the additive t rule reached 95.73%. At the simulated shift of 0.5, power was 51.84% for the crossed rule and 46.99% for the additive t rule.
+
+The small, weak-effect normal design shows why the failure count matters. The crossed rule returned no interval in 877 of 10,000 runs. Among the remaining 9,123 runs, coverage was 87.94%. The additive t rule covered 99.56% of the time but detected the shift in only 43.72% of runs. A researcher planning a small study should vary both group counts and plausible variance components before choosing an interval.
+
 ## Reproduce the release experiment
 
 [Summary CSV](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.4.0/validation24.csv) · [Compressed replicate results](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.4.0/draws24.csv.gz) · [R experiment](https://github.com/stefanosbalaskas/DSMA/blob/v2.4.0/design/validation24.R)

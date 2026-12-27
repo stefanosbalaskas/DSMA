@@ -33,4 +33,8 @@ height$tables$scores
 dsma_panel(height,c("benchmark_gain","benchmark_deletion"),layout=c(1,2))
 ```
 
+## Does the extra term help?
+
+In the release folds, adding log concentration lowered plant uptake RMSE from 10.128 to 9.179. Adding squared age changed height RMSE from 8.122 to 8.118, while mean absolute error rose from 6.231 to 6.233. For growth, the preferred model depends on the loss function and the difference is small on both measures.
+
 Compare gains within each application. The two outcomes have different units. Holding out entire subjects evaluates transfer to new subjects under these study conditions. It cannot establish transport to a new study site or an extrapolated age range. The release includes the exact fold assignments, independent Python refits and [empirical scores](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.4.0/applications24.csv).
