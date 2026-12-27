@@ -1,0 +1,52 @@
+name: Distribution validation 30
+on:
+  push:
+    paths: ['.github/workflows/release-trials30.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trials:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - task: 1
+            os: ubuntu-latest
+          - task: 2
+            os: ubuntu-latest
+          - task: 3
+            os: ubuntu-latest
+          - task: 4
+            os: ubuntu-latest
+          - task: 5
+            os: ubuntu-latest
+          - task: 6
+            os: ubuntu-latest
+          - task: Linux
+            os: ubuntu-latest
+          - task: Mac
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+      - shell: bash
+        run: |
+          R CMD build .
+          mkdir fresh out
+          R CMD INSTALL -l fresh DSMA_*.tar.gz
+          task=${{ matrix.task }}
+          if [[ "$task" == Linux || "$task" == Mac ]]; then script=scale30; else script=validation30; fi
+          Rscript --vanilla -e '.libPaths(c("fresh",.libPaths())); source(commandArgs(TRUE)[2])' "$task" "design/$script.R" | tee out/session-field-$task.txt
+          shasum -a 256 R/*.R design/$script.R > out/field-$task.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: field30-${{ matrix.task }}
+          path: out/
