@@ -44,7 +44,7 @@ nav.navbar input[type=search]::placeholder{color:#526879}
 .ds-bar:last-child i{background:#355f91}
 .ds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.2rem 0 2.4rem}
 .ds-grid a{padding:1.2rem;border:1px solid #ccdcdf;border-radius:.85rem;display:block;text-decoration:none;color:#104b50;background:white}
-.ds-grid a b:after{content:" ↗";color:#10766c}
+.ds-grid a b:after{content:" →";color:#10766c}
 .ds-grid span{display:block;color:#425868;font-size:.96rem;margin-top:.4rem}
 .ds-grid a:hover{background:#f1faf8;border-color:#117065}
 @media(max-width:991.98px){.ds-hero{grid-template-columns:1fr}.ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -64,3 +64,7 @@ nav.navbar.fixed-top{transform:none!important}
 .template-home .row>main{margin-top:4.2rem}
 nav.navbar .navbar-brand:focus-visible,nav.navbar .nav-link:focus-visible{outline:3px solid #ffca76}
 @media(min-width:992px) and (max-width:1199.98px){nav.navbar .navbar-nav .nav-link{font-size:.92rem;padding-inline:.42rem}nav.navbar input[type=search]{width:10rem}}
+
+/* Pandoc can wrap adjacent inline links in a paragraph. */
+.ds-grid>p,.ds-actions>p,.ds-choice>p{display:contents}
+.ds-example>p{margin-bottom:0}

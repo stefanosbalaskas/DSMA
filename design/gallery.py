@@ -26,6 +26,9 @@ with webdriver.Chrome(options=options) as browser:
         contrast()
         print("Header / intro dimensions",browser.find_element(By.CSS_SELECTOR,"nav.navbar").rect,browser.find_element(By.CSS_SELECTOR,".ds-hero").rect)
         assert browser.execute_script("const r=document.querySelector('.ds-hero').getBoundingClientRect();return r.top>=document.querySelector('nav.navbar').getBoundingClientRect().bottom && r.top<120 && r.width>innerWidth*.8")
+        cards=browser.find_elements(By.CSS_SELECTOR,".ds-grid a")
+        assert len({c.rect["x"] for c in cards})==3 and len({c.rect["y"] for c in cards})==2,[c.rect for c in cards]
+        print("Verified three desktop columns and two rows",width)
         browser.find_element(By.CSS_SELECTOR,'[data-score="MAE"]').click()
         assert [x.text for x in browser.find_elements(By.CSS_SELECTOR,".ds-bar b")]==["1.27","0.98"]
         browser.find_element(By.CSS_SELECTOR,'[data-score="RMSE"]').click()
@@ -97,7 +100,7 @@ with webdriver.Chrome(options=options) as browser:
     browser.execute_cdp_cmd("Emulation.setDeviceMetricsOverride",dict(width=320,height=820,deviceScaleFactor=1,mobile=True))
     browser.get("http://localhost:8383/index.html")
     cards=browser.find_elements(By.CSS_SELECTOR,".ds-grid a")
-    assert len(cards)==6
+    assert len(cards)==6 and len({c.rect['x'] for c in cards})==1
     toggle=browser.find_element(By.CSS_SELECTOR,".navbar-toggler")
     toggle.click()
     WebDriverWait(browser,5).until(lambda b:b.find_elements(By.CSS_SELECTOR,"#navbar.show"))
