@@ -27,8 +27,9 @@ jobs:
           }
           collect 52176752972 dec8f58826828c59a2c6c2234473b6e1789abda6 'outer-*'
           test "$(gh run view 52176989353 --json headSha --jq .headSha)" = "bc036d245c4d2d7549a962b373b8e7fd3ee22010"
+          collect 52177744176 f0521dcedb77021236b4caca9baca86ab8363cb1 'field30-*'
           mkdir pooled
-          for i in 1 2 4 5 6 Linux Mac; do gh run download 52176989353 -n field30-$i -D pooled; done
+          for i in 1 2 4 5 6; do gh run download 52176989353 -n field30-$i -D pooled; done
           for i in {1..100}; do
             if [[ "$(gh run view 52177401730 --json status --jq .status)" == completed ]]; then break; fi
             sleep 15
