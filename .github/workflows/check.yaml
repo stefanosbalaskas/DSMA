@@ -178,3 +178,38 @@ jobs:
             DSMA.Rcheck/Rdlatex.log
             DSMA_*.tar.gz
             preflight.txt
+
+  inference26:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [grid, 1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+      - name: Matched design grid and targeted bootstrap trials
+        shell: bash
+        run: |
+          R CMD INSTALL .
+          python3 -m pip install numpy scipy
+          task=${{ matrix.task }}
+          if [[ "$task" == grid ]]; then
+            Rscript design/validation26.R | tee results.txt
+            cd study26
+          else
+            Rscript design/bootstrap26.R "$task" | tee results.txt
+            cd boot26
+          fi
+          python3 ../design/verify26.py "$task" | tee -a ../results.txt
+          zip -q "../study26-$task.zip" *.csv ../results.txt -j
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study26-${{ matrix.task }}
+          path: study26-*.zip
