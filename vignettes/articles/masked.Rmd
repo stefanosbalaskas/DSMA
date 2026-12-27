@@ -39,4 +39,16 @@ res$summary
 
 Read the invalid count first. Coverage and power use only valid intervals. Compare the power at a prespecified shift with the false positive rate. Repeat with plausible variance components and error laws before choosing a rule. The dense implementation requires positive residual degrees of freedom and at most 1,000 observed pairs.
 
+## Results for uneven assignment
+
+In the eight-person, six-item design, person i received items 1 through 2 + (i modulo 5), giving 32 observed pairs. The Gaussian simulation with both intercept standard deviations set to 0.1 used seed 2513. The target coverage was 95% and the alternative shifted the mean by 0.5.
+
+| Rule | Scores used | Invalid per 10,000 | Conditional coverage | Conditional power |
+|---|---:|---:|---:|---:|
+| Raw moments | 32 | 1,776 | 89.13% | 68.00% |
+| Nonnegative components | 32 | 0 | 97.00% | 60.55% |
+| Disjoint subset | 6 | 0 | 95.14% | 16.58% |
+
+Only 8,224 raw intervals entered the conditional estimates. The Monte Carlo standard errors for coverage were approximately 0.34, 0.17 and 0.22 percentage points, respectively. Matching retained less than one fifth of the observations. Its low power illustrates why protecting coverage by discarding shared observations can be expensive. With both intercept standard deviations increased to one, projection yielded 91.06% coverage and matching yielded 95.12%. The nonnegative constraint alone therefore does not ensure calibration. These scenarios do not support automatic switching after an invalid result.
+
 [Study data](https://github.com/stefanosbalaskas/DSMA/releases/download/v2.5.0/validation25.csv) · [Study code](https://github.com/stefanosbalaskas/DSMA/blob/v2.5.0/design/validation25.R) · [Complete design comparison](stress.html)

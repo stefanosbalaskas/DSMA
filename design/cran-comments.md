@@ -10,7 +10,7 @@ DSMA provides distributional diagnostics and sensitivity analyses for studies wi
 
 ## Results
 
-Use the attached cran-check.txt and Windows incoming log for the candidate version. An initial submission can produce the incoming feasibility NOTE for a new package. The package has no previous CRAN release. The external Monte Carlo study and website examples run separately to keep the submission compact.
+Both incoming checks reported 0 errors, 0 warnings and 1 NOTE (New submission). The three standard checks returned Status OK. The active and archived CRAN package listings contained no case-insensitive match for DSMA. See cran-check.txt, windows-incoming.txt and preflight.txt. The package has no previous CRAN release. The external Monte Carlo study and website examples run separately to keep the submission compact.
 
 ## Maintainer review before upload
 

@@ -6,7 +6,9 @@ Software paper draft accompanying DSMA 2.5.0. This manuscript has not undergone 
 
 ## Summary
 
-A distributional plot can suggest a plausible response family while leaving the unit of inference unresolved. In a study of 30 viewers and 20 images, the same 600 records can be used to estimate performance for another trial, another viewer, or an entirely new set of viewers and images. DSMA makes these choices explicit in R. It connects distributional screening, design-aware prediction, response standardization, sensitivity analysis and reporting. We examine balanced and incomplete crossings, derive simultaneous variance bounds that remain valid when a component vanishes, and compare the software with independent likelihood and contrast calculations.
+A distributional plot can suggest a plausible response family while leaving the unit of inference unresolved. In a study of 30 viewers and 20 images, the same 600 records can be used to estimate performance for another trial, another viewer, or an entirely new set of viewers and images. DSMA makes these choices explicit in R. It connects distributional screening, design-aware prediction, response standardization, sensitivity analysis and reporting. We examine balanced and sparse designs, including incomplete crossings, derive simultaneous variance bounds that remain valid when a component vanishes, and compare the software with independent likelihood and contrast calculations.
+
+In 270,000 simulations on three fixed designs, we compare moment intervals with nonnegative component adjustment and a disjoint-subset t procedure. In an uneven Gaussian design with weak intercept variation, the raw method failed in 17.76% of runs. The disjoint subset attained 95.14% coverage but detected a half-unit shift in only 16.58% of runs. These results motivate displaying the number of usable intervals and the cost of each sensitivity analysis.
 
 ## Statement of need
 
@@ -121,6 +123,18 @@ dsma_mask_stress(mask, sd = c(.1,.1,1), B = 10000, seed = 2513)$summary
 ```
 
 Python independently constructs the matching, solves fixture regressions by least squares and averages the fitted covariance matrix. It also recomputes operating characteristics from the saved R draws. This second check shares the random inputs. It cannot detect every possible error in their generation.
+
+### Results for uneven assignment
+
+In the eight-person, six-item design, person i received items 1 through 2 + (i modulo 5), giving 32 observed pairs. The Gaussian simulation with both intercept standard deviations set to 0.1 used seed 2513. The target coverage was 95% and the alternative shifted the mean by 0.5.
+
+| Rule | Scores used | Invalid per 10,000 | Conditional coverage | Conditional power |
+|---|---:|---:|---:|---:|
+| Raw moments | 32 | 1,776 | 89.13% | 68.00% |
+| Nonnegative components | 32 | 0 | 97.00% | 60.55% |
+| Disjoint subset | 6 | 0 | 95.14% | 16.58% |
+
+Only 8,224 raw intervals entered the conditional estimates. The Monte Carlo standard errors for coverage were approximately 0.34, 0.17 and 0.22 percentage points, respectively. Matching retained less than one fifth of the observations. Its low power illustrates why protecting coverage by discarding shared observations can be expensive. With both intercept standard deviations increased to one, projection yielded 91.06% coverage and matching yielded 95.12%. The nonnegative constraint alone therefore does not ensure calibration. These scenarios do not support automatic switching after an invalid result.
 
 ### Empirical consequences
 

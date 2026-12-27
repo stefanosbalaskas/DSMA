@@ -176,4 +176,5 @@ jobs:
             DSMA.Rcheck/00check.log
             DSMA.Rcheck/DSMA-manual.pdf
             DSMA.Rcheck/Rdlatex.log
+            DSMA_*.tar.gz
             preflight.txt
