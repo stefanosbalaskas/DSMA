@@ -62,6 +62,10 @@ jobs:
           fi
           gh release view v3.0.0 --json body --jq .body | grep -F 'doi.org/10.5281/zenodo.25699426'
 
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Confirm no manuscript downloads or unpublished release records remain
         env:
           GH_TOKEN: ${{ github.token }}

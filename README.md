@@ -34,7 +34,7 @@ The 149 exports and statistical defaults are unchanged from 2.9. Choose the esti
 
 Start with the [workflow guide](https://stefanosbalaskas.github.io/DSMA/articles/workflows.html). Inspect distribution panels, fit sparse crossed models, evaluate missing outcomes and plan sample sizes.
 
-Estimate crossed effects when observations are missing and examine variance intervals that allow zero. Read the [incomplete design guide](https://stefanosbalaskas.github.io/DSMA/articles/incomplete.html) or the [software manuscript](https://github.com/stefanosbalaskas/DSMA/blob/main/design/software-paper.md).
+Estimate crossed effects when observations are missing and examine variance intervals that allow zero. Read the [incomplete design guide](https://stefanosbalaskas.github.io/DSMA/articles/incomplete.html).
 
 How much precision comes from sampling more people, and how much from adding more items? Compare [crossed variance intervals](https://stefanosbalaskas.github.io/DSMA/articles/precision.html), study [competing events](https://stefanosbalaskas.github.io/DSMA/articles/events.html) or vary the decision threshold in the [gallery](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html).
 
