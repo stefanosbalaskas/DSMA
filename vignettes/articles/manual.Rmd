@@ -75,8 +75,8 @@ Read [design](design.html), [missingness](missing.html), [prediction](predict.ht
 
 [Compare small-sample intervals](masked.html) when each participant sees a subset of the available items.
 
-## Cite version 2.4.0
+## Cite version 2.5.0
 
-Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 2.4.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25672942](https://doi.org/10.5281/zenodo.25672942)
+Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 2.5.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25680449](https://doi.org/10.5281/zenodo.25680449)
 
 Use the version DOI above to reproduce this release. The [all-versions DOI](https://doi.org/10.5281/zenodo.25654934) follows the software across releases.
