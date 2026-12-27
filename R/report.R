@@ -63,6 +63,7 @@ sel.onchange=draw;draw()})
 }
 
 dsma_report <- function(x,directory,formats=c("html","pdf","json")) {
+  if(missing(directory)&&inherits(x,"dsma_cf")) return(dsma_distribution_report(x))
   if(!inherits(x,"dsma_audit")||!length(formats)||
      !all(formats %in% c("html","pdf","docx","json","replay"))) stop("Invalid report request")
   if(!dir.exists(directory)) dir.create(directory,recursive=TRUE)

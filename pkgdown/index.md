@@ -50,7 +50,7 @@
 ## Install in R
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.7.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.8.0")
 library(DSMA)
 fit <- dsma_auto(mtcars, "mpg", list(base="wt", adjusted=c("wt","hp")),
                  type="continuous")
@@ -61,4 +61,4 @@ fit$tables$qualification
 
 ## Cite DSMA
 
-[DSMA 2.7.0 on Zenodo](https://doi.org/10.5281/zenodo.25683524) · [All versions](https://doi.org/10.5281/zenodo.25654934)
+[Previous release 2.7.0 on Zenodo](https://doi.org/10.5281/zenodo.25683524) · [All versions](https://doi.org/10.5281/zenodo.25654934)

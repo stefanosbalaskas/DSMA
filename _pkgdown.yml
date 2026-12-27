@@ -27,6 +27,7 @@ reference:
   - dsma_sparse
 - title: Describe empirical shape
   contents:
+  - dsma_beyond_cf
   - dsma_shape
   - dsma_screen
   - dsma_robust

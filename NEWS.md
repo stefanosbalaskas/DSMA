@@ -1,3 +1,8 @@
+# DSMA 2.8.0
+
+* Add the Beyond Cullen-Frey workflow with classical and robust shape, group resampling, candidate stability, predictive evidence and response-scale sensitivity.
+* Report unresolved families, failed draws and identity-separated prediction alongside practical decisions.
+
 # DSMA 2.7.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25683524)

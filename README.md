@@ -1,6 +1,8 @@
 # DSMA
 
-## DSMA 2.7.0
+## DSMA 2.8.0
+
+[Explore Beyond Cullen–Frey](https://stefanosbalaskas.github.io/DSMA/reference/dsma_beyond_cf.html)
 
 [Audit a fitted model](https://stefanosbalaskas.github.io/DSMA/articles/fitted-audit.html) · [Study deletion sensitivity](https://stefanosbalaskas.github.io/DSMA/articles/deletion.html)
 
@@ -33,10 +35,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.7.0")
+remotes::install_github("stefanosbalaskas/DSMA@v2.8.0")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25683524.svg)](https://doi.org/10.5281/zenodo.25683524)
 
