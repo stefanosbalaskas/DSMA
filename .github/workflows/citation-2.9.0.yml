@@ -1,0 +1,63 @@
+name: Verify and cite the archived DSMA 2.9.0 release
+on:
+  push:
+    paths: ['.github/workflows/citation-2.9.0.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: v2.9.0
+          persist-credentials: false
+      - name: Check DOI, registered version, ZIP integrity and tagged sources
+        run: |
+          python3 - <<'PY'
+          import requests,zipfile,io,hashlib,subprocess,pathlib
+          doi='10.5281/zenodo.25685630'
+          for d in [doi,'10.5281/zenodo.25654934']:
+              r=requests.get('https://doi.org/'+d,timeout=45)
+              r.raise_for_status()
+              print('DOI',d,r.url)
+              if d==doi: assert r.url.split('?')[0].endswith('/25685630')
+          r=requests.get('https://zenodo.org/api/records/25685630',timeout=40)
+          r.raise_for_status()
+          h=r.json()
+          assert h['doi']==doi and h['conceptdoi']=='10.5281/zenodo.25654934'
+          assert h['metadata']['version'].lstrip('v')=='2.9.0'
+          from urllib3.util.retry import Retry
+          session=requests.Session()
+          session.mount('https://',requests.adapters.HTTPAdapter(max_retries=Retry(total=4,backoff_factor=2,status_forcelist=[429,500,502,503,504])))
+          dc=session.get('https://api.datacite.org/dois/'+doi,timeout=45)
+          dc.raise_for_status()
+          a=dc.json()['data']['attributes']
+          assert a['doi']==doi and a['state']=='findable' and a['version'].lstrip('v')=='2.9.0'
+          assert any('DSMA' in t['title'] for t in a['titles'])
+          print('REGISTERED',a['titles'],a.get('version'),a['state'])
+          f=h['files'][0]
+          z=session.get(f['links']['self'],timeout=90)
+          z.raise_for_status()
+          alg,expected=f['checksum'].split(':')
+          assert hashlib.new(alg,z.content).hexdigest()==expected
+          files=zipfile.ZipFile(io.BytesIO(z.content))
+          assert files.testzip() is None
+          names={n.split('/',1)[1]:n for n in files.namelist() if '/' in n and not n.endswith('/')}
+          paths=subprocess.check_output(['git','ls-files']).decode().splitlines()
+          assert set(names)==set(paths)
+          for path in paths:
+              assert pathlib.Path(path).read_bytes()==files.read(names[path]),path
+          print('VERIFIED',len(paths),'files match the tagged source')
+          PY
+      - name: Add archival identifiers without changing the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v2.9.0 --json body --jq .body > /tmp/notes
+          if ! grep -Fq 'doi.org/10.5281/zenodo.25685630' /tmp/notes; then
+            printf '\n[Zenodo DOI for v2.9.0](https://doi.org/10.5281/zenodo.25685630) · [All versions](https://doi.org/10.5281/zenodo.25654934)\n' >> /tmp/notes
+            gh release edit v2.9.0 --notes-file /tmp/notes
+          fi
+          gh release view v2.9.0 --json body --jq .body | grep -F 'doi.org/10.5281/zenodo.25685630'

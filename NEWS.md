@@ -1,5 +1,7 @@
 # DSMA 2.9.0
 
+[Archived software and DOI](https://doi.org/10.5281/zenodo.25685630)
+
 * Compare distribution screens on independent, grouped and crossed samples and report paired errors and abstentions. Evaluate mean contrasts in a separate experiment.
 * Add empirical comparisons, timing evidence and an interactive gallery. The public R interface and screening defaults remain unchanged.
 

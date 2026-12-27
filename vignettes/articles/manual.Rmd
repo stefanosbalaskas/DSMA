@@ -85,8 +85,8 @@ Read [design](design.html), [missingness](missing.html), [prediction](predict.ht
 
 [Review the 2.9 comparison](comparison29.html) before interpreting retained families or bootstrap limits. The study distinguishes family inclusion, unique selection and abstention.
 
-## Cite version 2.8.0
+## Cite version 2.9.0
 
-Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 2.8.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25684558](https://doi.org/10.5281/zenodo.25684558)
+Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 2.9.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25685630](https://doi.org/10.5281/zenodo.25685630)
 
 Use the version DOI above to reproduce this release. The [all-versions DOI](https://doi.org/10.5281/zenodo.25654934) follows the software across releases.
