@@ -8,4 +8,5 @@ authors:
 version: 2.6.0
 license: GPL-3.0-only
 repository-code: "https://github.com/stefanosbalaskas/DSMA"
+doi: 10.5281/zenodo.25681109
 url: "https://stefanosbalaskas.github.io/DSMA/"
