@@ -89,8 +89,8 @@ Read [design](design.html), [missingness](missing.html), [prediction](predict.ht
 
 Read [equal-sized lists and incomplete designs](validation30.html). The API and statistical defaults remain fixed at the 2.9 interface. Record the loss allowance before comparing models. Distinguish an empty set from unavailable evidence and report how many fits were usable.
 
-## Cite version 2.9.0
+## Cite version 3.0.0
 
-Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 2.9.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25685630](https://doi.org/10.5281/zenodo.25685630)
+Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 3.0.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25699426](https://doi.org/10.5281/zenodo.25699426)
 
 Use the version DOI above to reproduce this release. The [all-versions DOI](https://doi.org/10.5281/zenodo.25654934) follows the software across releases.
