@@ -41,7 +41,7 @@ with webdriver.Chrome(options=options) as browser:
     finder=browser.find_element(By.ID,"guide-search")
     print("Guide index",browser.find_element(By.CSS_SELECTOR,"main").text[:750])
     assert len(browser.find_elements(By.CSS_SELECTOR,"main .ds-guide-topic"))==7
-    assert "45 matching guides" in browser.find_element(By.CSS_SELECTOR,"main").text
+    assert "46 matching guides" in browser.find_element(By.CSS_SELECTOR,"main").text
     finder.send_keys("first analysis")
     assert browser.find_element(By.CSS_SELECTOR,'main a[href$="first-steps.html"]').is_displayed()
     assert not browser.find_element(By.CSS_SELECTOR,'main a[href$="stress.html"]').is_displayed()
@@ -160,3 +160,10 @@ with webdriver.Chrome(options=options) as browser:
         menu.send_keys(Keys.ENTER)
         assert browser.find_elements(By.CSS_SELECTOR,"#bars29 b")[-1].text==value
     print("Comparative gallery verified")
+
+    menu=browser.find_element(By.ID,"cost30")
+    for key,label in [(Keys.END,"AIC"),(Keys.HOME,"CV shortlist")]:
+        menu.send_keys(key)
+        menu.send_keys(Keys.ENTER)
+        assert label in browser.find_element(By.ID,"best30").text
+    print("Cost sensitivity verified")

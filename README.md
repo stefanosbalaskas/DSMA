@@ -1,6 +1,10 @@
 # DSMA
 
-## DSMA 2.9.0
+## DSMA 3.0.0
+
+[Validation and limitations](https://stefanosbalaskas.github.io/DSMA/articles/validation30.html) · [Study protocol](design/protocol30.md)
+
+The 149 exports and statistical defaults are unchanged from 2.9. Choose the estimand and resampling units before screening. A shortlist is descriptive and an empty set is a reason to investigate model assumptions.
 
 [Comparative validation](https://stefanosbalaskas.github.io/DSMA/articles/comparison29.html) · [Study design](design/protocol29.md)
 
@@ -37,10 +41,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v2.9.0")
+remotes::install_github("stefanosbalaskas/DSMA@v3.0.0")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685630.svg)](https://doi.org/10.5281/zenodo.25685630)
 

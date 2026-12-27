@@ -1,0 +1,66 @@
+---
+title: "What do the validation results support?"
+output: rmarkdown::html_document
+---
+
+## Choose the decision before choosing a rule
+
+If the analyst needs one working density, examine predictive loss. If several models will be carried forward, report list size, inclusion and the cost of checking each extra model. A small list can increase the chance of discarding the generating family. A large list can make high inclusion almost automatic.
+
+The [initial comparison](comparison29.html) showed a large difference between single choices and shortlists. Version 3.0 keeps all 149 functions and the existing defaults unchanged and examines what happens at equal list size.
+
+## Equal-sized lists
+
+Among 2,700 samples with the generating family available, the screen retained that family in 95.74%. Ranking by cross-validation (CV) and taking exactly as many families as the screen retained gave 95.89%. The paired difference was −0.15 percentage points (Monte Carlo SE 0.15). No clear membership advantage emerged. The matched control uses the screen to determine its size, including zero. It isolates the ranking question.
+
+| Method | Includes truth | Mean size | Mean test regret when available |
+|---|---:|---:|---:|
+| AIC | 72.15% | 1.00 | 0.00518 |
+| CV within .05 | 97.85% | 2.50 | 0.01135 |
+| Matched CV | 95.89% | 2.43 | 0.01128 |
+| DSMA within .02 | 90.63% | 2.04 | 0.00889 |
+| DSMA within .05 | 95.74% | 2.43 | 0.01138 |
+| DSMA within .10 | 97.19% | 2.67 | 0.01555 |
+
+Each trial used an independent test sample of 2,048 observations. Regret averages the individual log losses of the retained models and subtracts the smallest test loss of any fitted candidate. The screen returned no family in 36 of the 2,700 in-list samples. Compare losses on common trials when abstention differs. AIC achieved the lowest regret among these policies. See the [interactive cost comparison](gallery.html#validation30).
+
+## Can the screen detect subtle departures?
+
+Each alternative contributed 900 trials. Only 69 contaminated lognormal samples (7.67%), 22 overlapping mixtures (2.44%) and 10 Weibull samples (1.11%) led to an empty default set. The earlier separated mixture was easy to detect. Retaining a family offers no guarantee that it generated the data.
+
+Use the same random draws when varying a predictive tolerance. The example changes only the third limit, which is applied after the discrepancy and stability calculations.
+
+```{r}
+library(DSMA)
+d <- lme4::sleepstudy
+ev <- dsma_distribution_evidence(d$Reaction, participant=d$Subject,
+  families=c("norm","lnorm","gamma"), B=99, seed=301)
+do.call(rbind, lapply(c(.02,.05,.10),function(delta) {
+  ev$limits[3] <- delta
+  ans <- dsma_distribution_decision(ev)
+  data.frame(delta, decision=ans$state, families=paste(ans$retained,collapse=", "))
+}))
+```
+
+Changing KS or tail limits requires new stability calculations. Choose tolerances with reference to the costs of omission and additional analysis. Avoid optimizing them on an observed effect.
+
+## Assignment can change the target
+
+In 3,000 pairs of incomplete 12 by 8 arrays, observed cells received assignments either independently or with higher probability for large responses. Under informative assignment, mean deviations from the complete array were +0.963 for observed entries, +0.566 for a maximum matching and +0.287 for a greedy matching. Under independent assignment the corresponding values were −0.002, −0.008 and −0.003. Here both matching rules averaged about 7.85 pairs under informative assignment. Matching removed shared identities but left selection bias.
+
+## Small samples and boundary estimates
+
+We fitted a random participant slope in both regimes with 12 participants and six items. The incomplete assignment retained 48 observations. Each regime used 2,000 experiments and 99 parametric refits per experiment.
+
+| Generating slope SD | Singular originals | Flagged originals | Returned coverage | Coverage among usable fits | Usable and covering |
+|---|---:|---:|---:|---:|---:|
+| 0 | 70.45% | 2 | 93.20% | 93.19% | 93.10% |
+| 0.4 | 64.50% | 8 | 93.60% | 93.57% | 93.20% |
+
+All 4,000 experiments returned estimates. Usability excludes flagged original nonconvergence and retains singular fits. Among 396,000 attempted refits, 7,615 were invalid. Returned coverage fell short of 95% by 1.8 and 1.4 points (Monte Carlo SE about 0.56 and 0.55 points). Two-sided null rejection was 4.00% and 3.95%. The discrete plus-one tests use a strict cutoff and are not inversions of the percentile-based pivot interval. With only 99 draws, a result near a threshold warrants a larger budget. These results concern this particular design.
+
+## Reproduce the study
+
+[Download the full evidence](https://github.com/stefanosbalaskas/DSMA/releases/download/v3.0.0/validation30.zip) · [Study protocol](https://github.com/stefanosbalaskas/DSMA/blob/v3.0.0/design/protocol30.md) · [First analysis](first-steps.html)
+
+The archive includes trial-level scores, Monte Carlo errors, pairing, refit pivots, assignment masks' summary statistics, timing measurements and environment details. Python independently fits selected distribution examples and verifies the exported decisions and pivots. It shares the simulated outcomes with R.

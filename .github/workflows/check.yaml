@@ -69,6 +69,14 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::covr, any::emmeans, any::marginaleffects, any::DHARMa, any::metafor, any::metadat, any::e1071, any::psych, any::yardstick
+      - name: Check frozen public interface and implementation
+        shell: bash
+        run: |
+          git fetch --depth=1 origin tag v2.9.0
+          git diff --exit-code v2.9.0 HEAD -- R NAMESPACE
+          test "$(grep -c '^export(' NAMESPACE)" = 149
+          test ! -f design/software-paper.md
+          test ! -f design/papers29.md
       - name: Check release metadata against DESCRIPTION
         run: |
           Rscript -e 'v <- read.dcf("DESCRIPTION")[1,"Version"]; x <- readLines("CITATION.cff"); stopifnot("cff-version: 1.2.0" %in% x,paste("version:",v) %in% x,jsonlite::read_json(".zenodo.json")$version==v)'
@@ -226,3 +234,31 @@ jobs:
         with:
           name: study26-${{ matrix.task }}
           path: study26-*.zip
+
+  exact:
+    needs: cran
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cran
+          path: candidate
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: devel
+      - uses: r-lib/actions/setup-pandoc@v2
+      - run: Rscript -e "install.packages(c('lmerTest','pbkrtest','robustbase','pscl','survival','mitools','jsonlite','lme4','nlme','glmmTMB','sandwich','nnls','lpSolve','posterior','lmtest','lavaan','writexl','svglite','ragg'))"
+      - shell: bash
+        run: |
+          cp candidate/DSMA_*.tar.gz .
+          sha256sum DSMA_*.tar.gz > candidate.sha256
+          R CMD check --as-cran --no-manual DSMA_*.tar.gz
+          grep '^Status:' DSMA.Rcheck/00check.log
+          ! grep -Eq '^Status: .*(WARNING|ERROR)' DSMA.Rcheck/00check.log || exit 1
+          cp DSMA.Rcheck/00check.log exact-devel.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact
+          path: |
+            exact-devel.txt
+            candidate.sha256

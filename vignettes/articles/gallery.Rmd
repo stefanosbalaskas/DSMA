@@ -504,3 +504,22 @@ Switch the criterion for the same 3,600 trials. Each bar uses all trials where t
 DSMA kept 2.09 families on average and the CV shortlist kept 2.24. If the goal is a single correct answer, AIC leads this comparison. For inclusion, the CV shortlist leads. For the separate severe mixture, DSMA returned no family in every trial.
 
 [Read the design, trade-offs and coverage results](comparison29.html)
+
+## What is another candidate worth? {#validation30}
+
+Select the cost of carrying one extra model into the analysis. Missing the generating family costs one unit and an empty set costs half a unit. Bars show average cost over 2,700 in-list experiments. Shorter is better.
+
+<div class="compare29">
+<label for="cost30">Cost per extra family</label>
+<select id="cost30"><option>0.05 · Low</option><option>0.25 · Moderate</option><option>0.50 · High</option></select>
+<div id="bars30" aria-live="polite">
+<div data-cost="0.278519,0.278519,0.278519"><span>AIC</span><b>0.279</b><progress max="1" value="0.278519" aria-label="AIC"></progress></div>
+<div data-cost="0.0965,0.396574,0.771667"><span>CV shortlist</span><b>0.097</b><progress max="1" value="0.0965" aria-label="CV shortlist"></progress></div>
+<div data-cost="0.139537,0.349537,0.612037"><span>DSMA .02</span><b>0.140</b><progress max="1" value="0.139537" aria-label="DSMA .02"></progress></div>
+<div data-cost="0.108111,0.396852,0.757778"><span>DSMA .05</span><b>0.108</b><progress max="1" value="0.108111" aria-label="DSMA .05"></progress></div>
+<div data-cost="0.105852,0.443333,0.865185"><span>DSMA .10</span><b>0.106</b><progress max="1" value="0.105852" aria-label="DSMA .10"></progress></div>
+<p id="best30">Lowest mean cost among these five rules at 0.05 per extra model goes to the CV shortlist.</p>
+</div>
+</div>
+
+AIC leads at the two higher costs. These costs illustrate preferences and have no universal interpretation. [Read the full comparison and its limits](validation30.html).

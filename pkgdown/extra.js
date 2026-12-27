@@ -116,3 +116,20 @@ document.addEventListener("DOMContentLoaded", function () {
   menu.addEventListener("change",draw);
   draw();
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+  const menu = document.getElementById("cost30");
+  if (!menu) return;
+  const draw = () => {
+    let best = Infinity, label = "";
+    document.querySelectorAll("#bars30 [data-cost]").forEach(row => {
+      const v = Number(row.dataset.cost.split(",")[menu.selectedIndex]);
+      row.querySelector("b").textContent = v.toFixed(3);
+      row.querySelector("progress").value = v;
+      if (v < best) { best = v; label = row.querySelector("span").textContent; }
+    });
+    document.getElementById("best30").textContent = label + " has the lowest mean cost at " + best.toFixed(3) + ".";
+  };
+  menu.addEventListener("change",draw);
+  draw();
+});

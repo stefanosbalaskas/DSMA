@@ -96,3 +96,9 @@ main .ds-guide-topic[hidden],main li[hidden],main a[hidden]{display:none!importa
 #bars29>div{display:grid;grid-template-columns:1fr auto;margin-top:.7rem}
 #bars29 progress{grid-column:1/-1;width:100%;accent-color:#00756e}
 #bars29 b{font-variant-numeric:tabular-nums}
+
+#cost30{max-width:100%;padding:.4rem}
+#bars30>div{display:grid;grid-template-columns:1fr auto;margin-top:.7rem}
+#bars30 progress{grid-column:1/-1;width:100%;accent-color:#00756e}
+#bars30 b{font-variant-numeric:tabular-nums}
+#best30{margin-top:1rem;font-weight:600}

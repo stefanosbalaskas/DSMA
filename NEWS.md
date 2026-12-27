@@ -1,3 +1,9 @@
+# DSMA 3.0.0
+
+* Freeze the 149-function interface and retain existing estimators and thresholds.
+* Check matched candidate sets, mild misspecification, assignment bias and incomplete-design bootstrap calibration.
+* Document numerical failures, operating limits, installation checks and two-platform resource use.
+
 # DSMA 2.9.0
 
 [Archived software and DOI](https://doi.org/10.5281/zenodo.25685630)
