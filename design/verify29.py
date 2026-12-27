@@ -68,8 +68,9 @@ def summarize(frame,groups,metrics,path):
             row[k+"_se"]=x.sem()
         out.append(row)
     pd.DataFrame(out).to_csv(path+".csv",index=False)
+d["CVSet"]=((cv<=cv.min(1)[:,None]+.05)@[1,2,4])
 frames=[]
-for method in ["CF","AIC","CV","DSMA","Rows","NoStability","Exact","Wide"]:
+for method in ["CF","AIC","CV","DSMA","Rows","NoStability","Exact","Wide","CVSet"]:
     b=d[method].astype(int).to_numpy()
     mask=(np.maximum(b,0)[:,None]&[1,2,4])>0
     size=mask.sum(1)
@@ -112,4 +113,10 @@ for name,g in a.groupby(["design","delta","method"]):
     print("RESULT29 effect",*name,*[round(g[k].mean(),5) for k in m])
 for k in m: a[k]=a.seed.map(base[k]).astype(float)-a[k].astype(float)
 summarize(a,["design","n","delta","method"],m,"paired_intervals")
+for k in ["CF","AIC","CV","CVSet","Rows","NoStability"]:
+    for met in ["retained","wrong_single","regret"]:
+        g=f[f.truth!="mixture"].pivot(index=["design","truth","n","seed"],columns="method",values=met)
+        dif=(g.DSMA-g[k]).dropna()
+        gr=dif.groupby(level=[0,1,2])
+        print("DELTA29",k,met,len(dif),gr.mean().mean(),np.linalg.norm(gr.sem())/len(gr))
 print("RESULT29 complete",measures)
