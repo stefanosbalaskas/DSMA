@@ -92,6 +92,9 @@ for nm in ["faithful","sleep","pen","counts"]:
                 return lambda M:M@beta if f=="norm" else np.exp(M@beta)*factor
             calc=model(np.arange(len(z)))
             verify(f+"-effect",r["estimate"],np.diff(calc(np.array([[1,0],[1,5]])))[0],.003)
+            draws=vec("effects",f)
+            for key,prob in [("low",.025),("high",.975)]:
+                verify(f+"-interval-"+key,r[key],np.quantile(draws,prob))
             pred=np.empty(len(z))
             for tr,te in folds: pred[te]=model(tr)(X[te])
             for i,(p,v) in enumerate(zip(vec("predictions",f),pred)): verify(f+str(i),p,v,.003)
@@ -100,4 +103,5 @@ with open("verification.csv","w") as f:
     w=csv.writer(f)
     w.writerow(["test","R","Python","difference","tolerance"])
     w.writerows(checks)
+assert len(checks)==919
 print("CHECK28",len(checks))

@@ -53,9 +53,10 @@
 ```r
 remotes::install_github("stefanosbalaskas/DSMA@v2.8.0")
 library(DSMA)
-fit <- dsma_auto(mtcars, "mpg", list(base="wt", adjusted=c("wt","hp")),
-                 type="continuous")
-fit$tables$qualification
+audit <- dsma_beyond_cf(lme4::sleepstudy, "Reaction", effect="Days",
+                        participant="Subject", from=0, to=5, B=499, seed=2801)
+summary(audit)
+plot(audit)
 ```
 
 [Empirical benchmarks](articles/benchmark.html) · [Browse the manual](articles/manual.html) · [All functions](reference/index.html) · [Interactive report](dashboard.html)

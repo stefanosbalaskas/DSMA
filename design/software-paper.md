@@ -26,9 +26,35 @@ Parametric bootstrap replicates simulate a new response at the observed design a
 
 ## Beyond Cullen–Frey in version 2.8.0
 
-A pooled skewness–kurtosis pair can reflect between-person differences, within-person variation or both. The workflow pairs those coordinates with signed skewness, quantile summaries, L-moment ratios and symmetrically trimmed L-moment ratios. A common sequence of draws preserves the relationship between diagnostics. With crossed factors the multiplicity of observation (i,j) is the product of independent bootstrap frequencies for i and j. Sparse intersections can yield unusable draws. Each interval reports its own denominator.
+A pooled skewness–kurtosis pair can reflect between-person differences, within-person variation or both. The workflow pairs those coordinates with signed skewness, quantile summaries, L-moment ratios and symmetrically trimmed L-moment ratios (Hosking, 1990, Elamir and Seheult, 2003). A common sequence of draws preserves the relationship between diagnostics. With crossed factors the multiplicity of observation (i,j) is the product of independent bootstrap frequencies for i and j (Owen, 2007). Sparse intersections can yield unusable draws. Each interval reports its own denominator.
 
 The marginal screen checks support, empirical distribution discrepancies and tail quantiles before comparing held-out log scores. Its thresholds are configurable descriptive choices. A near tie can preserve several candidates. The frequency with which a family wins is sensitive to the candidate list and is not a posterior probability. Regression comparisons use a separate set of working mean models. For a difference, the target averages fitted means at the second exposure minus those at the first over a common covariate distribution. Lognormal fits use empirical retransformation. Holding out both identities in a crossed design leaves some observations outside each training and test pair. Report test counts with prediction errors.
+
+### Empirical checks of the complete workflow
+
+We used 499 draws, seed 2801 and three folds per sampling axis. The illustrative screening limits were 0.15 for KS, 0.5 sample standard deviations for the largest endpoint discrepancy at the fifth and 95th percentiles and 0.05 natural log units per held-out observation for excess loss. We required the two discrepancy limits to hold on the original sample and in at least half the usable draws. A family with less than 80% usable draws or incomplete scores leaves the overall comparison unresolved.
+
+| Data | Resampled units | Marginal families retained |
+|---|---|---|
+| Old Faithful eruption durations | Rows | None |
+| Sleep study reaction times | Subjects | Normal, lognormal, Gamma |
+| Penicillin diameters | Plates and samples | None |
+| Warp breaks | Rows | Negative binomial |
+
+These results describe a restricted candidate list. For example, the pooled warp count comparison ignores the wool and tension treatments. Serial structure in eruption times could also affect uncertainty. An empty set invites further investigation of grouping, support and omitted structure.
+
+For 180 observations from 18 subjects, the estimated day-five minus day-zero difference in reaction time depended on the working model. Each model produced 499 valid refits and predictions for all 180 records with subjects held out.
+
+| Working model | Difference (ms) | Pointwise 95% percentile limits (ms) | Held-out RMSE (ms) |
+|---|---:|---:|---:|
+| Gaussian | 52.34 | 37.71 to 66.31 | 47.88 |
+| Lognormal | 46.80 | 33.37 to 59.73 | 47.91 |
+| Gamma | 48.55 | 35.57 to 60.86 | 47.83 |
+| Inverse Gaussian | 48.39 | 35.34 to 60.93 | 47.82 |
+
+Every interval lies above zero and spans an illustrative 50 ms threshold. The direction is consistent while the evidence leaves a change above 50 ms unresolved. The very similar prediction errors give little reason to choose one model solely on RMSE. These comparisons do not establish repeated-sampling coverage.
+
+Run `Rscript design/cf28.R` from the repository root with this version installed and then `(cd cf28 && python3 ../design/cf28.py)`. Python enumerates order statistic combinations on a small fixture, fits distributions on the exported training splits and solves the mean-model equations separately. It checks identity separation and one test prediction per record per model in the sleep example. Percentile checks reuse the R draws. The release includes the inputs, the R draws and row-level verification tolerances in cf28.zip.
 
 ## Worked example
 
@@ -238,9 +264,13 @@ Reproduce the fixed-mask experiment with `Rscript design/validation25.R`. The re
 
 The new evidence is in study26-grid.zip and study26-1.zip through study26-4.zip. From the repository root run `Rscript design/validation26.R` and `Rscript design/bootstrap26.R 1` through task 4 in separate working copies. The inference26 job in .github/workflows/check.yaml preserves the exact commands, software environment and Python verification. The scripts use data distributed with lme4.
 
-The version 2.7.0 release includes audit27.zip, calibration27.zip and calibration27.csv. Run design/audit27.R and then run design/audit27.py from the audit27 output directory. The release-calibration27 workflow runs design/bootstrap27.R in isolated working directories for shards one through eight and consolidates their results with design/aggregate27.py. Source hashes, simulation logs and trial-level results accompany the calibration tables.
+The [version 2.7.0 release](https://github.com/stefanosbalaskas/DSMA/releases/tag/v2.7.0) includes audit27.zip, calibration27.zip and calibration27.csv. Run design/audit27.R and then run design/audit27.py from the audit27 output directory. The release-calibration27 workflow runs design/bootstrap27.R in isolated working directories for shards one through eight and consolidates their results with design/aggregate27.py. Source hashes, simulation logs and trial-level results accompany the calibration tables.
 
 ## Selected methods and software references
+
+* Hosking JRM (1990). [L-moments: analysis and estimation of distributions using linear combinations of order statistics](https://doi.org/10.1111/j.2517-6161.1990.tb01775.x). Journal of the Royal Statistical Society B, 52, 105–124.
+* Elamir EAH, Seheult AH (2003). [Trimmed L-moments](https://doi.org/10.1016/S0167-9473(02)00250-5). Computational Statistics & Data Analysis, 43, 299–314.
+* Owen AB (2007). [The pigeonhole bootstrap](https://doi.org/10.1214/07-AOAS122). Annals of Applied Statistics, 1, 386–411.
 
 * Kuznetsova A, Brockhoff PB, Christensen RHB (2017). lmerTest Package: Tests in Linear Mixed Effects Models. Journal of Statistical Software. https://doi.org/10.18637/jss.v082.i13
 * Halekoh U, Højsgaard S (2014). A Kenward-Roger Approximation and Parametric Bootstrap Methods for Tests in Linear Mixed Models. Journal of Statistical Software. https://doi.org/10.18637/jss.v059.i09

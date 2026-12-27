@@ -45,6 +45,8 @@ par(mar=c(4,11,2,1))
 dsma_conclusion_map(a$tables$effects,"Mean change in ms",margin=50,plot=TRUE)
 ```
 
+The four estimates range from 46.80 to 52.34 ms. All four intervals lie above zero, and every interval includes 50 ms. A positive change is consistent across the working models. A change exceeding 50 ms remains unresolved.
+
 The 50 ms margin is illustrative. Set a defensible threshold before interpreting results. Compare the direction and spread of estimates, the validity counts, and held-out root mean squared errors. The model list for the mean contrast is deliberately separate from the pooled density candidates. These regressions have fixed main effects and use participant resampling. For explicit random slopes see [mixed-model inference](inference26.html).
 
 ## Save and reproduce
