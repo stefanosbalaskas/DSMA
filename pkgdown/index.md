@@ -61,4 +61,4 @@ fit$tables$qualification
 
 ## Cite DSMA
 
-[Previous release 2.6.0 on Zenodo](https://doi.org/10.5281/zenodo.25681109) · [All versions](https://doi.org/10.5281/zenodo.25654934)
+[DSMA 2.7.0 on Zenodo](https://doi.org/10.5281/zenodo.25683524) · [All versions](https://doi.org/10.5281/zenodo.25654934)

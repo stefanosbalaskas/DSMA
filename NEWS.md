@@ -1,5 +1,7 @@
 # DSMA 2.7.0
 
+[Archived software and DOI](https://doi.org/10.5281/zenodo.25683524)
+
 * Inspect fitted models, residuals and deletion sensitivity using dsma_check(). Compare aligned intervals with a practical margin and retain unavailable decisions.
 * Expand the crossed bootstrap study to 100 trials per cell with 499 refits each.
 

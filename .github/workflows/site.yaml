@@ -68,13 +68,13 @@ jobs:
             for attempt in {1..12}; do
               rm -f /tmp/page
               if curl -fsSL "https://stefanosbalaskas.github.io/DSMA/$page?rev=$GITHUB_SHA" -o /tmp/page && grep -Fq "$VERSION" /tmp/page && grep -q '<title>' /tmp/page; then
-                if [[ "$page" != index.html && "$page" != articles/manual.html && "$page" != news/index.html ]] || grep -Fq 'doi.org/10.5281/zenodo.25681109' /tmp/page; then break; fi
+                if [[ "$page" != index.html && "$page" != articles/manual.html && "$page" != news/index.html ]] || grep -Fq 'doi.org/10.5281/zenodo.25683524' /tmp/page; then break; fi
               fi
               sleep 5
             done
             grep -F "$VERSION" /tmp/page >/dev/null
             if [[ "$page" == index.html || "$page" == articles/manual.html || "$page" == news/index.html ]]; then
-              grep -Fq 'doi.org/10.5281/zenodo.25681109' /tmp/page
+              grep -Fq 'doi.org/10.5281/zenodo.25683524' /tmp/page
               echo "DOI confirmed on $page"
             fi
             grep '<title>' /tmp/page | head -1
