@@ -26,7 +26,7 @@ dsma_conclusion_map(rows, target, margin = 0, plot = FALSE)
 \item{model}{A univariate lm, glm, mgcv gam, lme4 linear or generalized mixed model, nlme lme, glmmTMB, ordinary coxph or single-group lavaan fit.}
 \item{term}{One coefficient name. Omit for a descriptive audit without deletion.}
 \item{cluster}{Optional grouping vector in the exact order of the fitted rows, after exclusions. Each group is deleted once.}
-\item{refit}{Function of integer indices to retain, returning the same model class. Use complete data in fitted order. Required outside ordinary lm and glm.}
+\item{refit}{Function of integer indices to retain, returning the same model class. Use complete data in fitted order. For Cox models include censored rows and omit records excluded at fitting. Each index denotes a modeled record, including each interval for counting-process data. Required outside ordinary lm and glm.}
 \item{conclusion}{Optional result of dsma_conclusion_map for the same scientific question.}
 \item{rows}{Data frame with unique method names in method, estimates in estimate and endpoints low and high.}
 \item{target}{Common estimand and units, verified by the analyst before comparison.}

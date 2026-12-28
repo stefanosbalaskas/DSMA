@@ -99,7 +99,7 @@ dsma_influence_audit <- function(model,term,cluster=NULL,refit=NULL) {
     }
   } else {
     stopifnot(is.function(refit))
-    n <- dsma_model_health(model)$n
+    n <- if(k=="coxph") length(model$linear.predictors) else dsma_model_health(model)$n
     estimate <- function(idx) {
       f <- refit(idx)
       stopifnot(kind27(f)==k,!dsma_model_health(f)$review)

@@ -73,7 +73,14 @@ hier_mean <- function(x,d,integrate) {
   v <- if(integrate) hier_variance(d,x$variance$cond) else 0
   mu <- if(x$family=="gaussian") eta else exp(eta+v/2)
   if(x$zero) {
-    z <- stats::predict(x$model,newdata=d,type="zlink",re.form=NA)
+    # The DSMA constructor supplies an additive fixed design for both components.
+    # Exclude fitted group modes before integrating over fresh random effects.
+    coef_zi <- glmmTMB::fixef(x$model)$zi
+    reference <- stats::model.matrix(x$model,component="zi")
+    design <- stats::model.matrix(stats::reformulate(c("1",x$predictors)),rbind(x$data,d),
+      contrasts.arg=attr(reference,"contrasts"))
+    stopifnot(identical(colnames(design),names(coef_zi)))
+    z <- drop(design[nrow(x$data)+seq_len(nrow(d)),,drop=FALSE] %*% coef_zi)
     prob <- stats::plogis(-z)
     if(integrate) {
       w <- hier_variance(d,x$variance$zi)

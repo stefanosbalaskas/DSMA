@@ -38,6 +38,16 @@ jobs:
           grep '^DECISION' DSMA.Rcheck/tests/decisions.Rout
           grep '^DSMA1' DSMA.Rcheck/tests/stable.Rout
           grep -q '^Status: OK' DSMA.Rcheck/00check.log
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare six fitted families with independent Python quadrature
+        shell: bash
+        run: |
+          python -m pip install pandas scipy numpy
+          R CMD INSTALL DSMA_*.tar.gz
+          Rscript design/families301.R
+          python design/families301.py
       - name: Additional incoming checks on Windows R-devel
         if: matrix.r == 'devel'
         shell: bash
@@ -53,6 +63,8 @@ jobs:
         with:
           name: check-${{ runner.os }}${{ matrix.channel }}
           path: |
+            families.csv
+            family-checks.csv
             DSMA.Rcheck/00check.log
             DSMA.Rcheck/tests/*.Rout*
             incoming/DSMA.Rcheck/00check.log
@@ -69,11 +81,11 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::covr, any::emmeans, any::marginaleffects, any::DHARMa, any::metafor, any::metadat, any::e1071, any::psych, any::yardstick
-      - name: Check frozen public interface and implementation
+      - name: Check public interface and limit patch scope
         shell: bash
         run: |
-          git fetch --depth=1 origin tag v2.9.0
-          git diff --exit-code v2.9.0 HEAD -- R NAMESPACE
+          git fetch --depth=1 origin tag v3.0.0
+          git diff --exit-code v3.0.0 HEAD -- NAMESPACE R ':!R/hierarchy.R' ':!R/audit27.R'
           test "$(grep -c '^export(' NAMESPACE)" = 149
           test ! -f design/software-paper.md
           test ! -f design/papers29.md

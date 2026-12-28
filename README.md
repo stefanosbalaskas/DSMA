@@ -1,6 +1,10 @@
 # DSMA
 
-## DSMA 3.0.0
+## DSMA 3.0.1
+
+Version 3.0.1 corrects two calculations. Recompute standardized means and contrasts for two-part Gamma, ZIP and ZINB fits if your zero predictor included fitted group effects. Both components now start at the fixed predictor. With integration enabled, each random effect distribution enters once. With integration disabled, all group effects are zero.
+
+For Cox deletion audits, supply the data actually used in fitting, including censored records, in fitted order. Remove omitted records first. The callback receives row positions, even when the number of events is smaller. Use a patient identifier as the cluster for multiple intervals per patient.
 
 [Validation and limitations](https://stefanosbalaskas.github.io/DSMA/articles/validation30.html) · [Study protocol](design/protocol30.md)
 
@@ -41,10 +45,10 @@ How much precision comes from sampling more people, and how much from adding mor
 Install the tagged source.
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v3.0.0")
+remotes::install_github("stefanosbalaskas/DSMA@v3.0.1")
 ```
 
-### Release and archive
+### Previous release and archive
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25699426.svg)](https://doi.org/10.5281/zenodo.25699426)
 

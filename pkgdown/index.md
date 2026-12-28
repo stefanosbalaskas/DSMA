@@ -37,6 +37,12 @@
 <a href="articles/stress.html">Simulation evidence</a>
 </div>
 
+## Rechecking earlier analyses
+
+Version 3.0.1 corrects two calculations. Recompute standardized means and contrasts for two-part Gamma, ZIP and ZINB fits if your zero predictor included fitted group effects. Both components now start at the fixed predictor. With integration enabled, each random effect distribution enters once. With integration disabled, all group effects are zero.
+
+For Cox deletion audits, supply the data actually used in fitting, including censored records, in fitted order. Remove omitted records first. The callback receives row positions, even when the number of events is smaller. Use a patient identifier as the cluster for multiple intervals per patient.
+
 ## Choose a research question
 
 <div class="ds-grid">
@@ -51,7 +57,7 @@
 ## Install in R
 
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v3.0.0")
+remotes::install_github("stefanosbalaskas/DSMA@v3.0.1")
 library(DSMA)
 audit <- dsma_beyond_cf(lme4::sleepstudy, "Reaction", effect="Days",
                         participant="Subject", from=0, to=5, B=499, seed=2801)

@@ -89,6 +89,12 @@ Read [design](design.html), [missingness](missing.html), [prediction](predict.ht
 
 Read [equal-sized lists and incomplete designs](validation30.html). The API and statistical defaults remain fixed at the 2.9 interface. Record the loss allowance before comparing models. Distinguish an empty set from unavailable evidence and report how many fits were usable.
 
+## Rechecking earlier analyses
+
+Version 3.0.1 corrects two calculations. Recompute standardized means and contrasts for two-part Gamma, ZIP and ZINB fits if your zero predictor included fitted group effects. Both components now start at the fixed predictor. With integration enabled, each random effect distribution enters once. With integration disabled, all group effects are zero.
+
+For Cox deletion audits, supply the data actually used in fitting, including censored records, in fitted order. Remove omitted records first. The callback receives row positions, even when the number of events is smaller. Use a patient identifier as the cluster for multiple intervals per patient.
+
 ## Cite version 3.0.0
 
 Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 3.0.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25699426](https://doi.org/10.5281/zenodo.25699426)
