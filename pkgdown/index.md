@@ -69,4 +69,4 @@ plot(audit)
 
 ## Cite DSMA
 
-[DSMA 3.0.0 on Zenodo](https://doi.org/10.5281/zenodo.25699426) · [All versions](https://doi.org/10.5281/zenodo.25654934)
+[DSMA 3.0.1 on Zenodo](https://doi.org/10.5281/zenodo.25701635) · [All versions](https://doi.org/10.5281/zenodo.25654934)
