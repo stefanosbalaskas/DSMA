@@ -72,7 +72,9 @@ jobs:
           test "$(gh release view v3.0.1 --json isDraft --jq .isDraft)" = false
           gh release download v3.0.1 -D verified
           cd verified
-          sha256sum -c ../SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cmp DSMA_3.0.1.tar.gz ../DSMA_3.0.1.tar.gz
+          cmp coverage.csv ../coverage.csv
       - uses: actions/checkout@v6
         with:
           ref: v3.0.1
@@ -85,10 +87,7 @@ jobs:
           for wait in [10,15,20,30,45,60,90,120]:
               time.sleep(wait)
               try:
-                  query={'q':'conceptdoi:"10.5281/zenodo.25654934" OR title:"Distributional Diagnostics and Shared Membership Audits"','allversions':'true','size':50}
-                  hits=requests.get('https://zenodo.org/api/records',params=query,timeout=25).json()['hits']['hits']
-                  h=next(rec for rec in hits if rec.get('conceptdoi')==concept and rec['metadata'].get('version','').lstrip('v')=='3.0.1')
-                  key=str(h['id'])
+                  key='25701635'  # Registered release identifier, independent of search indexing.
                   h=requests.get('https://zenodo.org/api/records/'+key,timeout=25).json()
                   print('ARCHIVE',h['doi'],h['metadata']['version'])
                   assert h['metadata']['version'].lstrip('v')=='3.0.1' and h['conceptdoi']==concept
