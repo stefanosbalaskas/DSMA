@@ -13,14 +13,14 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: stefanosbalaskas/DSMA
-      REV: ea3b4c40c844f70d40242c98972420992c0b6901
-      RUN: 52610975636
+      REV: b6379b969f2f87b8ddcbdefd15d45b1f68450e29
+      RUN: 52611119670
     steps:
       - name: Require checked commit, platform artifacts, full coverage and Pages
         shell: bash
         run: |
           set -euo pipefail
-          for run in "$RUN" 52610975649; do
+          for run in "$RUN" 52611119638; do
             for i in {1..90}; do
               if [[ "$(gh run view "$run" --json status --jq .status)" == completed ]]; then break; fi
               sleep 15
@@ -66,7 +66,7 @@ jobs:
           cat > notes.md <<'END'
           DSMA 3.1.0 adds seven functions for connected, regular square assignments. Compute a Proposition 3 interval for the population mean, inspect its numerical certificate and compare three alternatives. [Eye-tracking tutorial](https://stefanosbalaskas.github.io/DSMA/articles/optimal.html) · [Gallery](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html)
 
-          [R and Python verification](https://github.com/stefanosbalaskas/DSMA/actions/runs/52610975636) includes Linux, macOS, Windows and Windows R-devel. Checks include 18 model comparisons and independent SciPy minimisation for four crossed designs. Measured R line coverage was 100%. See the attached logs for CRAN-style check notes.
+          [R and Python verification](https://github.com/stefanosbalaskas/DSMA/actions/runs/52611119670) includes Linux, macOS, Windows and Windows R-devel. Checks include 18 model comparisons and independent SciPy minimisation for four crossed designs. Measured R line coverage was 100%. See the attached logs for CRAN-style check notes.
 
           Install with `remotes::install_github("stefanosbalaskas/DSMA@v3.1.0")` or use the checked tarball. See the [analysis manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html).
           END
