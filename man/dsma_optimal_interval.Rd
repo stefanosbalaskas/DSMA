@@ -53,7 +53,7 @@ matrix error and pass flag. Interval functions return a data frame with
 method, observation count, estimate, endpoints and level.
 }
 \examples{
-mask <- outer(1:4, 1:4, function(i,j) (j-i) %% 4 < 2)
+mask <- outer(1:4, 1:4, function(i,j) (j-i) \%\% 4 < 2)
 dsma_design_check(mask)
 fit <- dsma_optimal_matrix(mask)
 dsma_optimality_check(fit)
