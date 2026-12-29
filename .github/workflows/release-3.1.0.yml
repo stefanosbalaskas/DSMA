@@ -16,6 +16,10 @@ jobs:
       REV: ebf9677993e2b20c814cf400dbd54798a6b64646
       RUN: 52613207287
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 3
+          persist-credentials: false
       - name: Require checked commit, platform artifacts, full coverage and Pages
         shell: bash
         run: |
@@ -32,6 +36,7 @@ jobs:
             grep -q 'dsma_plot_geometry' "$page.html"
             grep -q 'dsma_interval_compare' "$page.html"
           done
+          git diff --exit-code "$REV" "$GITHUB_SHA" -- . ':!.github/workflows/release-3.1.0.yml'
           mkdir results
           for os in Linux Windows macOS Windows-devel; do
             gh run download "$RUN" -n "check-$os" -D "results/$os"
@@ -71,9 +76,9 @@ jobs:
           Install with `remotes::install_github("stefanosbalaskas/DSMA@v3.1.0")` or use the checked tarball. See the [analysis manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html).
           END
           if ! gh release view v3.1.0 >/dev/null 2>&1; then
-            gh release create v3.1.0 --target "$REV" --title "DSMA 3.1.0" --notes-file notes.md SHA256SUMS $(awk '{print $2}' SHA256SUMS)
+            gh release create v3.1.0 --target "$GITHUB_SHA" --title "DSMA 3.1.0" --notes-file notes.md SHA256SUMS $(awk '{print $2}' SHA256SUMS)
           fi
-          test "$(gh api repos/$GH_REPO/git/ref/tags/v3.1.0 --jq .object.sha)" = "$REV"
+          test "$(gh api repos/$GH_REPO/git/ref/tags/v3.1.0 --jq .object.sha)" = "$GITHUB_SHA"
           test "$(gh release view v3.1.0 --json isDraft --jq .isDraft)" = false
           gh release download v3.1.0 -D verified
           cd verified
