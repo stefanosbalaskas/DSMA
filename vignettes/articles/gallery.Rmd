@@ -12,6 +12,32 @@ Each plot answers a different question. Run the code to reproduce it, then follo
 <div id="ds-links"></div>
 </div>
 
+## How much do participants and advertisements overlap?
+
+[Work through the eye-tracking example](optimal.html). Smaller angles indicate greater overlap of the two sources of dependence. The intervals below use illustrative mean fixation durations.
+
+```{r geometry310, fig.width=8, fig.height=4}
+mask <- outer(1:8, 1:8, function(i, j) (j - i) %% 8 < 3)
+Y <- matrix(NA_real_, 8, 8)
+Y[which(t(mask), arr.ind = TRUE)[, 2:1]] <- c(
+  210,225,240, 255,270,230, 235,260,215, 290,255,280,
+  220,245,230, 265,250,285, 235,240,270, 250,260,275)
+
+DSMA::dsma_plot_geometry(mask)
+```
+
+```{r intervals310, fig.width=8, fig.height=3.6}
+cmp <- DSMA::dsma_interval_compare(Y)
+local({
+  old <- par(mar=c(4,8,1,1))
+  on.exit(par(old))
+  plot(cmp$estimate, 1:4, xlim=range(cmp$low,cmp$high), yaxt="n",
+       xlab="Mean fixation duration (ms), 95% intervals", ylab="", pch=19)
+  axis(2, 1:4, cmp$method, las=1)
+  segments(cmp$low, 1:4, cmp$high, 1:4, col="#087D79", lwd=2)
+})
+```
+
 ## How often does a crossed interval miss?
 
 These bars estimate false positive rates for a balanced 24 by 12 design. The dashed line marks 5 percent. Compare the independent approximation with both crossed rules. [See the full 120,000-dataset experiment](stress.html).

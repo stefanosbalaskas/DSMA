@@ -1,0 +1,43 @@
+---
+title: "Eye tracking with incomplete advertisement assignments"
+output: rmarkdown::html_document
+---
+
+## Which observations belong together?
+
+Eight participants each see three of eight advertisements. Each advertisement appears for three people. We want the population mean fixation duration across people and advertisements. These illustrative cell summaries are in milliseconds. Use one prespecified summary per assigned pair.
+
+```{r}
+library(DSMA)
+mask <- outer(1:8, 1:8, function(i, j) (j - i) %% 8 < 3)
+Y <- matrix(NA_real_, 8, 8)
+Y[which(t(mask), arr.ind = TRUE)[, 2:1]] <- c(
+  210,225,240, 255,270,230, 235,260,215, 290,255,280,
+  220,245,230, 265,250,285, 235,240,270, 250,260,275)
+
+Y
+dsma_design_check(mask)
+dsma_plot_geometry(mask)
+```
+
+The angles quantify overlap between centred participant and advertisement effects. A smaller angle means greater overlap. Check the planned assignment against the recorded cells. An unassigned advertisement has no score. A missed fixation on an assigned advertisement requires an explicit scientific decision.
+
+## Estimate the mean and inspect the certificate
+
+```{r}
+fit <- dsma_optimal_matrix(mask)
+dsma_optimality_check(fit)
+dsma_interval_compare(Y)
+```
+
+The Proposition 3 estimate is 249.58 ms with a 95% interval of 230.44 to 268.73 ms. The matched estimate uses eight pairs. The moment intervals are narrower here. The optimum concerns expected squared half-width under unit residual noise within the specified uniformly valid class. The trace of 0.330289 is a design quantity.
+
+## Start from a table
+
+```{r}
+ij <- which(mask, arr.ind = TRUE)
+gaze <- data.frame(person = ij[,1], ad = ij[,2], duration = Y[ij])
+dsma_optimal_interval(gaze, "duration", "person", "ad")
+```
+
+The guarantee assumes fixed assignment and independent Gaussian participant, advertisement and residual effects with constant variance within each source. Check whether skew, unequal numbers of fixations or informative loss undermine those assumptions. This estimates a common mean. Comparing two advertising conditions requires a contrast model. For irregular designs see [other crossed intervals](masked.html).

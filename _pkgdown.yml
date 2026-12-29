@@ -67,6 +67,7 @@ reference:
   - dsma_surface
 - title: Inference and event history
   contents:
+  - dsma_optimal_interval
   - dsma_unbalanced
   - dsma_small
   - dsma_simultaneous
@@ -131,6 +132,7 @@ articles:
   - articles/precision
   - articles/records
   - articles/gaze
+  - articles/optimal
 - title: Missing data and event times
   contents:
   - articles/missing

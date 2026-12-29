@@ -9,7 +9,7 @@
 
 ## Install
 
-Use R 4.1 or later. This installs the latest published GitHub release, currently **3.0.1**.
+Use R 4.1 or later. This installs the latest published GitHub release.
 
 ```r
 install.packages("remotes")  # once
@@ -56,12 +56,12 @@ plot(audit)
 
 A distribution screen can return several candidates or none. Check model assumptions, convergence and prediction errors before interpreting a contrast. The [validation studies](https://stefanosbalaskas.github.io/DSMA/articles/validation30.html) compare screening rules at matched shortlist sizes and describe where the evidence is limited.
 
-**Upgrading to 3.0.1?** Recheck affected two-part Gamma, ZIP and ZINB standardized estimates and Cox deletion audits. See the [correction details](NEWS.md) and [release downloads](https://github.com/stefanosbalaskas/DSMA/releases/tag/v3.0.1) for the manual, source and verification files.
+[Explore Proposition 3 with eye-tracking data](https://stefanosbalaskas.github.io/DSMA/articles/optimal.html) and compare four population mean intervals.
 
 ## Cite DSMA
 
-Balaskas, S. (2026). *DSMA: Distributional Diagnostics and Shared Membership Audits* (Version 3.0.1) [Computer software]. Zenodo. [10.5281/zenodo.25701635](https://doi.org/10.5281/zenodo.25701635)
+[DSMA software archive on Zenodo](https://doi.org/10.5281/zenodo.25654934)
 
-To reproduce this release, use `remotes::install_github("stefanosbalaskas/DSMA@v3.0.1")`. When reporting your own analysis, record `packageVersion("DSMA")` and cite the version you used.
+To reproduce this release, use `remotes::install_github("stefanosbalaskas/DSMA@v3.1.0")`. When reporting your own analysis, record `packageVersion("DSMA")` and cite the version you used.
 
 [Analysis manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) · [Research methods](design/) · [Report an issue](https://github.com/stefanosbalaskas/DSMA/issues) · [GPL-3 license](https://www.gnu.org/licenses/gpl-3.0.html)

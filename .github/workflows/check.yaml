@@ -48,6 +48,8 @@ jobs:
           R CMD INSTALL DSMA_*.tar.gz
           Rscript design/families301.R
           python design/families301.py
+          Rscript design/optimal.R
+          python design/optimal.py
       - name: Additional incoming checks on Windows R-devel
         if: matrix.r == 'devel'
         shell: bash
@@ -84,9 +86,9 @@ jobs:
       - name: Check public interface and limit patch scope
         shell: bash
         run: |
-          git fetch --depth=1 origin tag v3.0.0
-          git diff --exit-code v3.0.0 HEAD -- NAMESPACE R ':!R/hierarchy.R' ':!R/audit27.R'
-          test "$(grep -c '^export(' NAMESPACE)" = 149
+          git fetch --depth=1 origin tag v3.0.1
+          git diff --exit-code v3.0.1 HEAD -- R ':!R/optimal.R'
+          test "$(grep -c '^export(' NAMESPACE)" = 156
           test ! -f design/software-paper.md
           test ! -f design/papers29.md
       - name: Check release metadata against DESCRIPTION

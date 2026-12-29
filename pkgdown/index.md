@@ -38,6 +38,10 @@
 <a href="articles/publication.html"><b>How do I share results?</b><span>Export tables, figures and a dashboard that works offline.</span></a>
 </div>
 
+## Eye tracking with repeated observations
+
+[Compare four intervals for fixation duration](articles/optimal.html) across eight participants and eight advertisements. Inspect the assignment geometry and the numerical optimality bound.
+
 ## Install in R
 
 Use R 4.1 or later. These commands install the [latest published release](https://github.com/stefanosbalaskas/DSMA/releases/latest).
@@ -82,4 +86,4 @@ All four pointwise 95% intervals lie above zero and include 50 ms. The models ag
 
 **Using earlier results?** Recheck affected two-part Gamma, ZIP and ZINB standardized estimates and Cox deletion audits. [Read the corrections](news/index.html).
 
-[DSMA 3.0.1 on Zenodo](https://doi.org/10.5281/zenodo.25701635) · [All versions](https://doi.org/10.5281/zenodo.25654934) · [Release files and verification](https://github.com/stefanosbalaskas/DSMA/releases/tag/v3.0.1)
+[All versions on Zenodo](https://doi.org/10.5281/zenodo.25654934) · [Release files](https://github.com/stefanosbalaskas/DSMA/releases/latest)
