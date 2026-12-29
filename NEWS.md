@@ -1,5 +1,7 @@
 # DSMA 3.1.0
 
+[Software archive](https://doi.org/10.5281/zenodo.25654934)
+
 * Add seven functions for connected regular crossed assignments, including Proposition 3 intervals, numerical certification, method comparisons and principal-angle plots.
 * Add a fixation-duration tutorial, two gallery plots and independent Python optimisation checks.
 

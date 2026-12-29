@@ -47,7 +47,16 @@ dsma_principal_angles <- function(mask) {
   }
   u <- rep(1, max(group) - 1L)
   if (length(u)) {
-    fit <- stats::nlminb(u, cost, lower = 0, control = list(rel.tol = 1e-13))
+    # Implicit differentiation of the angular tail at the calibrated scale.
+    gradient <- function(u) {
+      z <- share(u)
+      a <- cost(u)
+      g <- vapply(seq_along(z), function(j) .opt_tail(z * a, j), numeric(1))
+      delta <- a * (price - g / sum(g * z)) / sum(c(1, u)[group] * price)
+      as.vector(rowsum(delta, group))[-1L]
+    }
+    fit <- stats::nlminb(u, cost, gradient, lower = 0,
+                         control = list(rel.tol = 1e-13))
     u <- fit$par
   }
   share(u) * cost(u)
