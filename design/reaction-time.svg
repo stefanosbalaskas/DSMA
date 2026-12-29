@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="276" viewBox="0 0 860 276" role="img" aria-labelledby="title detail">
+  <title id="title">Change in reaction time from day 0 to day 5</title>
+  <desc id="detail">Point estimates and 95% participant bootstrap intervals for four working models. Each interval lies above zero and spans the 50 millisecond threshold.</desc>
+  <rect x="1" y="1" width="858" height="274" rx="14" fill="#f3f9f9" stroke="#bfd8d9"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#102e40">
+    <text x="24" y="35" font-size="21" font-weight="bold">Change in reaction time</text>
+    <text x="24" y="59" font-size="15" fill="#365568">Day 5 minus day 0 · milliseconds</text>
+    <text x="835" y="36" text-anchor="end" font-size="16" font-weight="bold">Estimate [95% interval]</text>
+    <text x="468" y="62" text-anchor="middle" fill="#934415" font-size="15" font-weight="bold">50 ms threshold</text>
+    <rect x="15" y="78" width="830" height="36" rx="5" fill="#fff"/>
+    <rect x="15" y="158" width="830" height="36" rx="5" fill="#fff"/>
+    <path d="M184 74V235 M610 74V235 M326 74V235" stroke="#c3d6d9"/>
+    <path d="M468 72V235" stroke="#b6561d" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <path d="M184 235H610" stroke="#7899a0"/>
+    <g text-anchor="middle" fill="#365568" font-size="16"><text x="184" y="259">0</text><text x="326" y="259">25</text><text x="468" y="259">50</text><text x="610" y="259">75</text></g>
+    <g transform="translate(0 96)">
+      <text x="24" y="6" font-size="17">Gaussian</text>
+      <path d="M398.21 0H560.64 M398.21 -6v12 M560.64 -6v12" fill="none" stroke="#087466" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="481.27" cy="0" r="7" stroke="white" stroke-width="2" fill="#143f53"/>
+      <text x="835" y="6" text-anchor="end" font-size="17"><tspan font-weight="bold">52.34</tspan> [37.71, 66.31]</text>
+    </g>
+    <g transform="translate(0 136)">
+      <text x="24" y="6" font-size="17">Lognormal</text>
+      <path d="M373.55 0H523.29 M373.55 -6v12 M523.29 -6v12" fill="none" stroke="#087466" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="449.80" cy="0" r="7" stroke="white" stroke-width="2" fill="#143f53"/>
+      <text x="835" y="6" text-anchor="end" font-size="17"><tspan font-weight="bold">46.80</tspan> [33.37, 59.73]</text>
+    </g>
+    <g transform="translate(0 176)">
+      <text x="24" y="6" font-size="17">Gamma</text>
+      <path d="M386.05 0H529.67 M386.05 -6v12 M529.67 -6v12" fill="none" stroke="#087466" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="459.76" cy="0" r="7" stroke="white" stroke-width="2" fill="#143f53"/>
+      <text x="835" y="6" text-anchor="end" font-size="17"><tspan font-weight="bold">48.55</tspan> [35.57, 60.86]</text>
+    </g>
+    <g transform="translate(0 216)">
+      <text x="24" y="6" font-size="17">Inverse Gaussian</text>
+      <path d="M384.72 0H530.09 M384.72 -6v12 M530.09 -6v12" fill="none" stroke="#087466" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="458.87" cy="0" r="7" stroke="white" stroke-width="2" fill="#143f53"/>
+      <text x="835" y="6" text-anchor="end" font-size="17"><tspan font-weight="bold">48.39</tspan> [35.34, 60.93]</text>
+    </g>
+  </g>
+</svg>

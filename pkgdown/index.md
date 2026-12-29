@@ -4,15 +4,15 @@
 <div class="ds-intro">
 <span class="ds-kicker">Distributional Diagnostics and Shared Membership Audits</span>
 <p class="ds-head">Does your conclusion survive a different model?</p>
-<p>Use DSMA in R to compare models, account for repeated observations and test predictions on new people and items.</p>
+<p>Compare plausible models in R, account for repeated observations and test predictions on new people or items.</p>
 <div class="ds-actions">
-<a class="ds-action" href="articles/first-steps.html">Get started →</a>
-<a class="ds-more" href="articles/gallery.html">Explore the gallery</a>
+<a class="ds-action" href="#install-in-r">Install in R</a>
+<a class="ds-more" href="articles/first-steps.html">Run a first analysis →</a>
 </div>
 </div>
 <div class="ds-example" aria-label="Prediction benchmark" role="region">
-<div class="ds-caption">ChickWeight · 50 animals</div>
-<strong>Which model predicts better?</strong>
+<div class="ds-caption">ChickWeight · 50 chicks · 5 folds</div>
+<strong>Which model predicts a new chick’s weight?</strong>
 <div class="ds-choice" role="group" aria-label="Prediction error metric">
 <button type="button" aria-pressed="true" data-score="RMSE">RMSE</button>
 <button type="button" aria-pressed="false" data-score="MAE">MAE</button>
@@ -22,51 +22,64 @@
 <div class="ds-bar"><span>Curve</span><b>0.48</b><div><i style="width:13.85%"></i></div></div>
 <div class="ds-bar"><span>Curve + diet</span><b>3.06</b><div><i style="width:87.32%"></i></div></div>
 </div>
+<p>Longer bars mean less error. Switch the metric to see why the preferred model changes.</p>
 <a href="articles/benchmark.html">How the models were tested →</a>
 </div>
 </div>
 
-<div class="ds-paths">
-<a href="articles/first-steps.html">First analysis</a>
-<a href="articles/workflow-map.html">Workflow finder</a>
-<a href="articles/index.html">All guides by topic</a>
-<a href="articles/fitted-audit.html">Audit a fitted model</a>
-<a href="articles/beyond-cf.html">Beyond Cullen–Frey</a>
-<a href="articles/inference26.html">Small samples</a>
-<a href="articles/masked.html">Incomplete designs</a>
-<a href="articles/stress.html">Simulation evidence</a>
-</div>
-
-## Rechecking earlier analyses
-
-Version 3.0.1 corrects two calculations. Recompute standardized means and contrasts for two-part Gamma, ZIP and ZINB fits if your zero predictor included fitted group effects. Both components now start at the fixed predictor. With integration enabled, each random effect distribution enters once. With integration disabled, all group effects are zero.
-
-For Cox deletion audits, supply the data actually used in fitting, including censored records, in fitted order. Remove omitted records first. The callback receives row positions, even when the number of events is smaller. Use a patient identifier as the cluster for multiple intervals per patient.
-
 ## Choose a research question
 
 <div class="ds-grid">
-<a href="articles/beyond-cf.html"><b>What shape is my data?</b><span>Inspect skewness, tails and candidate stability.</span></a>
-<a href="articles/automatic.html"><b>Which models qualify?</b><span>Compare fit diagnostics on common validation folds.</span></a>
-<a href="articles/population.html"><b>Will it generalize?</b><span>Predict for new people with different trajectories.</span></a>
-<a href="articles/decision.html"><b>Does the effect hold?</b><span>Check practical thresholds and missing outcomes.</span></a>
-<a href="articles/precision.html"><b>Who should I recruit?</b><span>Compare the value of more people and more items.</span></a>
-<a href="articles/publication.html"><b>How do I share results?</b><span>Export tables, figures and an offline dashboard.</span></a>
+<a href="articles/beyond-cf.html"><b>Does the model change the answer?</b><span>Follow one effect from a Cullen–Frey plot to a comparison of four models.</span></a>
+<a href="articles/fitted-audit.html"><b>Can I trust this fit?</b><span>Check residuals, convergence and the influence of individual cases.</span></a>
+<a href="articles/repeated-workflow.html"><b>Will predictions generalize?</b><span>Hold out entire participants or items when testing a prediction.</span></a>
+<a href="articles/missing.html"><b>What if outcomes are missing?</b><span>Vary assumptions about unobserved values and look for a change in the conclusion.</span></a>
+<a href="articles/precision.html"><b>More people or more items?</b><span>Compare how each design choice affects precision.</span></a>
+<a href="articles/publication.html"><b>How do I share results?</b><span>Export tables, figures and a dashboard that works offline.</span></a>
 </div>
 
 ## Install in R
 
+Use R 4.1 or later. These commands install the [latest published release](https://github.com/stefanosbalaskas/DSMA/releases/latest).
+
 ```r
-remotes::install_github("stefanosbalaskas/DSMA@v3.0.1")
+install.packages("remotes")  # once
+remotes::install_github("stefanosbalaskas/DSMA@*release")
+```
+
+## Try Beyond Cullen–Frey
+
+Did mean reaction time increase by more than 50 milliseconds between day 0 and day 5? The same people contributed repeated observations. Resample whole participants and compare the same change across four models.
+
+```r
 library(DSMA)
-audit <- dsma_beyond_cf(lme4::sleepstudy, "Reaction", effect="Days",
-                        participant="Subject", from=0, to=5, B=499, seed=2801)
-summary(audit)
+
+audit <- dsma_beyond_cf(
+  lme4::sleepstudy, outcome = "Reaction", effect = "Days",
+  participant = "Subject", from = 0, to = 5,
+  margin = 50, B = 499, seed = 2801
+)
+
+audit$tables$effects
 plot(audit)
 ```
 
-[Validation and limits](articles/validation30.html) · [Compare distribution screens](articles/comparison29.html) · [Empirical benchmarks](articles/benchmark.html) · [Browse the manual](articles/manual.html) · [All functions](reference/index.html) · [Interactive report](dashboard.html)
+All four pointwise 95% intervals lie above zero and include 50 ms. The models agree on an increase. Whether it exceeds this illustrative threshold remains uncertain. [See the estimates and plots](articles/beyond-cf.html).
 
-## Cite DSMA
+## Explore the evidence
 
-[DSMA 3.0.1 on Zenodo](https://doi.org/10.5281/zenodo.25701635) · [All versions](https://doi.org/10.5281/zenodo.25654934)
+<div class="ds-paths">
+<a href="articles/gallery.html">Interactive gallery</a>
+<a href="articles/validation30.html">Validation and limits</a>
+<a href="articles/comparison29.html">Distribution screening</a>
+<a href="articles/inference26.html">Small samples</a>
+<a href="articles/masked.html">Incomplete designs</a>
+<a href="articles/manual.html">Analysis manual</a>
+<a href="dashboard.html">Example dashboard</a>
+</div>
+
+## Release and citation
+
+**Using earlier results?** Recheck affected two-part Gamma, ZIP and ZINB standardized estimates and Cox deletion audits. [Read the corrections](news/index.html).
+
+[DSMA 3.0.1 on Zenodo](https://doi.org/10.5281/zenodo.25701635) · [All versions](https://doi.org/10.5281/zenodo.25654934) · [Release files and verification](https://github.com/stefanosbalaskas/DSMA/releases/tag/v3.0.1)

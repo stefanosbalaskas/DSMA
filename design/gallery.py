@@ -1,13 +1,21 @@
+from pathlib import Path
+import re
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
+# A guide can cite older validation data, but its installation command must be current.
+root = Path(__file__).resolve().parents[1]
+version = re.search(r"^Version: (\S+)", (root / "DESCRIPTION").read_text(), re.M).group(1)
+for page in ("README.md", "pkgdown/index.md", "vignettes/articles/first-steps.Rmd"):
+    refs = re.findall(r'install_github\("stefanosbalaskas/DSMA@([^"]+)"\)', (root / page).read_text(encoding="utf-8"))
+    assert refs and set(refs) <= {"*release", "v" + version}, (page, refs, version)
+
 options = webdriver.ChromeOptions()
 options.add_argument("--headless")
 options.add_argument("--no-sandbox")
 with webdriver.Chrome(options=options) as browser:
-    import re
     def contrast():
         nav=browser.find_element(By.CSS_SELECTOR,"nav.navbar")
         def luminance(rgb):
@@ -26,6 +34,8 @@ with webdriver.Chrome(options=options) as browser:
         contrast()
         print("Header / intro dimensions",browser.find_element(By.CSS_SELECTOR,"nav.navbar").rect,browser.find_element(By.CSS_SELECTOR,".ds-hero").rect)
         assert browser.execute_script("const r=document.querySelector('.ds-hero').getBoundingClientRect();return r.top>=document.querySelector('nav.navbar').getBoundingClientRect().bottom && r.top<120 && r.width>innerWidth*.8")
+        assert browser.find_element(By.CSS_SELECTOR,'.ds-actions a[href="#install-in-r"]').is_displayed()
+        assert browser.find_element(By.ID,"install-in-r").is_displayed()
         cards=browser.find_elements(By.CSS_SELECTOR,".ds-grid a")
         assert len({c.rect["x"] for c in cards})==3 and len({c.rect["y"] for c in cards})==2,[c.rect for c in cards]
         print("Verified three desktop columns and two rows",width)

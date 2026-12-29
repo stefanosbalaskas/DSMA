@@ -5,12 +5,14 @@ output: rmarkdown::html_document
 
 ## Install once
 
-Open an R console. Use R 4.1 or later. These installation lines require internet access. Check the version after installation.
+Open an R console with R 4.1 or later and an internet connection. The command below installs the [latest published DSMA release](https://github.com/stefanosbalaskas/DSMA/releases/latest). If DSMA is already loaded, restart R before updating it.
 
 ```{r, eval=FALSE}
 install.packages("remotes")
-remotes::install_github("stefanosbalaskas/DSMA@v2.4.0")
+remotes::install_github("stefanosbalaskas/DSMA@*release")
 ```
+
+Record the version printed by `packageVersion("DSMA")` below so that others can reproduce your analysis.
 
 ## Run an example with data included in R
 
