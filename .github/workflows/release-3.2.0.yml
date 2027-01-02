@@ -1,0 +1,149 @@
+name: Publish DSMA 3.2.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-3.2.0.yml']
+
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: stefanosbalaskas/DSMA
+      REV: 8b53fc1ada14f0f36884b59a2c7d8f908a27d8b8
+      RUN: 53288807203
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Require checked commit, platform artifacts, full coverage and Pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          for run in "$RUN" 53288807192; do
+            for i in {1..90}; do
+              if [[ "$(gh run view "$run" --json status --jq .status)" == completed ]]; then break; fi
+              sleep 15
+            done
+            test "$(gh run view "$run" --json headSha,conclusion --jq '.headSha + ":" + .conclusion')" = "$REV:success"
+          done
+          for page in optimal gallery; do
+            curl -fsSL --retry 4 "https://stefanosbalaskas.github.io/DSMA/articles/$page.html?rev=$REV" -o "$page.html"
+            grep -q 'dsma_optimal_workflow' "$page.html"
+            grep -Fq '3.2.0' "$page.html"
+          done
+          test "$(gh api repos/$GH_REPO/git/ref/heads/main --jq .object.sha)" = "$GITHUB_SHA"
+          git diff --exit-code "$REV" "$GITHUB_SHA" -- . ':!.github/workflows/release-3.2.0.yml'
+          mkdir results
+          for os in Linux Windows macOS Windows-devel; do
+            gh run download "$RUN" -n "check-$os" -D "results/$os"
+            grep -q '^Status: OK' "results/$os/DSMA.Rcheck/00check.log"
+            test -s "results/$os/DSMA.Rcheck/tests/optimal.Rout"
+            test -s "results/$os/DSMA.Rcheck/tests/frontier.Rout"
+            test -s "results/$os/frontier.csv"
+            test -s "results/$os/selection.csv"
+          done
+          gh run download "$RUN" -n cran -D cran
+          cp cran/DSMA_3.2.0.tar.gz .
+          cp "$(find cran -name DSMA-manual.pdf -print -quit)" .
+          cp "$(find cran -name 00check.log -print -quit)" cran-check.txt
+          tar -xOf DSMA_3.2.0.tar.gz DSMA/DESCRIPTION | grep '^Version: 3.2.0$'
+          gh run download "$RUN" -n exact
+          sha256sum -c candidate.sha256
+          gh run download "$RUN" -n validation -D evidence
+          cp evidence/{coverage.csv,coverage.txt,r-benchmarks.csv,python.txt} .
+          python3 - <<'PY'
+          import csv,glob
+          def rows(p):
+              with open(p) as f: return list(csv.DictReader(f))
+          for path in glob.glob('results/*/frontier.csv'):
+              a=rows(path)
+              assert len(a)==4 and abs(float(a[1]['trace'])-.332285239)<1e-6
+          a=rows('coverage.csv')
+          assert a and all(float(x['value'])>0 for x in a)
+          paths=glob.glob('results/*/family-checks.csv')
+          assert len(paths)==4
+          for p in paths:
+              a=rows(p)
+              assert len(a)==18 and all(float(x['released_error'])<1e-7 for x in a)
+              print(p,max(float(x['released_error']) for x in a))
+          PY
+          zip -qr platform-checks.zip results -x '*.tar.gz'
+          zip -qr validation320.zip evidence
+          sha256sum DSMA_3.2.0.tar.gz DSMA-manual.pdf cran-check.txt exact-devel.txt platform-checks.zip validation320.zip coverage.csv coverage.txt r-benchmarks.csv python.txt > SHA256SUMS
+          cat > notes.md <<'END'
+          DSMA 3.2.0 adds six functions and six graphical panels for connected regular square designs. Set a matching risk cap, examine equal allocation, compare two-term CV1 intervals and assess the cost of choosing a rule after seeing outcomes. The illustrative eight-by-eight design retains a 28.69% reduction in residual expected squared half-width under a 1% cap relative to matching. The reduction uses the full additive projection as its baseline. [Eye-tracking tutorial](https://stefanosbalaskas.github.io/DSMA/articles/optimal.html) · [Gallery](https://stefanosbalaskas.github.io/DSMA/articles/gallery.html)
+
+          [R and Python verification](https://github.com/stefanosbalaskas/DSMA/actions/runs/53288807203) includes Linux, macOS, Windows and Windows R-devel. Checks include 18 model comparisons, independent SciPy minimisation for four crossed designs, four frontier allocations and ten selection probabilities. Measured R line coverage was 100%. See the attached logs for CRAN-style check notes.
+
+          Install with `remotes::install_github("stefanosbalaskas/DSMA@v3.2.0")` or use the checked tarball. See the [analysis manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html).
+          END
+          if ! gh release view v3.2.0 >/dev/null 2>&1; then
+            gh release create v3.2.0 --target "$GITHUB_SHA" --title "DSMA 3.2.0" --notes-file notes.md SHA256SUMS $(awk '{print $2}' SHA256SUMS)
+          fi
+          test "$(gh api repos/$GH_REPO/git/ref/tags/v3.2.0 --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh release view v3.2.0 --json isDraft --jq .isDraft)" = false
+          gh release download v3.2.0 -D verified
+          cd verified
+          sha256sum -c SHA256SUMS
+          cmp DSMA_3.2.0.tar.gz ../DSMA_3.2.0.tar.gz
+          cmp coverage.csv ../coverage.csv
+      - uses: actions/checkout@v6
+        with:
+          ref: v3.2.0
+          persist-credentials: false
+      - name: Confirm DOI, DataCite metadata and archived source
+        run: |
+          python3 -u - <<'PY'
+          import requests,time,hashlib,zipfile,io,subprocess,pathlib
+          concept='10.5281/zenodo.25654934'
+          for wait in [10,15,20,30,45,60,90,120]:
+              time.sleep(wait)
+              try:
+                  latest=requests.get('https://zenodo.org/api/records/25769743/versions/latest',timeout=25)
+                  if latest.ok and latest.json()['metadata'].get('version','').lstrip('v')=='3.2.0':
+                      key=str(latest.json()['id'])
+                  else:
+                      url=requests.get('https://doi.org/'+concept,timeout=25).url
+                      key=url.split('?')[0].strip('/').split('/')[-1]
+                  assert key.isdigit() and key!='25769743'
+                  h=requests.get('https://zenodo.org/api/records/'+key,timeout=25).json()
+                  print('ARCHIVE',h['doi'],h['metadata']['version'])
+                  assert h['metadata']['version'].lstrip('v')=='3.2.0' and h['conceptdoi']==concept
+                  doi=h['doi']
+                  assert doi=='10.5281/zenodo.'+key
+                  r=requests.get('https://doi.org/'+doi,timeout=25)
+                  r.raise_for_status()
+                  assert r.url.split('?')[0].rstrip('/').endswith('/'+key)
+                  a=requests.get('https://api.datacite.org/dois/'+doi,timeout=25).json()['data']['attributes']
+                  assert a['doi']==doi and a['state']=='findable' and a['version'].lstrip('v')=='3.2.0'
+                  assert any('DSMA' in t['title'] for t in a['titles'])
+                  assert any(r.get('relationType')=='IsVersionOf' and r.get('relatedIdentifier')==concept for r in a['relatedIdentifiers'])
+                  f=h['files'][0]
+                  z=requests.get(f['links']['self'],timeout=60)
+                  z.raise_for_status()
+                  alg,expected=f['checksum'].split(':')
+                  assert hashlib.new(alg,z.content).hexdigest()==expected
+                  files=zipfile.ZipFile(io.BytesIO(z.content))
+                  assert files.testzip() is None
+                  names={n.split('/',1)[1]:n for n in files.namelist() if '/' in n and not n.endswith('/')}
+                  paths=subprocess.check_output(['git','ls-files']).decode().splitlines()
+                  assert set(names)==set(paths)
+                  for path in paths:
+                      assert pathlib.Path(path).read_bytes()==files.read(names[path]),path
+                  print('VERIFIED',doi,a['version'],a['state'],len(paths),'files match the tagged source')
+                  pathlib.Path('/tmp/doi').write_text(doi)
+                  break
+              except Exception as e: print('Waiting for archive',repr(e)[:160])
+          else: raise SystemExit('Archive verification pending')
+          PY
+          doi=$(cat /tmp/doi)
+          gh release view v3.2.0 --json body --jq .body > /tmp/notes
+          if ! grep -Fq "$doi" /tmp/notes; then
+            printf '\n[Zenodo DOI for v3.2.0](https://doi.org/%s) · [All versions](https://doi.org/10.5281/zenodo.25654934)\n' "$doi" >> /tmp/notes
+            gh release edit v3.2.0 --notes-file /tmp/notes
+          fi
