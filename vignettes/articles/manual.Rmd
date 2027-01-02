@@ -101,4 +101,4 @@ Use [the eye-tracking workflow](optimal.html) for a population mean with equal p
 
 ## Cite DSMA 3.2.0
 
-Record the package version and use the matching record from the [software archive](https://doi.org/10.5281/zenodo.25654934).
+[Cite DSMA 3.2.0](https://doi.org/10.5281/zenodo.25896247) when using this release. For other releases, record the package version and use the matching record from the [software archive](https://doi.org/10.5281/zenodo.25654934).

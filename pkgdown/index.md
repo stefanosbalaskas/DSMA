@@ -98,4 +98,4 @@ All four pointwise 95% intervals lie above zero and include 50 ms. The models ag
 
 **Using earlier results?** Recheck affected two-part Gamma, ZIP and ZINB standardized estimates and Cox deletion audits. [Read the corrections](news/index.html).
 
-[All versions on Zenodo](https://doi.org/10.5281/zenodo.25654934) · [Release files](https://github.com/stefanosbalaskas/DSMA/releases/latest)
+[Version 3.2.0 DOI](https://doi.org/10.5281/zenodo.25896247) · [All versions on Zenodo](https://doi.org/10.5281/zenodo.25654934) · [Release files](https://github.com/stefanosbalaskas/DSMA/releases/latest)

@@ -74,7 +74,7 @@ In this design a 1% cap saves 28.69% of residual expected squared half-width aga
 
 Run `citation("DSMA")` for installed-version metadata. [Archived v3.1.0](https://doi.org/10.5281/zenodo.25769743) remains available for earlier analyses.
 
-[DSMA software archive on Zenodo](https://doi.org/10.5281/zenodo.25654934)
+[DSMA 3.2.0 on Zenodo](https://doi.org/10.5281/zenodo.25896247) · [All versions](https://doi.org/10.5281/zenodo.25654934)
 
 To reproduce this release, use `remotes::install_github("stefanosbalaskas/DSMA@v3.2.0")`. When reporting your own analysis, record `packageVersion("DSMA")` and cite the version you used.
 

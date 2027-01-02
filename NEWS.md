@@ -1,6 +1,6 @@
 # DSMA 3.2.0
 
-[Software archive](https://doi.org/10.5281/zenodo.25654934)
+[Version 3.2.0 on Zenodo](https://doi.org/10.5281/zenodo.25896247) · [All versions](https://doi.org/10.5281/zenodo.25654934)
 
 * Choose a matching risk cap before data collection, compute the precision frontier and compare two-term CV1 intervals for regular crossed designs.
 * Explore six diagnostic panels, including Gaussian coverage and the cost of choosing the shorter interval in a specific two-by-two example.
