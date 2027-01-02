@@ -1,0 +1,5 @@
+library(DSMA)
+mask <- outer(1:8,1:8,function(i,j) (j-i)%%8<3)
+x <- dsma_risk_frontier(mask)
+write.csv(x,"frontier.csv",row.names=FALSE)
+write.csv(dsma_selection_risk(c(.5,.8,.95,.99,.999)),"selection.csv",row.names=FALSE)

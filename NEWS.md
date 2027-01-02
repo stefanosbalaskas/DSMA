@@ -1,6 +1,14 @@
-# DSMA 3.1.0
+# DSMA 3.2.0
 
 [Software archive](https://doi.org/10.5281/zenodo.25654934)
+
+* Choose a matching risk cap before data collection, compute the precision frontier and compare two-term CV1 intervals for regular crossed designs.
+* Explore six diagnostic panels, including Gaussian coverage and the cost of choosing the shorter interval in a specific two-by-two example.
+* Use the new workflow with matrices or long tables. Existing optimal interval functions remain unchanged.
+
+# DSMA 3.1.0
+
+[Software archive](https://doi.org/10.5281/zenodo.25769743)
 
 * Add seven functions for connected regular crossed assignments, including Proposition 3 intervals, numerical certification, method comparisons and principal-angle plots.
 * Add a fixation-duration tutorial, two gallery plots and independent Python optimisation checks.

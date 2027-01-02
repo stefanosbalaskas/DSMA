@@ -58,10 +58,24 @@ A distribution screen can return several candidates or none. Check model assumpt
 
 [Explore Proposition 3 with eye-tracking data](https://stefanosbalaskas.github.io/DSMA/articles/optimal.html) and compare four population mean intervals.
 
+## Plan a crossed study
+
+[Explore the precision frontier](https://stefanosbalaskas.github.io/DSMA/articles/optimal.html#precision-frontier) for a fixed, connected regular assignment. Before inspecting outcomes, choose how much expected squared half-width you can trade at a pure factor law for better precision under residual noise.
+
+```r
+mask <- outer(1:8, 1:8, function(i, j) (j - i) %% 8 < 3)
+dsma_risk_frontier(mask)
+```
+
+In this design a 1% cap saves 28.69% of residual expected squared half-width against the full additive projection. The Gaussian guarantee concerns a common mean. It does not cover outcome-driven selection.
+
+
 ## Cite DSMA
+
+Run `citation("DSMA")` for installed-version metadata. [Archived v3.1.0](https://doi.org/10.5281/zenodo.25769743) remains available for earlier analyses.
 
 [DSMA software archive on Zenodo](https://doi.org/10.5281/zenodo.25654934)
 
-To reproduce this release, use `remotes::install_github("stefanosbalaskas/DSMA@v3.1.0")`. When reporting your own analysis, record `packageVersion("DSMA")` and cite the version you used.
+To reproduce this release, use `remotes::install_github("stefanosbalaskas/DSMA@v3.2.0")`. When reporting your own analysis, record `packageVersion("DSMA")` and cite the version you used.
 
 [Analysis manual](https://stefanosbalaskas.github.io/DSMA/articles/manual.html) · [Research methods](design/) · [Report an issue](https://github.com/stefanosbalaskas/DSMA/issues) · [GPL-3 license](https://www.gnu.org/licenses/gpl-3.0.html)

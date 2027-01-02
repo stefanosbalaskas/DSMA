@@ -42,6 +42,18 @@
 
 [Compare four intervals for fixation duration](articles/optimal.html) across eight participants and eight advertisements. Inspect the assignment geometry and the numerical optimality bound.
 
+## Plan a crossed study
+
+[Explore the precision frontier](https://stefanosbalaskas.github.io/DSMA/articles/optimal.html#precision-frontier) for a fixed, connected regular assignment. Before inspecting outcomes, choose how much expected squared half-width you can trade at a pure factor law for better precision under residual noise.
+
+```r
+mask <- outer(1:8, 1:8, function(i, j) (j - i) %% 8 < 3)
+dsma_risk_frontier(mask)
+```
+
+In this design a 1% cap saves 28.69% of residual expected squared half-width against the full additive projection. The Gaussian guarantee concerns a common mean. It does not cover outcome-driven selection.
+
+
 ## Install in R
 
 Use R 4.1 or later. These commands install the [latest published release](https://github.com/stefanosbalaskas/DSMA/releases/latest).

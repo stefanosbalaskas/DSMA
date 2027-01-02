@@ -50,6 +50,8 @@ jobs:
           python design/families301.py
           Rscript design/optimal.R
           python design/optimal.py
+          Rscript design/frontier.R
+          python design/frontier.py
       - name: Additional incoming checks on Windows R-devel
         if: matrix.r == 'devel'
         shell: bash
@@ -67,6 +69,8 @@ jobs:
           path: |
             families.csv
             family-checks.csv
+            frontier.csv
+            selection.csv
             DSMA.Rcheck/00check.log
             DSMA.Rcheck/tests/*.Rout*
             incoming/DSMA.Rcheck/00check.log
@@ -86,9 +90,9 @@ jobs:
       - name: Check public interface and limit patch scope
         shell: bash
         run: |
-          git fetch --depth=1 origin tag v3.0.1
-          git diff --exit-code v3.0.1 HEAD -- R ':!R/optimal.R'
-          test "$(grep -c '^export(' NAMESPACE)" = 156
+          git fetch --depth=1 origin tag v3.1.0
+          git diff --exit-code v3.1.0 HEAD -- R ':!R/frontier.R'
+          test "$(grep -c '^export(' NAMESPACE)" = 162
           test ! -f design/software-paper.md
           test ! -f design/papers29.md
       - name: Check release metadata against DESCRIPTION

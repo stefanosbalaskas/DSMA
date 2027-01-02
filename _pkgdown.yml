@@ -68,6 +68,7 @@ reference:
 - title: Inference and event history
   contents:
   - dsma_optimal_interval
+  - dsma_optimal_workflow
   - dsma_unbalanced
   - dsma_small
   - dsma_simultaneous

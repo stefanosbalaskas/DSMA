@@ -41,3 +41,47 @@ dsma_optimal_interval(gaze, "duration", "person", "ad")
 ```
 
 The guarantee assumes fixed assignment and independent Gaussian participant, advertisement and residual effects with constant variance within each source. Check whether skew, unequal numbers of fixations or informative loss undermine those assumptions. This estimates a common mean. Comparing two advertising conditions requires a contrast model. For irregular designs see [other crossed intervals](masked.html).
+
+## Precision frontier
+
+Plan the analysis using the mask alone. A beta of one protects expected squared half-width relative to a prespecified perfect matching for every Gaussian variance mixture. A beta of 1.01 permits up to 1% more. Neither limit bounds the width of an individual interval.
+
+```{r}
+dsma_risk_frontier(mask, c(1, 1.01, Inf))
+```
+
+At 95% confidence the residual traces are 0.34052, 0.33229 and 0.33029. Against the full additive trace of 0.46595, the middle rule saves 28.69%. The unconstrained rule saves 29.12% but costs about 3.23% at either pure factor law. Freeze the choice before examining durations.
+
+```{r}
+study <- dsma_optimal_workflow(gaze, "duration", "person", "ad", beta = 1.01)
+study$intervals
+study$capped$risk
+plot(study, which = 5)
+```
+
+The two-term CV1 sum uses one term per grouping factor. Recalibration changes its cutoff. The factor-preserving replacement keeps the recalibrated factor risks while reducing residual trace in this incomplete design. The interval display is descriptive. Picking the smallest observed width invalidates the justification.
+
+## Mathematical foundations
+
+Let the assignment have $m$ participants and $m$ advertisements, each of degree $d$, with $n=md$. The nonconstant singular values of the mask divided by $d$ are principal cosines $\rho_j$. A unit of joint sensitivity costs $p_j=2/(1+\rho_j)$ in the trace of $nQ$. The sum of the paired projections has largest eigenvalue $1+\rho_j$. Using the bisector attains this bound. Orthogonal pairs use separate projections for invariance to basis choices.
+
+For independent standard normal variables $Z_j$, choose nonnegative weights $x_j$ to minimize $\sum_j p_jx_j/n$ subject to
+
+$$
+E[2\Phi(-\sqrt{\sum_j x_jZ_j^2})]\le 1-\mathrm{level},
+\qquad \sum_j x_j\le\beta t^2,
+$$
+
+where $t$ is the two-sided Student cutoff with $m-1$ degrees of freedom. Equal weights $t^2/(m-1)$ solve the unit cap. For larger binding caps the algorithm adds a common price to every coordinate and solves for the multiplier. It checks feasibility and a supporting lower bound numerically. A small gap measures numerical agreement, not a formal interval-arithmetic certificate.
+
+The triangle uses shares of variance of the estimated mean. At a positive cosine the normalized eigenvalue equals $x_j(1-q+q p_j)$ for residual share $q$. An orthogonal pair contributes two eigenvalues, each using its own factor share plus $q$. This distinction matters on complete squares.
+
+## Why prespecification matters
+
+```{r}
+dsma_selection_risk(.95)
+```
+
+On a complete two-by-two square under pure Gaussian residual noise, two fixed optimal endpoint rules each miss about 3.54% of the time. Taking the shorter interval misses 6.88%. With $h=\sqrt{2}t$ and one Student degree of freedom, the selected probability is $4\arctan(1/h)/\pi-2\arcsin(1/(1+h^2))/\pi$. This example illustrates a selection effect. It does not estimate the error rate of the eight-by-eight study.
+
+[Explore all six panels](gallery.html) or [read the function reference](../reference/dsma_optimal_workflow.html).

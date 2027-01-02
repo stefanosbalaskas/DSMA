@@ -133,3 +133,30 @@ document.addEventListener("DOMContentLoaded", function () {
   menu.addEventListener("change",draw);
   draw();
 });
+
+function dsmaAssignmentGraph() {
+  const menu = document.getElementById("ds-person");
+  if (!menu || menu.options.length > 1) return;
+  for (let i=1;i<=8;i++) menu.add(new Option("P"+i,i));
+  function draw() {
+    const p=Number(menu.value);
+    const y=i=>22+36*(i-1);
+    let links="",labels="";
+    for (let i=1;i<=8;i++) {
+      for (let k=0;k<3;k++) {
+        const j=1+(i-1+k)%8;
+        const active=!p || p===i;
+        links+='<line x1="52" x2="348" y1="'+y(i)+'" y2="'+y(j)+'" stroke="'+
+          (active?"#00867c":"#b9ccce")+'" stroke-width="'+(active?2.7:1)+'"/>';
+      }
+      labels+='<text x="12" y="'+(y(i)+5)+'">P'+i+'</text><text x="358" y="'+(y(i)+5)+'">A'+i+'</text>';
+    }
+    const desc=p?"P"+p+" sees "+[0,1,2].map(k=>"A"+(1+(p-1+k)%8)).join(", "):"Eight people, eight advertisements and 24 planned observations.";
+    document.getElementById("ds-edges").innerHTML='<svg viewBox="0 0 400 296" role="img" aria-label="'+desc+'">'+links+'<g fill="currentColor">'+labels+'</g></svg>';
+    document.getElementById("ds-pairs").textContent=desc;
+  }
+  menu.addEventListener("change",draw);
+  draw();
+}
+if (document.readyState==="loading") document.addEventListener("DOMContentLoaded",dsmaAssignmentGraph);
+else dsmaAssignmentGraph();

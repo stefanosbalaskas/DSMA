@@ -38,6 +38,55 @@ local({
 })
 ```
 
+## Which advertisements does each participant see?
+
+<div id="ds-ring" style="border:1px solid #9db8b5;padding:1rem;border-radius:12px">
+<label for="ds-person">Highlight participant</label>
+<select id="ds-person" aria-controls="ds-edges"><option value="0">All participants</option></select>
+<div id="ds-edges" style="max-width:480px;margin:auto"></div>
+<output id="ds-pairs" aria-live="polite">Eight people, eight advertisements and 24 planned observations.</output>
+</div>
+
+Follow one participant across the cyclic assignment. P8 sees A8, A1 and A2. The R workflow reproduces this graph and the principal angles above with panels 1 and 2.
+
+```{r frontier320, fig.width=7, fig.height=4.8}
+study <- DSMA::dsma_optimal_workflow(Y, beta = 1.01)
+plot(study, which = 1)
+```
+
+## How does Gaussian coverage vary across variance shares?
+
+Each corner places all variance of the mean on one source. The colour shows the calculated coverage at each share combination.
+
+```{r triangle320, fig.width=7, fig.height=5}
+plot(study, which = 3)
+```
+
+## Which mean intervals preserve the same factor risks?
+
+The factor-preserving rule changes the recalibrated two-term CV1 radius. Prespecify the rule before inspecting these widths.
+
+```{r compare320, fig.width=7, fig.height=5}
+plot(study, which = 4)
+```
+
+## How much residual precision does a risk cap buy?
+
+The orange point limits excess expected squared half-width to 1% relative to a fixed perfect matching. The vertical scale uses the additive projection as its benchmark.
+
+```{r cost320, fig.width=7, fig.height=4.5}
+plot(study, which = 5)
+```
+
+## What happens if we pick the shorter interval?
+
+This separate two-by-two Gaussian example shows why prespecification matters. The selected rule misses 6.88% of the time at nominal 5%.
+
+```{r select320, fig.width=7, fig.height=4.5}
+plot(study, which = 6)
+```
+
+
 ## How often does a crossed interval miss?
 
 These bars estimate false positive rates for a balanced 24 by 12 design. The dashed line marks 5 percent. Compare the independent approximation with both crossed rules. [See the full 120,000-dataset experiment](stress.html).

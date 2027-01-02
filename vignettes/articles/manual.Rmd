@@ -99,6 +99,6 @@ For Cox deletion audits, supply the data actually used in fitting, including cen
 
 Use [the eye-tracking workflow](optimal.html) for a population mean with equal participant and stimulus counts, equal degree and connected assignment. Check the planned design before analysing outcomes.
 
-## Cite DSMA 3.1.0
+## Cite DSMA 3.2.0
 
 Record the package version and use the matching record from the [software archive](https://doi.org/10.5281/zenodo.25654934).

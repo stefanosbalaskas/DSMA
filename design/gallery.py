@@ -178,3 +178,7 @@ with webdriver.Chrome(options=options) as browser:
         menu.send_keys(Keys.ENTER)
         assert label in browser.find_element(By.ID,"best30").text
     print("Cost sensitivity verified")
+    from selenium.webdriver.support.ui import Select
+    Select(browser.find_element(By.ID,"ds-person")).select_by_value("8")
+    assert "P8 sees A8, A1, A2" in browser.find_element(By.ID,"ds-pairs").text
+    assert len(browser.find_elements(By.CSS_SELECTOR,"#ds-edges line"))==24
