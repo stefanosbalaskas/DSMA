@@ -28,3 +28,5 @@ stopifnot(abs(u$cv1$trace[1]-u$cv1$trace[4])<1e-6,
 ij <- which(mask,arr.ind=TRUE)
 d <- data.frame(id=ij[,1],ad=ij[,2],ms=Y[ij])
 stopifnot(abs(dsma_equal_allocation(d,"ms","id","ad")$interval$low-w$equal$interval$low)<1e-6)
+tight <- dsma_risk_frontier(outer(1:10,1:10,function(i,j) (j-i)%%10<2),1.0001)
+stopifnot(abs(tight$gap)<1e-5,abs(tight$factor_ratio-1.0001)<1e-8)

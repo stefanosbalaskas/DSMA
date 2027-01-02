@@ -42,7 +42,7 @@ Fix the rule before inspecting measurements. The ratio compares expectations,
 not realized lengths. At beta one, the factor traces force equal allocation.
 Otherwise we add a common price to the principal directions until the constraint
 is satisfied. The numerical lower bound subtracts that price times the allowed
-sum from the supporting bound. At one the bound is analytic. Quadrature and
+sum from the supporting bound. Near a binding cap, Newton iterations refine the active equations. At one the bound is analytic. Quadrature and
 floating point tolerances are not a proof. The routine stops on an unresolved
 gap or infeasibility. Dense storage is quadratic in the number of assigned pairs.
 The CV1 comparison uses the sum of two one-way terms without intersection

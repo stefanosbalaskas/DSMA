@@ -12,7 +12,7 @@
   x <- z$free
   bound <- beta * z$t2
   eta <- 0
-  if (beta == 1) {
+  if (beta == 1 || diff(range(z$p)) < 1e-12) {
     x <- rep(z$t2/length(x), length(x))
     lower <- sum(x*z$p)
   } else {
@@ -23,6 +23,9 @@
       for (i in seq_len(24)) {
         u <- (lo + hi)/2
         trial <- .opt_weights(2/(1 + u*(z$p-1))-1, z$alpha)
+        # Remove the unconstrained solver safety offset before testing the cap.
+        trial <- trial * stats::uniroot(function(v) .opt_tail(trial*v)-z$alpha,
+                                     c(.99,1.01),tol=1e-14)$root
         if (sum(trial) <= bound) {
           lo <- u
           x <- trial
@@ -30,8 +33,32 @@
           hi <- u
         }
       }
-      stopifnot(lo > 0)
+      stopifnot("Cap indistinguishable from unit cap at solver precision" = lo > 0)
       eta <- (1-lo)/lo
+      # Polish the active KKT equations. Large multipliers near the unit
+      # cap amplify tiny errors in the angular gradient. The midpoint rule
+      # here only builds the Hessian. Final checks use adaptive integration.
+      active <- which(x > 0)
+      k <- length(active)
+      a <- x[active]
+      price <- z$p[active]
+      for (iteration in 1:6) {
+        g <- -vapply(seq_len(k), function(j) .opt_tail(a,j), numeric(1))
+        lambda <- mean((price+eta)/g)
+        t <- sin(pi*((1:256)-.5)/512)^2
+        V <- 1/outer(t,a,"+")
+        h <- exp(-.5*rowSums(log1p(outer(1/t,a))))/1024
+        H <- crossprod(V,h*V)
+        diag(H) <- 3*diag(H)
+        J <- rbind(cbind(lambda*H,-g,1),c(-g,0,0),c(rep(1,k),0,0))
+        rhs <- c(lambda*g-price-eta,z$alpha-min(1e-13,(beta-1)*z$alpha*.001)-.opt_tail(a),
+                 bound*(1-1e-14)-sum(a))
+        step <- solve(J,rhs,tol=0)
+        a <- a + step[seq_len(k)]
+        eta <- eta + step[k+2]
+        stopifnot(all(a>0),eta>=0)
+      }
+      x[active] <- a
     }
     # Support of the tail set, with the cap dualized. Avoid 0 * Inf.
     g <- -vapply(seq_along(x), function(j) .opt_tail(x,j), numeric(1))
@@ -41,7 +68,7 @@
   cost <- sum(z$p*x)
   gap <- 1-lower/cost
   tail <- .opt_tail(x)
-  stopifnot(tail <= z$alpha + 1e-9, sum(x) <= bound + 1e-9, abs(gap) <= 1e-5)
+  stopifnot(tail <= z$alpha + 1e-9, sum(x) <= bound + 1e-9, "Unresolved numerical duality gap" = abs(gap) <= 1e-5)
   list(x=x, risk=data.frame(beta=beta, factor_ratio=sum(x)/z$t2,
        residual_ratio=cost/(z$d*z$t2), trace=cost/z$n,
        reduction=1-cost/(2*z$t2), tail=tail, lower=lower/z$n, gap=gap))

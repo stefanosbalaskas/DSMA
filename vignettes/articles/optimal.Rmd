@@ -72,7 +72,7 @@ E[2\Phi(-\sqrt{\sum_j x_jZ_j^2})]\le 1-\mathrm{level},
 \qquad \sum_j x_j\le\beta t^2,
 $$
 
-where $t$ is the two-sided Student cutoff with $m-1$ degrees of freedom. Equal weights $t^2/(m-1)$ solve the unit cap. For larger binding caps the algorithm adds a common price to every coordinate and solves for the multiplier. It checks feasibility and a supporting lower bound numerically. A small gap measures numerical agreement, not a formal interval-arithmetic certificate.
+where $t$ is the two-sided Student cutoff with $m-1$ degrees of freedom. Equal weights $t^2/(m-1)$ solve the unit cap. For larger binding caps the algorithm adds a common price to every coordinate and solves for the multiplier. It refines the active multiplier equations and checks feasibility and a supporting lower bound numerically. A small gap measures numerical agreement, not a formal interval-arithmetic certificate.
 
 The triangle uses shares of variance of the estimated mean. At a positive cosine the normalized eigenvalue equals $x_j(1-q+q p_j)$ for residual share $q$. An orthogonal pair contributes two eigenvalues, each using its own factor share plus $q$. This distinction matters on complete squares.
 
